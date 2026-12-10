@@ -1,868 +1,1123 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Jelajah Ngebel | Smart Explore</title>
-    <meta name="theme-color" content="#0f766e">
-    <meta name="description" content="Smart Tourism Telaga Ngebel. Pantau cuaca, lokasi, dan info wisata real-time.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b19">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <title>Jelajahi Ngebel | Destinasi Wisata Telaga Ngebel</title>
+  <meta name="description" content="Jelajahi destinasi wisata Telaga Ngebel, Ponorogo. Temukan wisata alam, kuliner, tempat menarik, dan informasi perjalanan dalam satu panduan digital.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ngebel.vercel.app/explore.html">
 
-    <!-- Supabase JS -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta property="og:title" content="Jelajahi Ngebel">
+  <meta property="og:description" content="Temukan pengalaman wisata dan keindahan alam Telaga Ngebel, Ponorogo.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp">
 
-    <style>
-        :root {
-            --primary: #0f766e; --primary-dark: #0d5f58; --accent: #f59e0b;
-            --bg-body: #f8fafc; --glass: rgba(255, 255, 255, 0.1);
-            --radius-xl: 28px; --radius-lg: 20px; --radius-md: 12px;
-            --shadow-soft: 0 10px 30px -5px rgba(0,0,0,0.05);
-            --nav-height: 70px;
-            --font-mono: 'JetBrains Mono', monospace;
-        }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg-body);
-            color: #334155;
-            line-height: 1.5;
-            padding-bottom: 40px;
-        }
+  <style>
+    :root {
+      --bg: #071b19;
+      --bg-soft: #0b2421;
+      --surface: #102c28;
+      --surface-light: #173832;
+      --green: #45d6a0;
+      --green-soft: #a3f3d0;
+      --text: #f0faf6;
+      --muted: #a0b9b0;
+      --line: rgba(255,255,255,.1);
+      --gold: #e8c78c;
+      --radius: 22px;
+      --max: 1180px;
+    }
 
-        h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; letter-spacing: -0.02em; }
-        a { text-decoration: none; color: inherit; }
-        
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        /* --- HEADER STYLE --- */
-        header {
-            position: sticky; top: 0; z-index: 1000;
-            background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(0,0,0,0.05); height: 70px;
-            display: flex; align-items: center;
-        }
-        .nav-content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 20px; }
-        
-        .back-btn {
-            display: flex; align-items: center; gap: 8px;
-            color: #64748b; font-weight: 600; font-size: 0.9rem;
-            padding: 8px 16px; border-radius: 50px;
-            background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.05);
-            transition: all 0.2s ease; flex-shrink: 0; cursor: pointer;
-        }
-        .back-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
-        .back-btn svg { width: 18px; height: 18px; stroke-width: 2.5; }
+    html {
+      scroll-behavior: smooth;
+    }
 
-        .page-title-text {
-            font-weight: 700; color: var(--primary); font-size: 1.1rem;
-        }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
 
-        /* --- SMART DASHBOARD WIDGETS --- */
-        .smart-dashboard-container {
-            margin: 20px 0 30px 0;
-            display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-start;
-        }
-        .smart-dashboard-item {
-            display: flex; flex-direction: column; align-items: center;
-            background: white; padding: 12px 16px; border-radius: 16px;
-            box-shadow: var(--shadow-soft); border: 1px solid rgba(0,0,0,0.03);
-            min-width: 90px; flex: 1;
-            transition: transform 0.2s;
-        }
-        .smart-dashboard-item:hover { transform: translateY(-2px); }
-        
-        .item-label {
-            font-size: 0.7rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;
-            display: flex; align-items: center; gap: 4px;
-        }
-        .item-value {
-            font-size: 1.1rem; font-weight: 700; color: var(--primary-dark); font-family: var(--font-mono);
-            display: flex; align-items: center; gap: 4px;
-        }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
 
-        /* Style Khusus Notifikasi Event */
-        .notification-pill {
-            background: #fff7ed; border: 1px solid #ffedd5;
-            color: #9a3412; cursor: pointer; position: relative; overflow: hidden;
-        }
-        .notification-pill:hover { background: #ffedd5; }
-        .notification-pill .item-label { color: #c2410c; }
-        .notification-pill .item-value { font-size: 0.9rem; text-align: center; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9a3412; font-family: 'Plus Jakarta Sans', sans-serif; }
-        .badge-count {
-            position: absolute; top: -5px; right: -5px;
-            background: #ef4444; color: white;
-            font-size: 0.65rem; font-weight: 700;
-            width: 18px; height: 18px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            border: 2px solid white;
-            display: none; 
-            animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-        }
+    button {
+      font: inherit;
+    }
 
-        @keyframes bounceIn {
-            0% { transform: scale(0); }
-            80% { transform: scale(1.2); }
-            100% { transform: scale(1); }
-        }
+    img {
+      display: block;
+      max-width: 100%;
+    }
 
-        @keyframes pulse-live {
-            0% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(0.8); }
-            100% { opacity: 1; transform: scale(1); }
-        }
-        .live-indicator {
-            display: inline-block; width: 6px; height: 6px;
-            background: var(--accent); border-radius: 50%;
-            animation: pulse-live 1.5s infinite ease-in-out;
-        }
+    .container {
+      width: min(var(--max), calc(100% - 40px));
+      margin: auto;
+    }
 
-        @media (max-width: 600px) {
-            .smart-dashboard-container { gap: 8px; }
-            .smart-dashboard-item { padding: 10px; min-width: auto; font-size: 0.8rem; }
-            .item-value { font-size: 0.95rem; }
-            .page-title-text { font-size: 1rem; }
-        }
+    /* HEADER */
 
-        /* --- HERO --- */
-        .hero-section { padding: 10px 0 30px 0; }
-        .page-title { font-size: clamp(2rem, 5vw, 3rem); color: var(--primary-dark); margin-bottom: 8px; }
-        .page-subtitle { color: #64748b; font-size: 1.1rem; max-width: 500px; }
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7,27,25,.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
 
-        /* --- MAP --- */
-        .map-container {
-            position: relative; width: 100%; height: 300px;
-            background: #e2e8f0; border-radius: var(--radius-xl);
-            overflow: hidden; margin-bottom: 30px;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
-            background-image: url('https://picsum.photos/seed/mapngebel/1200/400');
-            background-size: cover; background-position: center;
-        }
-        .map-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(15,118,110,0.1), rgba(15,118,110,0.3)); }
-        
-        @keyframes pulse-pin {
-            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
-            70% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
-        }
-        .map-pin {
-            position: absolute; width: 40px; height: 40px;
-            background: white; border-radius: 50% 50% 0 50%;
-            transform: rotate(45deg); cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.2rem; z-index: 10;
-            animation: pulse-pin 2s infinite;
-        }
-        .map-pin::after {
-            content: ''; position: absolute; width: 100%; height: 100%;
-            border-radius: 50% 50% 0 50%;
-            border: 2px solid rgba(255,255,255,0.5);
-            animation: pulse-pin 2s infinite;
-        }
-        .map-pin:hover { 
-            transform: rotate(45deg) scale(1.2) translateY(-5px); z-index: 20; animation: none; 
-        }
-        .map-pin i { transform: rotate(-45deg); }
-        .pin-1 { top: 40%; left: 30%; background: #ef4444; animation-delay: 0s; }
-        .pin-2 { top: 25%; left: 60%; background: #f59e0b; animation-delay: 0.5s; }
-        .pin-3 { top: 60%; left: 45%; background: #0ea5e9; animation-delay: 1s; }
-        .pin-4 { top: 30%; left: 20%; background: #10b981; animation-delay: 1.5s; }
+    .nav {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
 
-        .map-legend {
-            position: absolute; bottom: 20px; left: 20px; right: 20px;
-            background: rgba(255,255,255,0.9); backdrop-filter: blur(10px);
-            padding: 12px; border-radius: 16px; display: flex; justify-content: space-around;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-size: 0.8rem; font-weight: 600;
-        }
-        .legend-item { display: flex; align-items: center; gap: 6px; color: #475569; }
-        .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -.5px;
+    }
 
-        /* --- CARDS --- */
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 40px; }
-        
-        @keyframes breathe-overlay {
-            0% { box-shadow: inset 0 0 20px rgba(15, 118, 110, 0.05); }
-            50% { box-shadow: inset 0 0 50px rgba(15, 118, 110, 0.3); }
-            100% { box-shadow: inset 0 0 20px rgba(15, 118, 110, 0.05); }
-        }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #062019;
+      background: linear-gradient(135deg, #8bf0c4, #26b987);
+      font-size: 1.1rem;
+    }
 
-        .spot-card {
-            background: white; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-soft);
-            transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer; position: relative;
-        }
-        .spot-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1); }
-        .card-img-wrapper { position: relative; height: 220px; overflow: hidden; animation: breathe-overlay 4s infinite ease-in-out; }
-        .card-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
-        .spot-card:hover .card-img-wrapper img { transform: scale(1.05); }
-        .card-badge {
-            position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.9); backdrop-filter: blur(4px);
-            padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .card-body { padding: 20px; }
-        .card-title { font-size: 1.25rem; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
-        .card-meta { display: flex; gap: 12px; font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; }
-        .meta-item { display: flex; align-items: center; gap: 4px; }
-        .btn-card {
-            display: block; width: 100%; padding: 12px; background: #f1f5f9; color: #334155; text-align: center;
-            border-radius: 12px; font-weight: 600; font-size: 0.9rem; transition: background 0.2s;
-            cursor: pointer; border: none;
-        }
-        .btn-card:hover { background: var(--primary); color: white; }
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font: 500 .62rem 'DM Sans', sans-serif;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
 
-        /* --- SEASONAL BANNER --- */
-        .seasonal-banner {
-            background: linear-gradient(135deg, #1e293b, #0f172a); color: white; padding: 30px; border-radius: var(--radius-xl);
-            display: flex; align-items: center; justify-content: space-between; margin-top: 40px;
-            box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.4); position: relative; overflow: hidden;
-        }
-        .seasonal-banner::before {
-            content: '🍈'; position: absolute; right: -20px; bottom: -20px; font-size: 8rem; opacity: 0.1; transform: rotate(-20deg);
-        }
-        .season-content { flex: 1; position: relative; z-index: 2; }
-        .season-tag {
-            display: inline-block; background: var(--accent); color: white; font-size: 0.75rem; font-weight: 700;
-            padding: 4px 10px; border-radius: 4px; margin-bottom: 10px; text-transform: uppercase;
-        }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 27px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 600;
+    }
 
-        /* --- MODAL POP-UP --- */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.4); 
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            z-index: 2000;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex; justify-content: center; align-items: center; padding: 20px;
-        }
-        .modal-overlay.active { opacity: 1; visibility: visible; }
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--green);
+    }
 
-        .modal-content {
-            background: white;
-            width: 100%;
-            max-width: 520px;
-            max-height: 80vh;
-            border-radius: 24px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            display: flex; flex-direction: column;
-            overflow: hidden;
-            opacity: 0;
-            transform: scale(0.9) translateY(10px);
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); 
-        }
-        .modal-overlay.active .modal-content { opacity: 1; transform: scale(1) translateY(0); }
+    .nav-cta {
+      padding: 10px 17px;
+      border: 1px solid rgba(69,214,160,.4);
+      border-radius: 50px;
+      color: var(--green-soft);
+      font-size: .85rem;
+      font-weight: 700;
+      transition: .2s;
+    }
 
-        .modal-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            z-index: 10;
-        }
-        .modal-header h3 { color: var(--primary-dark); font-size: 1.2rem; margin: 0; font-weight: 700; }
-        .close-btn {
-            background: rgba(0,0,0,0.05); border: none; font-size: 1.2rem; color: #64748b;
-            cursor: pointer; transition: all 0.2s; width: 36px; height: 36px;
-            border-radius: 50%; display: flex; align-items: center; justify-content: center;
-        }
-        .close-btn:hover { background: #ef4444; color: white; transform: rotate(90deg); }
+    .nav-cta:hover {
+      background: var(--green);
+      color: #062019;
+    }
 
-        .modal-body {
-            padding: 10px 0;
-            overflow-y: auto;
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 transparent;
-        }
-        .modal-body::-webkit-scrollbar { width: 6px; }
-        .modal-body::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+    .menu-toggle {
+      display: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: white;
+      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
 
-        .event-list-item {
-            padding: 20px 24px;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-            transition: background 0.2s;
-            opacity: 0; transform: translateY(10px);
-            animation: slideUpFade 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-        }
-        .event-list-item:last-child { border-bottom: none; }
-        .event-list-item:hover { background: #f8fafc; transform: translateX(4px); }
+    /* HERO */
 
-        @keyframes slideUpFade { to { opacity: 1; transform: translateY(0); } }
+    .hero {
+      position: relative;
+      min-height: 570px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(4,20,18,.94) 0%, rgba(4,20,18,.72) 48%, rgba(4,20,18,.2) 100%),
+        url('https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp') center/cover no-repeat;
+    }
 
-        .event-date-badge {
-            display: inline-flex; align-items: center; gap: 4px;
-            background: #f0f9ff; color: #0284c7;
-            padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 700;
-            margin-bottom: 8px;
-        }
-        .event-title { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; line-height: 1.3; }
-        .event-loc { font-size: 0.85rem; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 5px; font-weight: 600; }
-        .event-desc { font-size: 0.9rem; color: #64748b; line-height: 1.6; }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 150px;
+      background: linear-gradient(transparent, var(--bg));
+    }
 
-        @media (max-width: 768px) {
-            .seasonal-banner { flex-direction: column; text-align: center; gap: 20px; }
-            .map-container { height: 250px; }
-            .modal-content { max-height: 85vh; border-radius: 20px; }
-        }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 690px;
+      padding: 90px 0 120px;
+    }
 
-        /* --- PRELOADER (SEPERTI KODE SEBELUMNYA) --- */
-        #preloader {
-            position: fixed; inset: 0; background: #ffffff; z-index: 9999; 
-            display: flex; justify-content: center; align-items: center; flex-direction: column;
-            transition: opacity 0.6s ease-in-out, visibility 0.6s;
-        }
-        .loader-content { text-align: center; }
-        .brand-logo-loader {
-            font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2rem;
-            color: var(--primary); margin-bottom: 20px; letter-spacing: -1px;
-            animation: fadeInUp 0.8s ease-out;
-        }
-        .modern-spinner {
-            width: 50px; height: 50px;
-            border: 4px solid rgba(15, 118, 110, 0.1);
-            border-left-color: var(--primary); border-radius: 50%;
-            animation: spin 1s linear infinite; position: relative;
-        }
-        .modern-spinner::after {
-            content: ""; position: absolute; top: 6px; left: 6px; right: 6px; bottom: 6px;
-            border: 3px solid transparent; border-top-color: var(--accent);
-            border-radius: 50%; animation: spin 0.8s linear infinite reverse;
-        }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--green-soft);
+      border: 1px solid rgba(69,214,160,.3);
+      background: rgba(12,49,39,.55);
+      padding: 8px 14px;
+      border-radius: 50px;
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
 
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+    }
 
-    </style>
+    .hero h1 {
+      font: 800 clamp(2.8rem, 7vw, 5.4rem)/1.04 'Outfit', sans-serif;
+      letter-spacing: -2.5px;
+      margin: 25px 0 20px;
+    }
+
+    .hero h1 span {
+      color: var(--green);
+    }
+
+    .hero p {
+      color: #d0e0d9;
+      max-width: 550px;
+      font-size: 1.05rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 21px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: .9rem;
+      transition: .25s;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #062019;
+    }
+
+    .btn-primary:hover {
+      background: #8bf0c4;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      border: 1px solid rgba(255,255,255,.35);
+      color: white;
+      background: rgba(255,255,255,.06);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* SECTION */
+
+    .section {
+      padding: 85px 0;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 25px;
+      margin-bottom: 32px;
+    }
+
+    .section-label {
+      color: var(--green);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-heading h2 {
+      font: 700 clamp(1.8rem, 4vw, 2.8rem)/1.15 'Outfit', sans-serif;
+      letter-spacing: -1px;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      max-width: 430px;
+      font-size: .94rem;
+    }
+
+    /* INTRO */
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 45px;
+      align-items: center;
+    }
+
+    .intro-copy h2 {
+      font: 700 clamp(2rem, 4vw, 3rem)/1.15 'Outfit', sans-serif;
+      margin-bottom: 18px;
+    }
+
+    .intro-copy h2 span {
+      color: var(--green);
+    }
+
+    .intro-copy p {
+      color: var(--muted);
+      margin-bottom: 15px;
+    }
+
+    .intro-visual {
+      min-height: 310px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(0deg, rgba(4,20,18,.65), transparent 60%),
+        url('https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp') center/cover;
+    }
+
+    .visual-caption {
+      position: absolute;
+      bottom: 22px;
+      left: 22px;
+      right: 22px;
+      font: 600 1.2rem 'Outfit', sans-serif;
+    }
+
+    .visual-caption small {
+      display: block;
+      color: #d0e0d9;
+      font: 400 .8rem 'DM Sans', sans-serif;
+      margin-top: 4px;
+    }
+
+    /* DESTINATIONS */
+
+    .destinations {
+      background: var(--bg-soft);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .destination-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .destination-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: .3s;
+    }
+
+    .destination-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(69,214,160,.45);
+      box-shadow: 0 20px 45px rgba(0,0,0,.2);
+    }
+
+    .destination-image {
+      height: 220px;
+      overflow: hidden;
+      position: relative;
+      background: var(--surface-light);
+    }
+
+    .destination-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .5s;
+    }
+
+    .destination-card:hover img {
+      transform: scale(1.06);
+    }
+
+    .destination-type {
+      position: absolute;
+      left: 15px;
+      top: 15px;
+      padding: 6px 11px;
+      border-radius: 30px;
+      background: rgba(7,27,25,.82);
+      color: var(--green-soft);
+      font-size: .7rem;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+
+    .destination-body {
+      padding: 21px;
+    }
+
+    .destination-body h3 {
+      font: 700 1.25rem 'Outfit', sans-serif;
+      margin-bottom: 8px;
+    }
+
+    .destination-body p {
+      color: var(--muted);
+      font-size: .87rem;
+      min-height: 52px;
+      margin-bottom: 18px;
+    }
+
+    .destination-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green);
+      font-size: .86rem;
+      font-weight: 700;
+    }
+
+    .destination-link:hover {
+      color: var(--green-soft);
+    }
+
+    /* WEATHER */
+
+    .weather-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px 28px;
+      background: linear-gradient(120deg, #123d32, #102923);
+      border: 1px solid rgba(69,214,160,.2);
+      border-radius: var(--radius);
+      margin-top: 35px;
+    }
+
+    .weather-title {
+      font: 600 1.1rem 'Outfit', sans-serif;
+    }
+
+    .weather-title small {
+      display: block;
+      color: var(--muted);
+      font: 400 .8rem 'DM Sans', sans-serif;
+    }
+
+    .weather-data {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font: 700 1.8rem 'Outfit', sans-serif;
+      color: var(--green-soft);
+    }
+
+    .weather-data small {
+      display: block;
+      color: var(--muted);
+      font: 400 .72rem 'DM Sans', sans-serif;
+      text-align: right;
+    }
+
+    /* MAP */
+
+    .map-section {
+      padding-top: 80px;
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 390px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .map-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      filter: saturate(.85);
+    }
+
+    .map-note {
+      color: var(--muted);
+      font-size: .8rem;
+      margin-top: 12px;
+    }
+
+    /* PLATFORM */
+
+    .platform-panel {
+      padding: 42px;
+      border: 1px solid rgba(69,214,160,.22);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(69,214,160,.12), transparent 30%),
+        linear-gradient(135deg, #102e28, #0b211e);
+    }
+
+    .platform-panel h2 {
+      font: 700 clamp(1.8rem, 4vw, 2.5rem) 'Outfit', sans-serif;
+      margin-bottom: 13px;
+    }
+
+    .platform-panel > p {
+      color: var(--muted);
+      max-width: 650px;
+      margin-bottom: 28px;
+    }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .service-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .service-icon {
+      font-size: 1.5rem;
+      margin-bottom: 13px;
+    }
+
+    .service-card h3 {
+      font: 600 1.05rem 'Outfit', sans-serif;
+      margin-bottom: 7px;
+    }
+
+    .service-card p {
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .platform-footnote {
+      margin-top: 20px;
+      color: #8eaaa0;
+      font-size: .76rem;
+    }
+
+    /* FOOTER */
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 35px 0;
+      background: #051512;
+    }
+
+    .footer-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-copy {
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--green);
+    }
+
+    .back-top {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: #062019;
+      font-size: 1.2rem;
+      font-weight: 800;
+      box-shadow: 0 5px 20px rgba(0,0,0,.25);
+      z-index: 50;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        gap: 15px;
+        font-size: .82rem;
+      }
+
+      .destination-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .intro-grid {
+        gap: 25px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        width: min(100% - 30px, var(--max));
+      }
+
+      .nav {
+        min-height: 66px;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 66px;
+        left: 0;
+        right: 0;
+        padding: 18px 22px 22px;
+        background: #0a211e;
+        border-bottom: 1px solid var(--line);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .nav-cta {
+        text-align: center;
+        margin-top: 12px;
+      }
+
+      .hero {
+        min-height: 530px;
+        background-position: 58% center;
+      }
+
+      .hero-content {
+        padding: 75px 0 100px;
+      }
+
+      .hero h1 {
+        letter-spacing: -1.5px;
+      }
+
+      .section {
+        padding: 65px 0;
+      }
+
+      .section-heading {
+        display: block;
+      }
+
+      .section-heading p {
+        margin-top: 12px;
+      }
+
+      .intro-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .intro-visual {
+        min-height: 250px;
+      }
+
+      .destination-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .destination-image {
+        height: 230px;
+      }
+
+      .destination-body p {
+        min-height: auto;
+      }
+
+      .weather-panel {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .weather-data {
+        text-align: left;
+      }
+
+      .weather-data small {
+        text-align: left;
+      }
+
+      .map-frame {
+        height: 300px;
+      }
+
+      .platform-panel {
+        padding: 25px 20px;
+      }
+
+      .service-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
-<body>
 
-    <!-- PRELOADER (ANIMASI LOADER) -->
-    <div id="preloader">
-        <div class="loader-content">
-            <div class="modern-spinner"></div>
+<body id="top">
+
+<header class="header">
+  <div class="container nav">
+    <a href="index.html" class="brand" aria-label="Ngebel beranda">
+      <span class="brand-mark">N</span>
+      <span>
+        NGEBEL
+        <small>Digital Tourism Gateway</small>
+      </span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Beranda</a>
+      <a href="explore.html" class="active">Destinasi</a>
+      <a href="map.html">Peta Wisata</a>
+      <a href="about.html">Tentang</a>
+      <a href="contact.html">Kontak</a>
+      <a href="#sistem" class="nav-cta">Sistem Ngebel ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="eyebrow">Explore Telaga Ngebel</span>
+        <h1>Temukan Pesona <span>Ngebel.</span></h1>
+        <p>
+          Dari keindahan telaga hingga destinasi alam dan kuliner lokal.
+          Mulai perjalananmu mengenal Ngebel melalui satu gerbang informasi digital.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#destinasi" class="btn btn-primary">Jelajahi Destinasi <span>↗</span></a>
+          <a href="#peta" class="btn btn-outline">Lihat Peta Wisata</a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="section">
+    <div class="container intro-grid">
+      <div class="intro-copy">
+        <div class="section-label">Mengenal Ngebel</div>
+        <h2>Satu kawasan, banyak <span>pengalaman.</span></h2>
+        <p>
+          Telaga Ngebel merupakan salah satu kawasan wisata alam di Kabupaten
+          Ponorogo, Jawa Timur. Lanskap perairan, perbukitan, dan kehidupan
+          masyarakat lokal menjadi bagian dari daya tarik kawasan ini.
+        </p>
+        <p>
+          Ngebel hadir sebagai gerbang informasi digital untuk membantu
+          pengunjung mengenal destinasi, menemukan lokasi, dan merencanakan
+          perjalanan dengan lebih mudah.
+        </p>
+        <a href="about.html" class="destination-link">Kenali Ngebel lebih jauh →</a>
+      </div>
+
+      <div class="intro-visual">
+        <div class="visual-caption">
+          Telaga Ngebel
+          <small>Ponorogo, Jawa Timur, Indonesia</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESTINATIONS -->
+  <section class="section destinations" id="destinasi">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <div class="section-label">Tempat untuk dijelajahi</div>
+          <h2>Destinasi Pilihan</h2>
+        </div>
+        <p>
+          Kenali beberapa tempat menarik di kawasan Ngebel dan sekitarnya.
+          Informasi kunjungan dapat berubah, jadi pastikan memeriksa kondisi
+          terbaru sebelum berangkat.
+        </p>
+      </div>
+
+      <div class="destination-grid">
+
+        <article class="destination-card">
+          <div class="destination-image">
+            <span class="destination-type">Wisata Air</span>
+            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp" alt="Pemandangan Telaga Ngebel" loading="lazy">
+          </div>
+          <div class="destination-body">
+            <h3>Telaga Ngebel</h3>
+            <p>Menikmati panorama telaga dan suasana alam di kawasan wisata Ngebel.</p>
+            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+          </div>
+        </article>
+
+        <article class="destination-card">
+          <div class="destination-image">
+            <span class="destination-type">Wisata Alam</span>
+            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/mloko-sewu.webp" alt="Pemandangan Mloko Sewu" loading="lazy">
+          </div>
+          <div class="destination-body">
+            <h3>Mloko Sewu</h3>
+            <p>Destinasi perbukitan dengan panorama alam di kawasan Ngebel.</p>
+            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Mloko+Sewu+Ponorogo">Lihat lokasi ↗</a>
+          </div>
+        </article>
+
+        <article class="destination-card">
+          <div class="destination-image">
+            <span class="destination-type">Wisata Keluarga</span>
+            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp" alt="Kawasan wisata Air Mancur Ngebel" loading="lazy">
+          </div>
+          <div class="destination-body">
+            <h3>Air Mancur</h3>
+            <p>Salah satu titik yang dapat masuk dalam rencana kunjungan di kawasan telaga.</p>
+            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Air+Mancur+Telaga+Ngebel">Lihat lokasi ↗</a>
+          </div>
+        </article>
+
+        <article class="destination-card">
+          <div class="destination-image">
+            <span class="destination-type">Wisata Relaksasi</span>
+            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/pemandian-air-panas-tirta-husada.webp" alt="Pemandian Air Panas Tirta Husada" loading="lazy">
+          </div>
+          <div class="destination-body">
+            <h3>Tirta Husada</h3>
+            <p>Pemandian air panas yang dapat menjadi alternatif tujuan wisata.</p>
+            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Pemandian+Air+Panas+Tirta+Husada+Ponorogo">Lihat lokasi ↗</a>
+          </div>
+        </article>
+
+        <article class="destination-card">
+          <div class="destination-image">
+            <span class="destination-type">Kuliner</span>
+            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngambang-tirto.webp" alt="Ngambang Tirto" loading="lazy">
+          </div>
+          <div class="destination-body">
+            <h3>Ngambang Tirto</h3>
+            <p>Tempat kuliner dengan pengalaman menikmati suasana kawasan telaga.</p>
+            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Ngambang+Tirto+Ngebel">Lihat lokasi ↗</a>
+          </div>
+        </article>
+
+        <article class="destination-card">
+          <div class="destination-image">
+            <span class="destination-type">Wisata Alam</span>
+            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/air-terjun-widodaren.webp" alt="Air Terjun Widodaren" loading="lazy">
+          </div>
+          <div class="destination-body">
+            <h3>Air Terjun Widodaren</h3>
+            <p>Alternatif penjelajahan alam bagi pengunjung yang ingin menikmati suasana lebih alami.</p>
+            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Air+Terjun+Widodaren+Ponorogo">Lihat lokasi ↗</a>
+          </div>
+        </article>
+
+        <article class="destination-card">
+          <div class="destination-image">
+            <span class="destination-type">Tempat Ibadah</span>
+            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/masjid-ngebel.webp" alt="Masjid di kawasan Ngebel" loading="lazy">
+          </div>
+          <div class="destination-body">
+            <h3>Masjid Ngebel</h3>
+            <p>Informasi lokasi tempat ibadah untuk membantu pengunjung selama perjalanan.</p>
+            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Masjid+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- WEATHER -->
+      <div class="weather-panel">
+        <div class="weather-title">
+          <span>☁️ Informasi Cuaca</span>
+          <small>Perkiraan kondisi cuaca sekitar Telaga Ngebel</small>
+        </div>
+        <div class="weather-data">
+          <span id="weatherIcon">—</span>
+          <div>
+            <span id="weatherTemp">--°</span>
+            <small id="weatherStatus">Memuat informasi cuaca...</small>
+          </div>
+        </div>
+      </div>
+      <p class="map-note">Data cuaca bersumber dari Open-Meteo. Kondisi aktual di lokasi dapat berbeda.</p>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="section map-section" id="peta">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <div class="section-label">Navigasi kawasan</div>
+          <h2>Temukan Lokasi Ngebel</h2>
+        </div>
+        <p>
+          Gunakan peta untuk melihat kawasan Telaga Ngebel dan merencanakan
+          perjalanan menuju lokasi.
+        </p>
+      </div>
+
+      <div class="map-frame">
+        <iframe
+          title="Peta Telaga Ngebel Ponorogo"
+          src="https://www.google.com/maps?q=Telaga+Ngebel+Ponorogo&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <p class="map-note">
+        Peta ditampilkan melalui Google Maps. Lokasi dan rute dapat diperiksa kembali sebelum perjalanan.
+      </p>
+    </div>
+  </section>
+
+  <!-- DIGITAL PLATFORM -->
+  <section class="section" id="sistem">
+    <div class="container">
+      <div class="platform-panel">
+        <div class="section-label">Ekosistem Digital</div>
+        <h2>Ngebel, terhubung dalam satu ekosistem.</h2>
+        <p>
+          Ngebel dikembangkan sebagai gerbang digital yang menghubungkan
+          pengunjung dengan layanan wisata dan pelaku usaha lokal.
+          Pengembangan sistem dilakukan secara bertahap.
+        </p>
+
+        <div class="service-grid">
+          <div class="service-card">
+            <div class="service-icon">⌂</div>
+            <h3>Stay</h3>
+            <p>Informasi penginapan dan pengelolaan reservasi bagi mitra akomodasi.</p>
+          </div>
+
+          <div class="service-card">
+            <div class="service-icon">◇</div>
+            <h3>Local Market</h3>
+            <p>Ruang digital bagi produk lokal, kuliner, dan pelaku usaha kawasan.</p>
+          </div>
+
+          <div class="service-card">
+            <div class="service-icon">⌖</div>
+            <h3>Explore</h3>
+            <p>Informasi destinasi, aktivitas, dan pengalaman wisata di Ngebel.</p>
+          </div>
+        </div>
+
+        <p class="platform-footnote">
+          Layanan sistem terpisah dikembangkan secara bertahap. Ketersediaan fitur mengikuti peluncuran resmi.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container footer-content">
+    <div>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">N</span>
+        <span>
+          NGEBEL
+          <small>Digital Tourism Gateway</small>
+        </span>
+      </a>
+      <p class="footer-copy" style="margin-top:12px;">
+        © <span id="year"></span> Ngebel. Informasi digital kawasan wisata.
+      </p>
     </div>
 
-    <!-- HEADER -->
-    <header>
-        <div class="nav-content">
-            <div class="back-btn" onclick="window.location.href='index.html'">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                Kembali
-            </div>
-    </header>
-
-    <main class="container">
-        
-        <!-- SMART DASHBOARD (WIDGET) -->
-        <section class="smart-dashboard-container">
-            
-            <!-- Widget: Notifikasi Event Realtime -->
-            <div class="smart-dashboard-item notification-pill" id="btn-open-events">
-                <span class="item-label">Info Event <span class="live-indicator"></span></span>
-                <span class="item-value" id="event-display">Menunggu...</span>
-                <div class="badge-count" id="event-count-badge">0</div>
-            </div>
-
-            <!-- Widget 1: Live Clock -->
-            <div class="smart-dashboard-item">
-                <span class="item-label">Waktu<span class="live-indicator"></span></span>
-                <span class="item-value" id="smart-clock">00:00</span>
-            </div>
-
-            <!-- Widget 2: Live Visitor -->
-            <div class="smart-dashboard-item">
-                <span class="item-label">Visitors</span>
-                <span class="item-value">
-                    <span id="visitor-count">--</span> 
-                    <span style="font-size:0.7em; color:#94a3b8">org</span>
-                </span>
-            </div>
-
-            <!-- Widget 3: Weather -->
-            <div class="smart-dashboard-item">
-                <span class="item-label">Cuaca</span>
-                <span class="item-value">
-                    <span id="weather-icon">...</span> <span id="weather-temp">--</span>°
-                </span>
-            </div>
-        </section>
-        
-        <!-- Hero Text -->
-        <section class="hero-section">
-            <h1 class="page-title">Jelajah Ngebel</h1>
-            <p class="page-subtitle">Temukan sudut tersembunyi, nikmati kuliner lokal, dan rasakan ketenangan alam Telaga Ngebel.</p>
-        </section>
-
-        <!-- Map Interaction Section -->
-        <section class="map-container fade-up">
-            <div class="map-overlay"></div>
-            <div class="map-pin pin-1" title="Telaga Utama"><span style="transform:rotate(-45deg)">⛵</span></div>
-            <div class="map-pin pin-2" title="Bukit Gondang"><span style="transform:rotate(-45deg)">⛺</span></div>
-            <div class="map-pin pin-3" title="Pusat Kuliner"><span style="transform:rotate(-45deg)">🍜</span></div>
-            <div class="map-pin pin-4" title="Spot Sunrise"><span style="transform:rotate(-45deg)">🌅</span></div>
-
-            <div class="map-legend">
-                <div class="legend-item"><div class="dot" style="background:#ef4444"></div>Wisata Air</div>
-                <div class="legend-item"><div class="dot" style="background:#f59e0b"></div>Camping</div>
-                <div class="legend-item"><div class="dot" style="background:#10b981"></div>Alam</div>
-                <div class="legend-item"><div class="dot" style="background:#0ea5e9"></div>Kuliner</div>
-            </div>
-        </section>
-
-        <!-- Featured Spots Grid -->
-        <div class="grid-2 fade-up">
-            
-            <!-- Card 1: Boat -->
-            <article class="spot-card">
-                <div class="card-img-wrapper">
-                    <span class="card-badge">Wajib Dicoba</span>
-                    <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp" alt="Wisata Perahu">
-                </div>
-                <div class="card-body">
-                    <h3 class="card-title">Wisata Perahu Keliling</h3>
-                    <div class="card-meta">
-                        <span class="meta-item">⏱️ Keliling Telaga</span>
-                        <span class="meta-item">💰 Rp 50rb</span>
-                    </div>
-                    <button class="btn-card">Lihat Jadwal Keberangkatan</button>
-                </div>
-            </article>
-
-            <!-- Card 2: Camping -->
-            <article class="spot-card">
-                <div class="card-img-wrapper">
-                    <span class="card-badge">Favorit Keluarga</span>
-                    <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp" alt="Air Mancur">
-                </div>
-                <div class="card-body">
-                    <h3 class="card-title">Air Mancur</h3>
-                    <div class="card-meta">
-                        <span class="meta-item">⛺ Parkir Luas</span>
-                        <span class="meta-item">🌲 View Gunung</span>
-                    </div>
-                    <button class="btn-card">Lihat Fasilitas Camping</button>
-                </div>
-            </article>
-
-            <!-- Card 3: Mloko Sewu -->
-            <article class="spot-card">
-                <div class="card-img-wrapper">
-                    <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/mloko-sewu.webp" alt="Mloko Sewu">
-                </div>
-                <div class="card-body">
-                    <h3 class="card-title">Mloko Sewu</h3>
-                    <div class="card-meta">
-                        <span class="meta-item">📍 Lokasi Strategis</span>
-                        <span class="meta-item">🌲 View Alam</span>
-                    </div>
-                    <button class="btn-card" id="btn-mloko-sewu">Lihat Lokasi</button>
-                </div>
-            </article>
-
-            <!-- Card 4: Pemandian Air Panas -->
-            <article class="spot-card">
-                <div class="card-img-wrapper">
-                    <span class="card-badge">Sedang Viral</span>
-                    <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/pemandian-air-panas-tirta-husada.webp" alt="Tirta Husada">
-                </div>
-                <div class="card-body">
-                    <h3 class="card-title">Pemandian Air Panas</h3>
-                    <div class="card-meta">
-                        <span class="meta-item">🌅 Buka 07:00WIB</span>
-                        <span class="meta-item">🥾 Trekking Mudah</span>
-                    </div>
-                    <button class="btn-card" id="btn-tirta-husada">Lihat Lokasi</button>
-                </div>
-            </article>
-
-            <!-- CARD 5: NGAMBANG TIRTO (TAMBAHAN) -->
-            <article class="spot-card">
-                <div class="card-img-wrapper">
-                    <span class="card-badge">Wisata Kuliner</span>
-                    <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngambang-tirto.webp" alt="Ngambang Tirto">
-                </div>
-                <div class="card-body">
-                    <h3 class="card-title">Ngambang Tirto</h3>
-                    <div class="card-meta">
-                        <span class="meta-item">🍽️ Restoran Apung</span>
-                        <span class="meta-item">🌊 Pemandangan Danau</span>
-                    </div>
-                    <button class="btn-card" id="btn-ngambang-tirto">Lihat Lokasi</button>
-                </div>
-            </article>
-
-            <!-- CARD 6: AIR TERJUN WIDODAREN (TAMBAHAN) -->
-            <article class="spot-card">
-                <div class="card-img-wrapper">
-                    <span class="card-badge">Wisata Alam</span>
-                    <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/air-terjun-widodaren.webp" alt="Air Terjun Widodaren">
-                </div>
-                <div class="card-body">
-                    <h3 class="card-title">Air Terjun Widodaren</h3>
-                    <div class="card-meta">
-                        <span class="meta-item">🥾 Trekking</span>
-                        <span class="meta-item">💦 Suasana Sejuk</span>
-                    </div>
-                    <button class="btn-card" id="btn-widodaren">Lihat Lokasi</button>
-                </div>
-            </article>
-
-             <!-- CARD 7: MASJID AGUNG NGEBEL (TAMBAHAN) -->
-             <article class="spot-card">
-                <div class="card-img-wrapper">
-                    <span class="card-badge">Wisata Religi</span>
-                    <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/masjid-ngebel.webp" alt="Masjid Ngebel">
-                </div>
-                <div class="card-body">
-                    <h3 class="card-title">Masjid Ngebel</h3>
-                    <div class="card-meta">
-                        <span class="meta-item">🕌 Ibadah</span>
-                        <span class="meta-item">🌲 Background Danau</span>
-                    </div>
-                    <button class="btn-card" id="btn-masjid-ngebel">Lihat Lokasi</button>
-                </div>
-            </article>
-
-        </div>
-
-        <!-- Seasonal Promo Banner -->
-        <div class="seasonal-banner fade-up">
-            <div class="season-content">
-                <span class="season-tag">Musim Durian Sedang Berlangsung!</span>
-                <h3 style="font-size: 1.5rem; margin-bottom: 10px;">Jangan Lewatkan "Raja Buah" Khas Ngebel</h3>
-                <p style="color: #cbd5e1; font-size: 0.95rem; max-width: 500px;">
-                    Cita rasa manis legit dengan daging tebal. Tersedia di sentra wisata buah dan pasar lokal.
-                </p>
-            </div>
-            <a href="katalog.html" style="background:white; color:var(--primary-dark); padding:12px 24px; border-radius:12px; font-weight:700; text-decoration:none; white-space:nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
-                Cek Info Buah →
-            </a>
-        </div>
-
-    </main>
-
-    <!-- MODAL POP-UP EVENT -->
-    <div class="modal-overlay" id="event-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>🗓️ Agenda Event</h3>
-                <button class="close-btn" id="close-modal">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </button>
-            </div>
-            <div class="modal-body" id="modal-event-list">
-                <div style="padding:20px; text-align:center; color:#94a3b8;">Memuat data...</div>
-            </div>
-        </div>
+    <div class="footer-links">
+      <a href="index.html">Beranda</a>
+      <a href="about.html">Tentang</a>
+      <a href="contact.html">Kontak</a>
+      <a href="map.html">Peta Wisata</a>
     </div>
+  </div>
+</footer>
 
-    <script>
-        // --- LOGIKA PRELOADER (LOADER ANIMATION) ---
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                const preloader = document.getElementById('preloader');
-                if(preloader) {
-                    preloader.style.opacity = '0';
-                    preloader.style.visibility = 'hidden';
-                    setTimeout(() => preloader.remove(), 600);
-                }
-            }, 1500); // Durasi animasi 1.5 detik
-        });
+<a href="#top" class="back-top" aria-label="Kembali ke atas">↑</a>
 
-        // --- 1. LOGIKA NAVIGASI KHUSUS ---
-        document.addEventListener('DOMContentLoaded', () => {
-            // Logika untuk Tombol Mloko Sewu
-            const btnMloko = document.getElementById('btn-mloko-sewu');
-            if(btnMloko) {
-                btnMloko.addEventListener('click', () => {
-                    window.location.href = 'mlokosewu.html';
-                });
-            }
+<script>
+  // Navigasi mobile
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
 
-            // Logika untuk Tombol Tirta Husada
-            const btnTirta = document.getElementById('btn-tirta-husada');
-            if(btnTirta) {
-                btnTirta.addEventListener('click', () => {
-                    window.location.href = 'tirtahusada.html';
-                });
-            }
+  menuToggle.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+    menuToggle.textContent = isOpen ? '×' : '☰';
+  });
 
-            // --- TAMBAHAN LOGIKA UNTUK 3 MENU BARU ---
-            
-            // 1. Ngambang Tirto
-            const btnNgambang = document.getElementById('btn-ngambang-tirto');
-            if(btnNgambang) {
-                btnNgambang.addEventListener('click', () => {
-                    window.location.href = 'ngambangtirto.html';
-                });
-            }
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.textContent = '☰';
+    });
+  });
 
-            // 2. Air Terjun Widodaren
-            const btnWidodaren = document.getElementById('btn-widodaren');
-            if(btnWidodaren) {
-                btnWidodaren.addEventListener('click', () => {
-                    window.location.href = 'airterjunwidodaren.html';
-                });
-            }
+  // Tahun footer
+  document.getElementById('year').textContent = new Date().getFullYear();
 
-            // 3. Masjid Ngebel
-            const btnMasjid = document.getElementById('btn-masjid-ngebel');
-            if(btnMasjid) {
-                btnMasjid.addEventListener('click', () => {
-                    window.location.href = 'masjidngebel.html';
-                });
-            }
-        });
+  // Cuaca aktual dari Open-Meteo
+  async function loadWeather() {
+    const icon = document.getElementById('weatherIcon');
+    const temp = document.getElementById('weatherTemp');
+    const status = document.getElementById('weatherStatus');
 
-        // --- 2. Real-time Clock Logic ---
-        function updateClock() {
-            const now = new Date();
-            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            document.getElementById('smart-clock').textContent = timeString;
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=-7.87&longitude=111.55&current=temperature_2m,weather_code&timezone=Asia%2FJakarta';
 
-        // --- 3. REAL-TIME WEATHER LOGIC ---
-        const weatherIconEl = document.getElementById('weather-icon');
-        const weatherTempEl = document.getElementById('weather-temp');
-        
-        let currentWeatherIcon = '';
-        let isRaining = false;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Weather unavailable');
 
-        async function fetchWeather() {
-            const lat = -7.87;
-            const lon = 111.55;
-            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
-            
-            try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('Weather Error');
-                const data = await response.json();
-                const current = data.current_weather;
-                
-                if (current.weathercode <= 1) { currentWeatherIcon = '☀️'; isRaining = false; }
-                else if (current.weathercode <= 3) { currentWeatherIcon = '☁️'; isRaining = false; }
-                else if (current.weathercode <= 48) { currentWeatherIcon = '🌫️'; isRaining = false; }
-                else if (current.weathercode <= 67) { currentWeatherIcon = '🌧️'; isRaining = true; }
-                else if (current.weathercode <= 77) { currentWeatherIcon = '❄️'; isRaining = true; }
-                else { currentWeatherIcon = '⚡'; isRaining = true; }
+      const data = await response.json();
+      const current = data.current;
+      const code = current.weather_code;
 
-                weatherIconEl.textContent = currentWeatherIcon;
-                weatherTempEl.textContent = Math.round(current.temperature);
-                adjustVisitorCountByWeather();
+      const weatherMap = {
+        0: ['☀️', 'Cerah'],
+        1: ['🌤️', 'Cerah berawan'],
+        2: ['⛅', 'Berawan sebagian'],
+        3: ['☁️', 'Berawan'],
+        45: ['🌫️', 'Berkabut'],
+        48: ['🌫️', 'Kabut tebal'],
+        51: ['🌦️', 'Gerimis ringan'],
+        53: ['🌦️', 'Gerimis'],
+        55: ['🌧️', 'Gerimis lebat'],
+        61: ['🌧️', 'Hujan ringan'],
+        63: ['🌧️', 'Hujan'],
+        65: ['🌧️', 'Hujan lebat'],
+        80: ['🌦️', 'Hujan lokal'],
+        81: ['🌧️', 'Hujan lokal'],
+        82: ['⛈️', 'Hujan deras'],
+        95: ['⛈️', 'Badai petir']
+      };
 
-            } catch (error) {
-                console.error(error);
-                weatherIconEl.textContent = '📡';
-                weatherTempEl.textContent = '--';
-                isRaining = false;
-            }
-        }
+      const result = weatherMap[code] || ['🌡️', 'Kondisi cuaca berubah'];
 
-        fetchWeather();
-        setInterval(fetchWeather, 600000);
+      icon.textContent = result[0];
+      temp.textContent = Math.round(current.temperature_2m) + '°C';
+      status.textContent = result[1];
 
-        // --- 4. ALGORITMA VISITOR CERDAS ---
-        const visitorElement = document.getElementById('visitor-count');
-        
-        const hour = new Date().getHours();
-        let visitorBase = 50; 
+    } catch (error) {
+      icon.textContent = '—';
+      temp.textContent = '--°';
+      status.textContent = 'Informasi cuaca tidak tersedia';
+    }
+  }
 
-        if (hour >= 9 && hour < 16) visitorBase = 200;
-        else if (hour >= 16 && hour < 19) visitorBase = 150;
-        else if (hour >= 19 && hour < 22) visitorBase = 80;
-        else visitorBase = 30;
+  loadWeather();
+  setInterval(loadWeather, 15 * 60 * 1000);
+</script>
 
-        let visitorCount = visitorBase; 
-
-        function adjustVisitorCountByWeather() {
-            if (isRaining) {
-                if (visitorCount > 50) visitorCount -= 40;
-                if(visitorCount < 20) visitorCount = 20;
-                visitorElement.textContent = visitorCount;
-                visitorElement.style.color = '#f87171';
-                setTimeout(() => { visitorElement.style.color = ''; }, 800);
-            }
-        }
-
-        function updateSmartVisitors() {
-            let minChange = -2;
-            let maxChange = 3;
-
-            if (isRaining) {
-                minChange = -4;
-                maxChange = 0;
-            }
-
-            const change = Math.floor(Math.random() * (maxChange - minChange + 1)) + minChange;
-            visitorCount += change;
-
-            if (hour >= 6 && hour < 18) {
-                if (visitorCount < 40) visitorCount = 40;
-                if (visitorCount > 300) visitorCount = 300;
-            } else {
-                if (visitorCount < 10) visitorCount = 10;
-                if (visitorCount > 120) visitorCount = 120;
-            }
-
-            visitorElement.textContent = visitorCount;
-
-            if (change > 0) visitorElement.style.color = '#4ade80';
-            else if (change < 0) visitorElement.style.color = '#f87171';
-            
-            setTimeout(() => { 
-                visitorElement.style.color = ''; 
-            }, 800);
-        }
-
-        setInterval(updateSmartVisitors, 3000);
-        updateSmartVisitors();
-
-        // --- 5. INTERACTION & ANIMATION ---
-        const pins = document.querySelectorAll('.map-pin');
-        pins.forEach(pin => {
-            pin.addEventListener('click', function() {
-                pins.forEach(p => p.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, { threshold: 0.1 });
-
-        document.querySelectorAll('.fade-up').forEach(el => {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(20px)';
-            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-            observer.observe(el);
-        });
-
-        // --- 6. REALTIME EVENT & MODAL LOGIC ---
-        const SUPABASE_URL = 'https://dikapquhusbwjccbqcsb.supabase.co'; 
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpa2FwcXVodXNid2pjY2JxY3NiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkxNjQ1NTQsImV4cCI6MjA4NDc0MDU1NH0.X278oHDF0be7oa25484eliSukSYAYvDbJyU6ysz83zA';
-        const { createClient } = supabase;
-        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        const eventDisplay = document.getElementById('event-display');
-        const eventBadge = document.getElementById('event-count-badge');
-        const modal = document.getElementById('event-modal');
-        const btnOpenModal = document.getElementById('btn-open-events');
-        const btnCloseModal = document.getElementById('close-modal');
-        const modalList = document.getElementById('modal-event-list');
-        
-        let activeEvents = [];
-
-        // FUNGSI: Buka Modal
-        btnOpenModal.addEventListener('click', () => {
-            modal.classList.add('active');
-            setTimeout(() => {
-                renderModalList(activeEvents);
-            }, 100);
-        });
-
-        // FUNGSI: Tutup Modal
-        function closeModal() {
-            modal.classList.remove('active');
-        }
-        btnCloseModal.addEventListener('click', closeModal);
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
-        });
-
-        // FUNGSI: Render HTML List
-        function renderModalList(events) {
-            if (!events || events.length === 0) {
-                modalList.innerHTML = '<div style="padding:20px; text-align:center; color:#94a3b8;">Tidak ada event aktif saat ini.</div>';
-                return;
-            }
-
-            const html = events.map((event, index) => {
-                const dateObj = new Date(event.event_date);
-                const dateStr = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-                const delayStyle = `animation-delay: ${index * 0.1}s`;
-
-                return `
-                    <div class="event-list-item" style="${delayStyle}">
-                        <span class="event-date-badge">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                            ${dateStr}
-                        </span>
-                        <div class="event-title">${event.event_name}</div>
-                        <div class="event-loc">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            ${event.event_location || 'Lokasi TBD'}
-                        </div>
-                        <div class="event-desc">${event.description || 'Tidak ada deskripsi tersedia.'}</div>
-                    </div>
-                `;
-            }).join('');
-
-            modalList.innerHTML = html;
-        }
-
-        // FUNGSI: Load Event Awal
-        async function loadEvents() {
-            const { data, error } = await supabaseClient
-                .from('ngebelevent')
-                .select('*')
-                .eq('is_active', true)
-                .order('event_date', { ascending: true });
-
-            if (data) {
-                activeEvents = data;
-                updateHeaderWidget(data);
-            } else {
-                console.error("Gagal load event:", error);
-            }
-        }
-
-        // FUNGSI: Update Widget Header
-        function updateHeaderWidget(events) {
-            if (events.length > 0) {
-                eventDisplay.textContent = events[0].event_name;
-                if (events.length > 1) {
-                    eventBadge.style.display = 'flex';
-                    eventBadge.textContent = events.length;
-                } else {
-                    eventBadge.style.display = 'none';
-                }
-            } else {
-                eventDisplay.textContent = "Tidak ada event";
-                eventBadge.style.display = 'none';
-            }
-        }
-
-        // FUNGSI: Subscribe Realtime
-        function subscribeToEvents() {
-            supabaseClient
-                .channel('ngebelevent_changes')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'ngebelevent' }, (payload) => {
-                    console.log('Perubahan Event Terdeteksi!', payload);
-                    loadEvents(); 
-                })
-                .subscribe();
-        }
-
-        // INIT UNTUK EVENT
-        loadEvents();
-        subscribeToEvents();
-
-    </script>
 </body>
 </html>
