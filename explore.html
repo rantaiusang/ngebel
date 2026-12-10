@@ -14,7 +14,9 @@
   <meta property="og:title" content="Jelajahi Ngebel">
   <meta property="og:description" content="Temukan pengalaman wisata dan keindahan alam Telaga Ngebel, Ponorogo.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ngebel.vercel.app/explore.html">
   <meta property="og:image" content="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,6 +46,7 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 90px;
     }
 
     body {
@@ -409,6 +412,7 @@
       font-size: .7rem;
       font-weight: 700;
       backdrop-filter: blur(8px);
+      z-index: 1;
     }
 
     .destination-body {
@@ -612,6 +616,12 @@
       z-index: 50;
     }
 
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 4px;
+    }
+
     @media (max-width: 900px) {
       .nav-links {
         gap: 15px;
@@ -766,11 +776,18 @@
       </span>
     </a>
 
-    <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+    <button
+      class="menu-toggle"
+      id="menuToggle"
+      type="button"
+      aria-label="Buka navigasi"
+      aria-controls="navLinks"
+      aria-expanded="false"
+    >☰</button>
 
-    <nav class="nav-links" id="navLinks">
+    <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
       <a href="index.html">Beranda</a>
-      <a href="explore.html" class="active">Destinasi</a>
+      <a href="explore.html" class="active" aria-current="page">Destinasi</a>
       <a href="map.html">Peta Wisata</a>
       <a href="about.html">Tentang</a>
       <a href="contact.html">Kontak</a>
@@ -853,7 +870,7 @@
           <div class="destination-body">
             <h3>Telaga Ngebel</h3>
             <p>Menikmati panorama telaga dan suasana alam di kawasan wisata Ngebel.</p>
-            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo">Lihat lokasi ↗</a>
           </div>
         </article>
 
@@ -865,7 +882,7 @@
           <div class="destination-body">
             <h3>Mloko Sewu</h3>
             <p>Destinasi perbukitan dengan panorama alam di kawasan Ngebel.</p>
-            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Mloko+Sewu+Ponorogo">Lihat lokasi ↗</a>
+            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Mloko+Sewu+Ponorogo">Lihat lokasi ↗</a>
           </div>
         </article>
 
@@ -877,7 +894,7 @@
           <div class="destination-body">
             <h3>Air Mancur</h3>
             <p>Salah satu titik yang dapat masuk dalam rencana kunjungan di kawasan telaga.</p>
-            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Air+Mancur+Telaga+Ngebel">Lihat lokasi ↗</a>
+            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Air+Mancur+Telaga+Ngebel">Lihat lokasi ↗</a>
           </div>
         </article>
 
@@ -889,7 +906,7 @@
           <div class="destination-body">
             <h3>Tirta Husada</h3>
             <p>Pemandian air panas yang dapat menjadi alternatif tujuan wisata.</p>
-            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Pemandian+Air+Panas+Tirta+Husada+Ponorogo">Lihat lokasi ↗</a>
+            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Pemandian+Air+Panas+Tirta+Husada+Ponorogo">Lihat lokasi ↗</a>
           </div>
         </article>
 
@@ -901,7 +918,7 @@
           <div class="destination-body">
             <h3>Ngambang Tirto</h3>
             <p>Tempat kuliner dengan pengalaman menikmati suasana kawasan telaga.</p>
-            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Ngambang+Tirto+Ngebel">Lihat lokasi ↗</a>
+            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Ngambang+Tirto+Ngebel">Lihat lokasi ↗</a>
           </div>
         </article>
 
@@ -913,7 +930,7 @@
           <div class="destination-body">
             <h3>Air Terjun Widodaren</h3>
             <p>Alternatif penjelajahan alam bagi pengunjung yang ingin menikmati suasana lebih alami.</p>
-            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Air+Terjun+Widodaren+Ponorogo">Lihat lokasi ↗</a>
+            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Air+Terjun+Widodaren+Ponorogo">Lihat lokasi ↗</a>
           </div>
         </article>
 
@@ -925,7 +942,7 @@
           <div class="destination-body">
             <h3>Masjid Ngebel</h3>
             <p>Informasi lokasi tempat ibadah untuk membantu pengunjung selama perjalanan.</p>
-            <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Masjid+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Masjid+Ngebel+Ponorogo">Lihat lokasi ↗</a>
           </div>
         </article>
 
@@ -937,7 +954,8 @@
           <span>☁️ Informasi Cuaca</span>
           <small>Perkiraan kondisi cuaca sekitar Telaga Ngebel</small>
         </div>
-        <div class="weather-data">
+
+        <div class="weather-data" aria-live="polite">
           <span id="weatherIcon">—</span>
           <div>
             <span id="weatherTemp">--°</span>
@@ -945,7 +963,10 @@
           </div>
         </div>
       </div>
-      <p class="map-note">Data cuaca bersumber dari Open-Meteo. Kondisi aktual di lokasi dapat berbeda.</p>
+
+      <p class="map-note">
+        Data cuaca bersumber dari Open-Meteo. Kondisi aktual di lokasi dapat berbeda.
+      </p>
     </div>
   </section>
 
@@ -972,6 +993,7 @@
           allowfullscreen>
         </iframe>
       </div>
+
       <p class="map-note">
         Peta ditampilkan melalui Google Maps. Lokasi dan rute dapat diperiksa kembali sebelum perjalanan.
       </p>
@@ -1022,13 +1044,14 @@
 <footer>
   <div class="container footer-content">
     <div>
-      <a href="index.html" class="brand">
+      <a href="index.html" class="brand" aria-label="Ngebel beranda">
         <span class="brand-mark">N</span>
         <span>
           NGEBEL
           <small>Digital Tourism Gateway</small>
         </span>
       </a>
+
       <p class="footer-copy" style="margin-top:12px;">
         © <span id="year"></span> Ngebel. Informasi digital kawasan wisata.
       </p>
@@ -1046,66 +1069,110 @@
 <a href="#top" class="back-top" aria-label="Kembali ke atas">↑</a>
 
 <script>
-  // Navigasi mobile
+  // NAVIGASI MOBILE
   const menuToggle = document.getElementById('menuToggle');
   const navLinks = document.getElementById('navLinks');
 
+  function closeMenu() {
+    navLinks.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Buka navigasi');
+    menuToggle.textContent = '☰';
+  }
+
   menuToggle.addEventListener('click', () => {
     const isOpen = navLinks.classList.toggle('open');
+
     menuToggle.setAttribute('aria-expanded', String(isOpen));
+    menuToggle.setAttribute(
+      'aria-label',
+      isOpen ? 'Tutup navigasi' : 'Buka navigasi'
+    );
     menuToggle.textContent = isOpen ? '×' : '☰';
   });
 
   navLinks.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      navLinks.classList.remove('open');
-      menuToggle.setAttribute('aria-expanded', 'false');
-      menuToggle.textContent = '☰';
-    });
+    link.addEventListener('click', closeMenu);
   });
 
-  // Tahun footer
-  document.getElementById('year').textContent = new Date().getFullYear();
+  // TUTUP MENU JIKA LAYAR BERUBAH KE DESKTOP
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 700) {
+      closeMenu();
+    }
+  });
 
-  // Cuaca aktual dari Open-Meteo
+  // TAHUN FOOTER
+  document.getElementById('year').textContent =
+    new Date().getFullYear();
+
+  // INFORMASI CUACA OPEN-METEO
   async function loadWeather() {
     const icon = document.getElementById('weatherIcon');
     const temp = document.getElementById('weatherTemp');
     const status = document.getElementById('weatherStatus');
 
+    const weatherMap = {
+      0: ['☀️', 'Cerah'],
+      1: ['🌤️', 'Cerah sebagian'],
+      2: ['⛅', 'Berawan sebagian'],
+      3: ['☁️', 'Berawan'],
+      45: ['🌫️', 'Berkabut'],
+      48: ['🌫️', 'Kabut tebal'],
+      51: ['🌦️', 'Gerimis ringan'],
+      53: ['🌦️', 'Gerimis'],
+      55: ['🌧️', 'Gerimis lebat'],
+      56: ['🌧️', 'Gerimis beku ringan'],
+      57: ['🌧️', 'Gerimis beku lebat'],
+      61: ['🌧️', 'Hujan ringan'],
+      63: ['🌧️', 'Hujan sedang'],
+      65: ['🌧️', 'Hujan lebat'],
+      66: ['🌧️', 'Hujan beku ringan'],
+      67: ['🌧️', 'Hujan beku lebat'],
+      71: ['🌨️', 'Salju ringan'],
+      73: ['🌨️', 'Salju sedang'],
+      75: ['❄️', 'Salju lebat'],
+      77: ['🌨️', 'Butiran salju'],
+      80: ['🌦️', 'Hujan lokal ringan'],
+      81: ['🌧️', 'Hujan lokal sedang'],
+      82: ['⛈️', 'Hujan lokal lebat'],
+      85: ['🌨️', 'Hujan salju lokal'],
+      86: ['🌨️', 'Hujan salju lebat'],
+      95: ['⛈️', 'Badai petir'],
+      96: ['⛈️', 'Badai petir dan hujan es'],
+      99: ['⛈️', 'Badai petir kuat dan hujan es']
+    };
+
     try {
-      const url = 'https://api.open-meteo.com/v1/forecast?latitude=-7.87&longitude=111.55&current=temperature_2m,weather_code&timezone=Asia%2FJakarta';
+      const url =
+        'https://api.open-meteo.com/v1/forecast' +
+        '?latitude=-7.87' +
+        '&longitude=111.55' +
+        '&current=temperature_2m,weather_code' +
+        '&timezone=Asia%2FJakarta';
 
       const response = await fetch(url);
-      if (!response.ok) throw new Error('Weather unavailable');
+
+      if (!response.ok) {
+        throw new Error('Weather unavailable');
+      }
 
       const data = await response.json();
+
+      if (!data.current) {
+        throw new Error('Weather data unavailable');
+      }
+
       const current = data.current;
       const code = current.weather_code;
-
-      const weatherMap = {
-        0: ['☀️', 'Cerah'],
-        1: ['🌤️', 'Cerah berawan'],
-        2: ['⛅', 'Berawan sebagian'],
-        3: ['☁️', 'Berawan'],
-        45: ['🌫️', 'Berkabut'],
-        48: ['🌫️', 'Kabut tebal'],
-        51: ['🌦️', 'Gerimis ringan'],
-        53: ['🌦️', 'Gerimis'],
-        55: ['🌧️', 'Gerimis lebat'],
-        61: ['🌧️', 'Hujan ringan'],
-        63: ['🌧️', 'Hujan'],
-        65: ['🌧️', 'Hujan lebat'],
-        80: ['🌦️', 'Hujan lokal'],
-        81: ['🌧️', 'Hujan lokal'],
-        82: ['⛈️', 'Hujan deras'],
-        95: ['⛈️', 'Badai petir']
-      };
-
-      const result = weatherMap[code] || ['🌡️', 'Kondisi cuaca berubah'];
+      const result = weatherMap[code] || [
+        '🌡️',
+        'Kondisi cuaca berubah'
+      ];
 
       icon.textContent = result[0];
-      temp.textContent = Math.round(current.temperature_2m) + '°C';
+      temp.textContent =
+        Math.round(current.temperature_2m) + '°C';
       status.textContent = result[1];
 
     } catch (error) {
@@ -1115,7 +1182,10 @@
     }
   }
 
+  // MUAT CUACA SAAT HALAMAN DIBUKA
   loadWeather();
+
+  // PERBARUI SETIAP 15 MENIT
   setInterval(loadWeather, 15 * 60 * 1000);
 </script>
 
