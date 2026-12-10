@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071b19">
+  <meta name="theme-color" content="#071a22">
 
   <title>Peta Wisata Ngebel | Digital Tourism Map</title>
   <meta name="description" content="Jelajahi peta wisata Telaga Ngebel, Ponorogo. Temukan destinasi, kuliner, tempat menarik, dan navigasi perjalanan.">
@@ -14,24 +14,26 @@
   <meta property="og:title" content="Peta Wisata Ngebel">
   <meta property="og:description" content="Temukan lokasi dan destinasi wisata Telaga Ngebel melalui peta digital.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ngebel.vercel.app/map.html">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --bg: #071b19;
-      --bg-soft: #0b2421;
-      --surface: #102c28;
-      --surface-light: #173832;
-      --green: #45d6a0;
-      --green-soft: #a3f3d0;
-      --text: #f0faf6;
-      --muted: #a0b9b0;
-      --line: rgba(255,255,255,.1);
+      --bg: #071a22;
+      --bg-soft: #0b242d;
+      --surface: #102c36;
+      --surface-light: #173943;
+      --primary: #21c6b7;
+      --cyan: #67e8f9;
+      --gold: #e9c779;
+      --white: #f3f8f8;
+      --muted: #9bb1b8;
+      --border: rgba(255,255,255,.10);
+      --container: 1180px;
       --radius: 22px;
-      --max: 1180px;
     }
 
     * {
@@ -40,114 +42,185 @@
       box-sizing: border-box;
     }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 95px;
+    }
 
     body {
       font-family: 'DM Sans', sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--white);
       line-height: 1.7;
     }
 
-    a { color: inherit; text-decoration: none; }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
 
-    button { font: inherit; }
+    button {
+      font: inherit;
+    }
 
     .container {
-      width: min(var(--max), calc(100% - 40px));
+      width: min(var(--container), calc(100% - 40px));
       margin: auto;
     }
 
-    /* HEADER */
+    /* =================================
+       HEADER — IDENTITAS UTAMA NGEBEL
+    ================================= */
 
-    header {
+    .header {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: rgba(7,27,25,.9);
+      z-index: 1000;
+      background: rgba(7,26,34,.90);
       backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--line);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
     }
 
-    .nav {
-      min-height: 74px;
+    .header-inner {
+      min-height: 76px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 20px;
+      gap: 25px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 11px;
-      font: 800 1.3rem 'Outfit', sans-serif;
+      flex-shrink: 0;
     }
 
     .brand-mark {
-      width: 38px;
-      height: 38px;
+      width: 39px;
+      height: 39px;
       display: grid;
       place-items: center;
-      background: linear-gradient(135deg,#8bf0c4,#26b987);
-      color: #062019;
+      border: 1px solid rgba(33,198,183,.5);
       border-radius: 12px;
+      color: var(--primary);
+      background: rgba(33,198,183,.08);
+      font: 800 21px 'Outfit', sans-serif;
+      position: relative;
+      overflow: hidden;
     }
 
-    .brand small {
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        transparent,
+        transparent,
+        rgba(33,198,183,.4),
+        transparent
+      );
+      animation: logoSpin 5s linear infinite;
+    }
+
+    @keyframes logoSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .brand-name {
+      font: 800 21px 'Outfit', sans-serif;
+      letter-spacing: 1px;
+      color: var(--white);
+    }
+
+    .brand-sub {
       display: block;
       color: var(--muted);
-      font: 500 .62rem 'DM Sans',sans-serif;
-      letter-spacing: 1.5px;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: -3px;
     }
 
-    .nav-links {
+    .nav {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 25px;
-      font-size: .88rem;
+    }
+
+    .nav a {
+      color: #b8cbd0;
+      font-size: 13px;
       font-weight: 600;
-      color: var(--muted);
+      transition: .2s;
     }
 
-    .nav-links a:hover,
-    .nav-links a.active {
-      color: var(--green);
+    .nav a:hover,
+    .nav a.active {
+      color: var(--primary);
     }
 
-    .nav-cta {
-      padding: 10px 16px;
-      border: 1px solid rgba(69,214,160,.4);
-      border-radius: 50px;
-      color: var(--green-soft);
+    .tech-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg,var(--primary),var(--cyan));
+      color: #06232b;
+      font-size: 12px;
+      font-weight: 800;
+      transition: .25s;
+      white-space: nowrap;
+    }
+
+    .tech-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(33,198,183,.2);
+    }
+
+    .button-icon {
+      width: 21px;
+      height: 21px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(0,0,0,.12);
     }
 
     .menu-toggle {
       display: none;
-      width: 42px;
-      height: 42px;
-      border: 1px solid var(--line);
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--white);
       border-radius: 10px;
-      background: var(--surface);
-      color: white;
-      font-size: 1.3rem;
+      padding: 9px 12px;
+      font-size: 18px;
       cursor: pointer;
     }
 
-    /* HERO */
+    /* =================================
+       HERO
+    ================================= */
 
     .hero {
-      padding: 75px 0 40px;
+      padding: 75px 0 45px;
       background:
-        radial-gradient(ellipse at 80% 10%,rgba(69,214,160,.12),transparent 35%),
-        linear-gradient(180deg,#0b2421,var(--bg));
+        radial-gradient(
+          ellipse at 80% 10%,
+          rgba(33,198,183,.12),
+          transparent 35%
+        ),
+        linear-gradient(180deg,var(--bg-soft),var(--bg));
     }
 
     .eyebrow {
-      color: var(--green);
-      font-size: .75rem;
-      font-weight: 700;
-      letter-spacing: 2px;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
       text-transform: uppercase;
       margin-bottom: 15px;
     }
@@ -158,18 +231,22 @@
       margin-bottom: 17px;
     }
 
-    .hero h1 span { color: var(--green); }
+    .hero h1 span {
+      color: var(--primary);
+    }
 
     .hero p {
       max-width: 650px;
       color: var(--muted);
-      font-size: 1rem;
+      font-size: 15px;
     }
 
-    /* MAP */
+    /* =================================
+       MAP SECTION
+    ================================= */
 
     .map-section {
-      padding: 30px 0 70px;
+      padding: 30px 0 75px;
     }
 
     .map-toolbar {
@@ -178,16 +255,16 @@
       align-items: center;
       gap: 15px;
       flex-wrap: wrap;
-      margin-bottom: 17px;
+      margin-bottom: 18px;
     }
 
     .map-heading h2 {
-      font: 700 1.35rem 'Outfit',sans-serif;
+      font: 700 22px 'Outfit',sans-serif;
     }
 
     .map-heading p {
       color: var(--muted);
-      font-size: .8rem;
+      font-size: 12px;
       margin-top: 4px;
     }
 
@@ -204,31 +281,32 @@
       gap: 8px;
       padding: 11px 16px;
       border-radius: 11px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
       font-weight: 700;
-      font-size: .83rem;
+      font-size: 12px;
       cursor: pointer;
       transition: .2s;
     }
 
     .btn-primary {
-      background: var(--green);
-      color: #062019;
-      border-color: var(--green);
+      background: linear-gradient(135deg,var(--primary),var(--cyan));
+      color: #06232b;
+      border-color: transparent;
     }
 
     .btn-primary:hover {
-      background: #8bf0c4;
+      transform: translateY(-2px);
+      box-shadow: 0 7px 20px rgba(33,198,183,.18);
     }
 
     .btn-secondary {
       background: var(--surface);
-      color: var(--text);
+      color: var(--white);
     }
 
     .btn-secondary:hover {
-      border-color: var(--green);
-      color: var(--green);
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
     .map-frame {
@@ -236,7 +314,7 @@
       width: 100%;
       overflow: hidden;
       border-radius: var(--radius);
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
       background: var(--surface);
       position: relative;
     }
@@ -254,22 +332,24 @@
       flex-wrap: wrap;
       margin-top: 13px;
       color: var(--muted);
-      font-size: .78rem;
+      font-size: 12px;
     }
 
-    /* LOCATION DIRECTORY */
+    /* =================================
+       LOCATION DIRECTORY
+    ================================= */
 
     .directory {
-      padding: 65px 0;
+      padding: 70px 0;
       background: var(--bg-soft);
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
 
     .section-label {
-      color: var(--green);
-      font-size: .74rem;
-      font-weight: 700;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
       letter-spacing: 2px;
       text-transform: uppercase;
       margin-bottom: 9px;
@@ -283,7 +363,7 @@
     .section-description {
       max-width: 620px;
       color: var(--muted);
-      font-size: .9rem;
+      font-size: 14px;
       margin-bottom: 30px;
     }
 
@@ -296,20 +376,21 @@
 
     .filter-btn {
       padding: 9px 15px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
       border-radius: 50px;
       background: var(--surface);
       color: var(--muted);
-      font-size: .8rem;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      transition: .2s;
     }
 
     .filter-btn.active,
     .filter-btn:hover {
-      background: var(--green);
-      color: #062019;
-      border-color: var(--green);
+      background: var(--primary);
+      color: #06232b;
+      border-color: var(--primary);
     }
 
     .location-grid {
@@ -319,19 +400,21 @@
     }
 
     .location-card {
-      padding: 20px;
+      padding: 21px;
       background: var(--surface);
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
       border-radius: 17px;
-      transition: .2s;
+      transition: .25s;
     }
 
     .location-card:hover {
-      border-color: rgba(69,214,160,.5);
-      transform: translateY(-3px);
+      border-color: rgba(33,198,183,.5);
+      transform: translateY(-4px);
     }
 
-    .location-card[hidden] { display: none; }
+    .location-card[hidden] {
+      display: none;
+    }
 
     .location-icon {
       width: 42px;
@@ -339,147 +422,278 @@
       display: grid;
       place-items: center;
       border-radius: 12px;
-      background: rgba(69,214,160,.12);
-      font-size: 1.25rem;
+      background: rgba(33,198,183,.10);
+      border: 1px solid rgba(33,198,183,.12);
+      font-size: 20px;
       margin-bottom: 14px;
     }
 
     .location-card h3 {
-      font: 600 1.05rem 'Outfit',sans-serif;
+      font: 600 17px 'Outfit',sans-serif;
       margin-bottom: 6px;
     }
 
     .location-card p {
       color: var(--muted);
-      font-size: .81rem;
+      font-size: 12px;
       min-height: 46px;
       margin-bottom: 15px;
     }
 
     .location-link {
-      color: var(--green);
-      font-size: .83rem;
-      font-weight: 700;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
     }
 
-    .location-link:hover { color: var(--green-soft); }
+    .location-link:hover {
+      color: var(--cyan);
+    }
 
-    /* INFORMATION */
+    /* =================================
+       INFORMATION
+    ================================= */
 
     .info-section {
-      padding: 70px 0;
+      padding: 75px 0;
     }
 
     .info-panel {
-      padding: 32px;
-      border: 1px solid rgba(69,214,160,.2);
+      padding: 34px;
+      border: 1px solid rgba(33,198,183,.2);
       border-radius: var(--radius);
       background:
-        radial-gradient(circle at 90% 10%,rgba(69,214,160,.1),transparent 35%),
+        radial-gradient(
+          circle at 90% 10%,
+          rgba(33,198,183,.10),
+          transparent 35%
+        ),
         var(--surface);
     }
 
     .info-panel h2 {
-      font: 700 1.5rem 'Outfit',sans-serif;
+      font: 700 25px 'Outfit',sans-serif;
       margin-bottom: 12px;
     }
 
     .info-panel p {
       color: var(--muted);
-      font-size: .9rem;
+      font-size: 13px;
       max-width: 800px;
       margin-bottom: 12px;
     }
 
     .info-note {
-      border-left: 3px solid var(--green);
-      padding: 12px 15px;
-      background: rgba(69,214,160,.06);
-      color: var(--green-soft);
-      font-size: .82rem;
+      border-left: 3px solid var(--primary);
+      padding: 13px 16px;
+      background: rgba(33,198,183,.06);
+      color: #b9e9e4;
+      font-size: 12px;
       margin-top: 20px;
+      border-radius: 0 9px 9px 0;
     }
 
-    /* FOOTER */
+    /* =================================
+       FOOTER — IDENTITAS UTAMA NGEBEL
+    ================================= */
 
-    footer {
-      padding: 32px 0;
-      background: #051512;
-      border-top: 1px solid var(--line);
+    .footer {
+      padding: 55px 0 25px;
+      background: #06171e;
+      border-top: 1px solid var(--border);
     }
 
-    .footer-content {
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 45px;
+      padding-bottom: 38px;
+    }
+
+    .footer-brand {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 20px;
-      flex-wrap: wrap;
+      gap: 11px;
+      margin-bottom: 17px;
     }
 
-    .footer-copy {
+    .footer-description {
       color: var(--muted);
-      font-size: .8rem;
+      font-size: 12px;
+      max-width: 340px;
+      line-height: 1.8;
+    }
+
+    .footer-heading {
+      color: var(--white);
+      font: 700 14px 'Outfit',sans-serif;
+      margin-bottom: 15px;
     }
 
     .footer-links {
       display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      font-size: .82rem;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-links a {
       color: var(--muted);
+      font-size: 12px;
+      transition: .2s;
     }
 
-    .footer-links a:hover { color: var(--green); }
-
-    @media(max-width:850px) {
-      .location-grid { grid-template-columns: repeat(2,1fr); }
-      .nav-links { gap: 14px; }
+    .footer-links a:hover {
+      color: var(--primary);
     }
 
-    @media(max-width:700px) {
-      .container { width: calc(100% - 30px); }
+    .footer-bottom {
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-      .nav { min-height: 66px; }
+    .footer-bottom p {
+      color: var(--muted);
+      font-size: 11px;
+    }
 
-      .menu-toggle { display: block; }
+    /* =================================
+       RESPONSIVE
+    ================================= */
 
-      .nav-links {
+    @media(max-width:900px) {
+      .nav {
+        gap: 15px;
+      }
+
+      .nav a {
+        font-size: 12px;
+      }
+
+      .location-grid {
+        grid-template-columns: repeat(2,1fr);
+      }
+
+      .footer-grid {
+        gap: 25px;
+      }
+    }
+
+    @media(max-width:720px) {
+      .container {
+        width: calc(100% - 30px);
+      }
+
+      .header-inner {
+        min-height: 68px;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav {
         display: none;
         position: absolute;
-        top: 66px;
+        top: 68px;
         left: 0;
         right: 0;
-        padding: 18px 22px;
-        background: #0a211e;
-        border-bottom: 1px solid var(--line);
+        padding: 20px;
+        background: #081d25;
+        border-bottom: 1px solid var(--border);
         flex-direction: column;
         align-items: stretch;
         gap: 0;
       }
 
-      .nav-links.open { display: flex; }
-
-      .nav-links a {
-        padding: 12px 0;
-        border-bottom: 1px solid var(--line);
+      .nav.open {
+        display: flex;
       }
 
-      .nav-cta { margin-top: 12px; text-align: center; }
+      .nav a {
+        padding: 12px 5px;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+      }
 
-      .hero { padding-top: 60px; }
+      .header-action {
+        display: none;
+      }
 
-      .map-frame { height: 390px; }
+      .hero {
+        padding: 60px 0 35px;
+      }
 
-      .location-grid { grid-template-columns: 1fr; }
+      .hero h1 {
+        letter-spacing: -1px;
+      }
 
-      .location-card p { min-height: auto; }
+      .map-section {
+        padding-top: 25px;
+      }
 
-      .info-panel { padding: 23px; }
+      .map-frame {
+        height: 390px;
+      }
+
+      .location-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .location-card p {
+        min-height: auto;
+      }
+
+      .info-panel {
+        padding: 24px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 30px 20px;
+      }
+
+      .footer-about {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media(max-width:420px) {
+      .map-toolbar {
+        align-items: flex-start;
+      }
+
+      .map-actions {
+        width: 100%;
+      }
+
+      .map-actions .btn {
+        flex: 1;
+      }
+
+      .map-frame {
+        height: 340px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-about {
+        grid-column: auto;
+      }
     }
 
     @media(prefers-reduced-motion:reduce) {
-      *,*::before,*::after {
+      *,
+      *::before,
+      *::after {
         scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
         transition-duration: .01ms !important;
       }
     }
@@ -488,35 +702,55 @@
 
 <body>
 
-<header>
-  <div class="container nav">
-    <a href="index.html" class="brand">
-      <span class="brand-mark">N</span>
-      <span>
-        NGEBEL
-        <small>Digital Tourism Gateway</small>
-      </span>
+<!-- HEADER -->
+<header class="header">
+  <div class="container header-inner">
+
+    <a href="index.html" class="brand" aria-label="Ngebel Beranda">
+      <div class="brand-mark">N</div>
+      <div>
+        <div class="brand-name">NGEBEL</div>
+        <span class="brand-sub">Discover · Experience · Connect</span>
+      </div>
     </a>
 
-    <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false">☰</button>
-
-    <nav class="nav-links" id="navLinks">
+    <nav class="nav" id="mainNav">
       <a href="index.html">Beranda</a>
       <a href="explore.html">Destinasi</a>
-      <a href="map.html" class="active">Peta Wisata</a>
+      <a href="map.html" class="active" aria-current="page">Peta Wisata</a>
+      <a href="panduan.html">Panduan</a>
       <a href="about.html">Tentang</a>
       <a href="contact.html">Kontak</a>
-      <a href="#informasi" class="nav-cta">Informasi Peta ↗</a>
     </nav>
+
+    <a href="https://app.ngebel.com" class="tech-button header-action">
+      Portal Sistem
+      <span class="button-icon">↗</span>
+    </a>
+
+    <button
+      class="menu-toggle"
+      id="menuToggle"
+      aria-label="Buka navigasi"
+      aria-expanded="false">
+      ☰
+    </button>
+
   </div>
 </header>
 
 <main>
 
+  <!-- HERO -->
   <section class="hero">
     <div class="container">
       <div class="eyebrow">Digital Tourism Map</div>
-      <h1>Jelajahi Ngebel<br><span>Lebih Mudah.</span></h1>
+
+      <h1>
+        Jelajahi Ngebel<br>
+        <span>Lebih Mudah.</span>
+      </h1>
+
       <p>
         Temukan kawasan Telaga Ngebel, kenali lokasi destinasi,
         dan gunakan navigasi digital untuk merencanakan perjalanan
@@ -525,6 +759,7 @@
     </div>
   </section>
 
+  <!-- INTERACTIVE MAP -->
   <section class="map-section">
     <div class="container">
 
@@ -539,7 +774,7 @@
             class="btn btn-primary"
             href="https://www.google.com/maps/dir/?api=1&destination=Telaga+Ngebel+Ponorogo"
             target="_blank"
-            rel="noopener">
+            rel="noopener noreferrer">
             ↗ Mulai Navigasi
           </a>
 
@@ -547,7 +782,7 @@
             class="btn btn-secondary"
             href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo"
             target="_blank"
-            rel="noopener">
+            rel="noopener noreferrer">
             Buka Google Maps
           </a>
         </div>
@@ -571,21 +806,25 @@
     </div>
   </section>
 
+  <!-- LOCATION DIRECTORY -->
   <section class="directory">
     <div class="container">
+
       <div class="section-label">Direktori Lokasi</div>
+
       <h2 class="section-title">Temukan Tempat Menarik</h2>
+
       <p class="section-description">
         Pilih kategori lokasi untuk menemukan tempat yang ingin dikunjungi.
         Setiap tautan akan membuka pencarian lokasi pada Google Maps.
       </p>
 
-      <div class="filter-list">
-        <button class="filter-btn active" data-filter="all">Semua</button>
-        <button class="filter-btn" data-filter="alam">Wisata Alam</button>
-        <button class="filter-btn" data-filter="kuliner">Kuliner</button>
-        <button class="filter-btn" data-filter="relaksasi">Relaksasi</button>
-        <button class="filter-btn" data-filter="fasilitas">Fasilitas</button>
+      <div class="filter-list" aria-label="Filter kategori lokasi">
+        <button class="filter-btn active" data-filter="all" aria-pressed="true">Semua</button>
+        <button class="filter-btn" data-filter="alam" aria-pressed="false">Wisata Alam</button>
+        <button class="filter-btn" data-filter="kuliner" aria-pressed="false">Kuliner</button>
+        <button class="filter-btn" data-filter="relaksasi" aria-pressed="false">Relaksasi</button>
+        <button class="filter-btn" data-filter="fasilitas" aria-pressed="false">Fasilitas</button>
       </div>
 
       <div class="location-grid">
@@ -594,118 +833,183 @@
           <div class="location-icon">🌊</div>
           <h3>Telaga Ngebel</h3>
           <p>Kawasan wisata utama dengan panorama perairan dan alam sekitarnya.</p>
-          <a class="location-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+          <a class="location-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo">
+            Lihat lokasi ↗
+          </a>
         </article>
 
         <article class="location-card" data-category="alam">
           <div class="location-icon">🌄</div>
           <h3>Mloko Sewu</h3>
           <p>Destinasi alam dan perbukitan di kawasan Ngebel.</p>
-          <a class="location-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Mloko+Sewu+Ponorogo">Lihat lokasi ↗</a>
+          <a class="location-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/maps/search/?api=1&query=Mloko+Sewu+Ponorogo">
+            Lihat lokasi ↗
+          </a>
         </article>
 
         <article class="location-card" data-category="alam">
           <div class="location-icon">💦</div>
           <h3>Air Terjun Widodaren</h3>
           <p>Lokasi wisata alam untuk mengenal keindahan lingkungan sekitar.</p>
-          <a class="location-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Air+Terjun+Widodaren+Ponorogo">Lihat lokasi ↗</a>
+          <a class="location-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/maps/search/?api=1&query=Air+Terjun+Widodaren+Ponorogo">
+            Lihat lokasi ↗
+          </a>
         </article>
 
         <article class="location-card" data-category="relaksasi">
           <div class="location-icon">♨️</div>
           <h3>Tirta Husada</h3>
           <p>Pemandian air panas sebagai alternatif tujuan wisata.</p>
-          <a class="location-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Tirta+Husada+Ponorogo">Lihat lokasi ↗</a>
+          <a class="location-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/maps/search/?api=1&query=Tirta+Husada+Ponorogo">
+            Lihat lokasi ↗
+          </a>
         </article>
 
         <article class="location-card" data-category="kuliner">
           <div class="location-icon">🍽️</div>
           <h3>Ngambang Tirto</h3>
           <p>Lokasi kuliner untuk menikmati suasana kawasan telaga.</p>
-          <a class="location-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Ngambang+Tirto+Ngebel">Lihat lokasi ↗</a>
+          <a class="location-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/maps/search/?api=1&query=Ngambang+Tirto+Ngebel">
+            Lihat lokasi ↗
+          </a>
         </article>
 
         <article class="location-card" data-category="fasilitas">
           <div class="location-icon">🕌</div>
           <h3>Masjid Ngebel</h3>
           <p>Pencarian lokasi tempat ibadah di kawasan Ngebel.</p>
-          <a class="location-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Masjid+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+          <a class="location-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/maps/search/?api=1&query=Masjid+Ngebel+Ponorogo">
+            Lihat lokasi ↗
+          </a>
         </article>
 
         <article class="location-card" data-category="alam">
           <div class="location-icon">⛵</div>
           <h3>Wisata Perahu</h3>
           <p>Temukan titik layanan wisata perahu di sekitar Telaga Ngebel.</p>
-          <a class="location-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Wisata+Perahu+Telaga+Ngebel">Lihat lokasi ↗</a>
+          <a class="location-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/maps/search/?api=1&query=Wisata+Perahu+Telaga+Ngebel">
+            Lihat lokasi ↗
+          </a>
         </article>
 
         <article class="location-card" data-category="kuliner">
           <div class="location-icon">🍈</div>
           <h3>Sentra Kuliner Ngebel</h3>
           <p>Jelajahi pencarian tempat makan dan kuliner lokal.</p>
-          <a class="location-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Kuliner+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+          <a class="location-link" target="_blank" rel="noopener noreferrer"
+             href="https://www.google.com/maps/search/?api=1&query=Kuliner+Ngebel+Ponorogo">
+            Lihat lokasi ↗
+          </a>
         </article>
 
       </div>
     </div>
   </section>
 
+  <!-- INFORMATION -->
   <section class="info-section" id="informasi">
     <div class="container">
+
       <div class="info-panel">
         <div class="section-label">Informasi Penggunaan</div>
+
         <h2>Peta Digital Ngebel</h2>
+
         <p>
           Halaman ini merupakan direktori lokasi wisata yang terhubung
           dengan layanan peta eksternal. Pengunjung dapat membuka lokasi
           melalui Google Maps untuk melihat informasi rute dan navigasi.
         </p>
+
         <p>
           Informasi fasilitas, akses jalan, jam operasional, dan kondisi
           lokasi dapat berubah. Periksa informasi terbaru sebelum melakukan
           perjalanan.
         </p>
+
         <div class="info-note">
           Catatan: halaman ini belum menyediakan peta offline atau layer
           geografis khusus. Fitur tersebut memerlukan pengembangan data
           peta dan integrasi tersendiri.
         </div>
       </div>
+
     </div>
   </section>
 
 </main>
 
-<footer>
-  <div class="container footer-content">
-    <div class="footer-copy">
-      <strong style="color:#f0faf6;font-family:Outfit,sans-serif;">NGEBEL</strong>
-      <p style="margin-top:5px;">© <span id="year"></span> Ngebel Digital Tourism Gateway.</p>
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+
+    <div class="footer-grid">
+
+      <div class="footer-about">
+        <a href="index.html" class="footer-brand brand">
+          <div class="brand-mark">N</div>
+          <div>
+            <div class="brand-name">NGEBEL</div>
+            <span class="brand-sub">Discover · Experience · Connect</span>
+          </div>
+        </a>
+
+        <p class="footer-description">
+          Portal digital untuk mengenal keindahan alam, destinasi wisata,
+          budaya, dan potensi lokal Telaga Ngebel, Ponorogo.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Explore</h3>
+        <div class="footer-links">
+          <a href="explore.html">Destinasi</a>
+          <a href="map.html">Peta Wisata</a>
+          <a href="panduan.html">Panduan</a>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Informasi</h3>
+        <div class="footer-links">
+          <a href="about.html">Tentang Ngebel</a>
+          <a href="contact.html">Kontak</a>
+          <a href="https://app.ngebel.com">Portal Sistem ↗</a>
+        </div>
+      </div>
+
     </div>
 
-    <div class="footer-links">
-      <a href="index.html">Beranda</a>
-      <a href="explore.html">Destinasi</a>
-      <a href="about.html">Tentang</a>
-      <a href="contact.html">Kontak</a>
+    <div class="footer-bottom">
+      <p>© <span id="year"></span> NGEBEL. All rights reserved.</p>
+      <p>Built for the future of local tourism.</p>
     </div>
+
   </div>
 </footer>
 
 <script>
   // Mobile navigation
   const menuToggle = document.getElementById('menuToggle');
-  const navLinks = document.getElementById('navLinks');
+  const mainNav = document.getElementById('mainNav');
 
-  menuToggle.addEventListener('click', () => {
-    const open = navLinks.classList.toggle('open');
-    menuToggle.setAttribute('aria-expanded', String(open));
-    menuToggle.textContent = open ? '×' : '☰';
+  menuToggle.addEventListener('click', function () {
+    const isOpen = mainNav.classList.toggle('open');
+
+    menuToggle.setAttribute('aria-expanded', isOpen);
+    menuToggle.textContent = isOpen ? '✕' : '☰';
   });
 
-  navLinks.querySelectorAll('a').forEach(link => {
+  mainNav.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', () => {
-      navLinks.classList.remove('open');
+      mainNav.classList.remove('open');
       menuToggle.setAttribute('aria-expanded', 'false');
       menuToggle.textContent = '☰';
     });
@@ -719,8 +1023,13 @@
     button.addEventListener('click', () => {
       const filter = button.dataset.filter;
 
-      filterButtons.forEach(item => item.classList.remove('active'));
+      filterButtons.forEach(item => {
+        item.classList.remove('active');
+        item.setAttribute('aria-pressed', 'false');
+      });
+
       button.classList.add('active');
+      button.setAttribute('aria-pressed', 'true');
 
       locationCards.forEach(card => {
         card.hidden = filter !== 'all' && card.dataset.category !== filter;
@@ -728,7 +1037,7 @@
     });
   });
 
-  // Tahun footer
+  // Tahun otomatis pada footer
   document.getElementById('year').textContent = new Date().getFullYear();
 </script>
 
