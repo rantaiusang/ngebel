@@ -2,969 +2,1008 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0f766e">
-
-    <title>Kontak Ngebel | Hubungi Kami</title>
-    <meta name="description" content="Hubungi Ngebel untuk pertanyaan, informasi wisata, kerja sama, dan pengembangan usaha lokal di kawasan Telaga Ngebel, Ponorogo.">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --primary: #0f766e;
-            --primary-light: #14b8a6;
-            --primary-dark: #0b4f4a;
-            --accent: #d99a27;
-            --bg: #f7faf9;
-            --surface: #ffffff;
-            --text: #172b2a;
-            --muted: #647775;
-            --border: #e5eeeb;
-            --radius: 22px;
-            --shadow: 0 12px 35px rgba(15,55,50,.07);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            scroll-padding-top: 90px;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.7;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        h1, h2, h3 {
-            font-family: 'Outfit', sans-serif;
-            line-height: 1.2;
-            letter-spacing: -.025em;
-        }
-
-        .container {
-            width: min(1120px, calc(100% - 40px));
-            margin: auto;
-        }
-
-        /* HEADER - KONSISTEN DENGAN HALAMAN UTAMA */
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(255,255,255,.94);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .nav-content {
-            min-height: 72px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-        }
-
-        .brand {
-            flex-shrink: 0;
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.45rem;
-            font-weight: 800;
-            color: var(--primary);
-            letter-spacing: -.05em;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-        }
-
-        .nav-links a {
-            position: relative;
-            padding: 8px 0;
-            color: #526663;
-            font-size: .84rem;
-            font-weight: 700;
-            transition: color .2s;
-        }
-
-        .nav-links a:hover,
-        .nav-links a.active {
-            color: var(--primary);
-        }
-
-        .nav-links a.active::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 2px;
-            border-radius: 5px;
-            background: var(--primary-light);
-        }
-
-        .menu-toggle {
-            display: none;
-            width: 42px;
-            height: 42px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: white;
-            color: var(--primary-dark);
-            font-size: 1.35rem;
-            cursor: pointer;
-        }
-
-        /* HERO */
-        .hero {
-            position: relative;
-            overflow: hidden;
-            margin: 34px 0 65px;
-            padding: 85px 30px;
-            min-height: 400px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            color: white;
-            border-radius: 30px;
-            background:
-                radial-gradient(circle at 15% 20%, rgba(20,184,166,.3), transparent 35%),
-                radial-gradient(circle at 85% 80%, rgba(217,154,39,.18), transparent 30%),
-                linear-gradient(135deg, #073d39, #0f766e 60%, #123d38);
-            box-shadow: 0 22px 55px rgba(7,61,57,.16);
-        }
-
-        .hero::before,
-        .hero::after {
-            content: "";
-            position: absolute;
-            border: 1px solid rgba(255,255,255,.12);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-
-        .hero::before {
-            width: 420px;
-            height: 420px;
-            top: -230px;
-            right: -100px;
-        }
-
-        .hero::after {
-            width: 300px;
-            height: 300px;
-            bottom: -200px;
-            left: -70px;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 2;
-            max-width: 760px;
-        }
-
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 7px 14px;
-            margin-bottom: 22px;
-            border: 1px solid rgba(255,255,255,.2);
-            border-radius: 50px;
-            background: rgba(255,255,255,.09);
-            color: #d9f7ee;
-            font-size: .76rem;
-            font-weight: 700;
-            letter-spacing: .09em;
-            text-transform: uppercase;
-        }
-
-        .eyebrow span {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #d8b35e;
-        }
-
-        .hero h1 {
-            font-size: clamp(2.3rem, 6vw, 4rem);
-            margin-bottom: 20px;
-        }
-
-        .hero h1 em {
-            color: #f2c66d;
-            font-style: normal;
-        }
-
-        .hero p {
-            max-width: 650px;
-            margin: auto;
-            color: rgba(255,255,255,.83);
-            font-size: 1.02rem;
-        }
-
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 12px;
-            margin-top: 30px;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            padding: 13px 23px;
-            border: none;
-            border-radius: 50px;
-            font-family: inherit;
-            font-size: .9rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: .25s;
-        }
-
-        .btn-primary {
-            background: white;
-            color: var(--primary-dark);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(0,0,0,.15);
-        }
-
-        .btn-outline {
-            border: 1px solid rgba(255,255,255,.35);
-            color: white;
-            background: transparent;
-        }
-
-        .btn-outline:hover {
-            background: rgba(255,255,255,.12);
-        }
-
-        /* SECTION */
-        .section {
-            margin-bottom: 70px;
-        }
-
-        .section-heading {
-            max-width: 680px;
-            margin-bottom: 28px;
-        }
-
-        .section-label {
-            display: block;
-            margin-bottom: 9px;
-            color: var(--primary);
-            font-size: .75rem;
-            font-weight: 800;
-            letter-spacing: .12em;
-            text-transform: uppercase;
-        }
-
-        .section-heading h2 {
-            margin-bottom: 12px;
-            font-size: clamp(1.8rem, 4vw, 2.5rem);
-        }
-
-        .section-heading p {
-            color: var(--muted);
-            font-size: .96rem;
-        }
-
-        /* CONTACT GRID */
-        .contact-grid {
-            display: grid;
-            grid-template-columns: 1.05fr .95fr;
-            gap: 24px;
-            align-items: stretch;
-        }
-
-        .form-card,
-        .info-card {
-            padding: 30px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            background: var(--surface);
-            box-shadow: var(--shadow);
-        }
-
-        .form-card h2 {
-            margin-bottom: 10px;
-            font-size: 1.55rem;
-        }
-
-        .form-intro {
-            margin-bottom: 27px;
-            color: var(--muted);
-            font-size: .9rem;
-        }
-
-        /* FORM */
-        .form-group {
-            margin-bottom: 19px;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--text);
-            font-size: .88rem;
-            font-weight: 700;
-        }
-
-        .form-input,
-        .form-textarea {
-            width: 100%;
-            padding: 14px 15px;
-            border: 1px solid #dce7e4;
-            border-radius: 12px;
-            outline: none;
-            background: #f8fbfa;
-            color: var(--text);
-            font-family: inherit;
-            font-size: .94rem;
-            transition: .2s;
-        }
-
-        .form-input:focus,
-        .form-textarea:focus {
-            border-color: var(--primary);
-            background: white;
-            box-shadow: 0 0 0 3px rgba(15,118,110,.09);
-        }
-
-        .form-textarea {
-            min-height: 145px;
-            resize: vertical;
-        }
-
-        .btn-submit {
-            width: 100%;
-            background: var(--primary);
-            color: white;
-            box-shadow: 0 8px 20px rgba(15,118,110,.2);
-        }
-
-        .btn-submit:hover {
-            transform: translateY(-2px);
-            background: var(--primary-light);
-        }
-
-        .form-note {
-            margin-top: 13px;
-            color: var(--muted);
-            font-size: .76rem;
-            text-align: center;
-        }
-
-        /* CONTACT INFORMATION */
-        .info-card {
-            display: flex;
-            flex-direction: column;
-            background: linear-gradient(145deg, #0b514b, #0f766e);
-            color: white;
-            border: none;
-        }
-
-        .info-card .section-label {
-            color: #a7e8d9;
-        }
-
-        .info-card h2 {
-            margin-bottom: 10px;
-            font-size: 1.7rem;
-        }
-
-        .info-description {
-            margin-bottom: 28px;
-            color: rgba(255,255,255,.78);
-            font-size: .9rem;
-        }
-
-        .info-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            margin-bottom: 23px;
-        }
-
-        .info-icon {
-            width: 46px;
-            height: 46px;
-            flex-shrink: 0;
-            display: grid;
-            place-items: center;
-            border-radius: 14px;
-            background: rgba(255,255,255,.14);
-            font-size: 1.25rem;
-        }
-
-        .info-text h3 {
-            margin-bottom: 5px;
-            font-size: 1rem;
-        }
-
-        .info-text p,
-        .info-text a {
-            color: rgba(255,255,255,.8);
-            font-size: .86rem;
-            overflow-wrap: anywhere;
-        }
-
-        .info-text a:hover {
-            color: white;
-            text-decoration: underline;
-        }
-
-        /* MAP */
-        .map-box {
-            margin-top: auto;
-            padding-top: 12px;
-        }
-
-        .map-box iframe {
-            display: block;
-            width: 100%;
-            height: 210px;
-            border: 0;
-            border-radius: 15px;
-            background: #e8efec;
-        }
-
-        .map-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            margin-top: 13px;
-            color: white;
-            font-size: .84rem;
-            font-weight: 700;
-        }
-
-        .map-link:hover {
-            color: #f2c66d;
-        }
-
-        /* CTA */
-        .cta {
-            margin-bottom: 65px;
-            padding: 45px 30px;
-            border-radius: 28px;
-            background: linear-gradient(120deg, #0b514b, #0f766e);
-            text-align: center;
-            color: white;
-        }
-
-        .cta h2 {
-            margin-bottom: 12px;
-            font-size: clamp(1.7rem, 4vw, 2.4rem);
-        }
-
-        .cta p {
-            max-width: 620px;
-            margin: 0 auto 23px;
-            color: rgba(255,255,255,.8);
-            font-size: .94rem;
-        }
-
-        /* FOOTER */
-        footer {
-            padding: 25px 0;
-            border-top: 1px solid var(--border);
-            color: var(--muted);
-            text-align: center;
-            font-size: .8rem;
-        }
-
-        /* REVEAL */
-        .reveal {
-            opacity: 0;
-            transform: translateY(22px);
-            transition: opacity .65s ease, transform .65s ease;
-        }
-
-        .reveal.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* RESPONSIVE */
-        @media (max-width: 900px) {
-            .nav-links {
-                gap: 16px;
-            }
-
-            .nav-links a {
-                font-size: .78rem;
-            }
-        }
-
-        @media (max-width: 760px) {
-            .menu-toggle {
-                display: grid;
-                place-items: center;
-            }
-
-            .nav-content {
-                min-height: 66px;
-            }
-
-            .nav-links {
-                position: absolute;
-                top: 100%;
-                left: 0;
-                right: 0;
-                display: none;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 0;
-                padding: 10px 20px 18px;
-                background: white;
-                border-bottom: 1px solid var(--border);
-                box-shadow: 0 15px 25px rgba(0,0,0,.06);
-            }
-
-            .nav-links.open {
-                display: flex;
-            }
-
-            .nav-links a {
-                padding: 12px 5px;
-                font-size: .88rem;
-                border-bottom: 1px solid #edf2f0;
-            }
-
-            .nav-links a:last-child {
-                border-bottom: 0;
-            }
-
-            .nav-links a.active::after {
-                display: none;
-            }
-
-            .contact-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                width: min(100% - 30px, 1120px);
-            }
-
-            .hero {
-                min-height: 390px;
-                margin: 20px 0 55px;
-                padding: 65px 20px;
-                border-radius: 23px;
-            }
-
-            .hero p {
-                font-size: .92rem;
-            }
-
-            .form-card,
-            .info-card {
-                padding: 23px;
-            }
-
-            .section {
-                margin-bottom: 58px;
-            }
-
-            .cta {
-                padding: 38px 22px;
-            }
-
-            .map-box iframe {
-                height: 190px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                scroll-behavior: auto !important;
-                transition-duration: .01ms !important;
-                animation-duration: .01ms !important;
-            }
-
-            .reveal {
-                opacity: 1;
-                transform: none;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b19">
+
+  <title>Kontak Ngebel | Hubungi Pengelola Digital Ngebel</title>
+  <meta name="description" content="Hubungi Ngebel untuk pertanyaan, informasi, kerja sama, dan masukan terkait pengembangan gerbang digital wisata Telaga Ngebel, Ponorogo.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ngebel.vercel.app/contact.html">
+
+  <meta property="og:title" content="Kontak Ngebel">
+  <meta property="og:description" content="Hubungi Ngebel untuk informasi dan komunikasi seputar kawasan wisata Telaga Ngebel.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #071b19;
+      --bg-soft: #0b2421;
+      --surface: #102c28;
+      --surface-light: #173832;
+      --green: #45d6a0;
+      --green-soft: #a3f3d0;
+      --text: #f0faf6;
+      --muted: #a0b9b0;
+      --line: rgba(255,255,255,.1);
+      --gold: #e8c78c;
+      --radius: 22px;
+      --max: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .container {
+      width: min(var(--max), calc(100% - 40px));
+      margin: auto;
+    }
+
+    /* HEADER */
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7,27,25,.9);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -.5px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #062019;
+      background: linear-gradient(135deg, #8bf0c4, #26b987);
+      font-size: 1.1rem;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font: 500 .62rem 'DM Sans', sans-serif;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 27px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--green);
+    }
+
+    .nav-cta {
+      padding: 10px 17px;
+      border: 1px solid rgba(69,214,160,.4);
+      border-radius: 50px;
+      color: var(--green-soft);
+      font-size: .85rem;
+      font-weight: 700;
+      transition: .2s;
+    }
+
+    .nav-cta:hover {
+      background: var(--green);
+      color: #062019;
+    }
+
+    .menu-toggle {
+      display: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: white;
+      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    /* HERO */
+
+    .hero {
+      position: relative;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(4,20,18,.94), rgba(4,20,18,.76)),
+        url('https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp') center/cover no-repeat;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(69,214,160,.12);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 480px;
+      height: 480px;
+      right: -100px;
+      top: -170px;
+    }
+
+    .hero::after {
+      width: 330px;
+      height: 330px;
+      right: -25px;
+      top: -95px;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      padding: 85px 0 100px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--green-soft);
+      border: 1px solid rgba(69,214,160,.3);
+      background: rgba(12,49,39,.55);
+      padding: 8px 14px;
+      border-radius: 50px;
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+    }
+
+    .hero h1 {
+      font: 800 clamp(2.8rem, 7vw, 5rem)/1.05 'Outfit', sans-serif;
+      letter-spacing: -2.5px;
+      margin: 25px 0 20px;
+    }
+
+    .hero h1 span {
+      color: var(--green);
+    }
+
+    .hero p {
+      color: #d0e0d9;
+      max-width: 570px;
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 21px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: .9rem;
+      transition: .25s;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #062019;
+    }
+
+    .btn-primary:hover {
+      background: #8bf0c4;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      border: 1px solid rgba(255,255,255,.35);
+      color: white;
+      background: rgba(255,255,255,.06);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* GENERAL SECTION */
+
+    .section {
+      padding: 80px 0;
+    }
+
+    .section-heading {
+      margin-bottom: 30px;
+    }
+
+    .section-label {
+      color: var(--green);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-heading h2 {
+      font: 700 clamp(1.8rem, 4vw, 2.7rem)/1.15 'Outfit', sans-serif;
+      letter-spacing: -1px;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      max-width: 650px;
+      font-size: .94rem;
+      margin-top: 12px;
+    }
+
+    /* CONTACT GRID */
+
+    .contact-section {
+      background: var(--bg);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .contact-card {
+      padding: 32px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .contact-card h3 {
+      font: 700 1.45rem 'Outfit', sans-serif;
+      margin-bottom: 8px;
+    }
+
+    .contact-card > p {
+      color: var(--muted);
+      font-size: .88rem;
+      margin-bottom: 25px;
+    }
+
+    /* FORM */
+
+    .form-group {
+      margin-bottom: 19px;
+    }
+
+    .form-group label {
+      display: block;
+      color: #dcebe5;
+      font-size: .85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 11px;
+      background: #0b2421;
+      color: var(--text);
+      outline: none;
+      font-size: .9rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #718e83;
+    }
+
+    .form-group select {
+      color: var(--muted);
+    }
+
+    .form-group select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(69,214,160,.1);
+    }
+
+    .form-group textarea {
+      min-height: 145px;
+      resize: vertical;
+    }
+
+    .form-submit {
+      width: 100%;
+      border: 0;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+
+    .form-note {
+      color: #829f93;
+      font-size: .75rem;
+      margin-top: 13px;
+    }
+
+    /* CONTACT INFORMATION */
+
+    .contact-info {
+      padding: 32px;
+      border: 1px solid rgba(69,214,160,.2);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 95% 5%, rgba(69,214,160,.14), transparent 32%),
+        linear-gradient(145deg, #123d32, #102923);
+    }
+
+    .contact-info h3 {
+      font: 700 1.45rem 'Outfit', sans-serif;
+      margin-bottom: 10px;
+    }
+
+    .contact-info > p {
+      color: #b4cdc1;
+      font-size: .88rem;
+      margin-bottom: 28px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+
+    .info-item:last-child {
+      border-bottom: 0;
+    }
+
+    .info-icon {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(69,214,160,.13);
+      color: var(--green-soft);
+      font-size: 1.2rem;
+    }
+
+    .info-content {
+      min-width: 0;
+    }
+
+    .info-content strong {
+      display: block;
+      font: 600 1rem 'Outfit', sans-serif;
+      margin-bottom: 4px;
+    }
+
+    .info-content span,
+    .info-content a {
+      color: #b4cdc1;
+      font-size: .85rem;
+      overflow-wrap: anywhere;
+    }
+
+    .info-content a:hover {
+      color: var(--green-soft);
+    }
+
+    .contact-disclaimer {
+      margin-top: 22px;
+      padding: 15px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 12px;
+      background: rgba(0,0,0,.12);
+      color: #a9c4b8;
+      font-size: .77rem;
+    }
+
+    /* MAP */
+
+    .map-section {
+      padding-top: 15px;
+      background: var(--bg-soft);
+      border-top: 1px solid var(--line);
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 390px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .map-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      filter: saturate(.85);
+    }
+
+    .map-note {
+      color: var(--muted);
+      font-size: .8rem;
+      margin-top: 13px;
+    }
+
+    .map-link {
+      display: inline-flex;
+      margin-top: 17px;
+      color: var(--green);
+      font-size: .87rem;
+      font-weight: 700;
+    }
+
+    .map-link:hover {
+      color: var(--green-soft);
+    }
+
+    /* FOOTER */
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 35px 0;
+      background: #051512;
+    }
+
+    .footer-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-copy {
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--green);
+    }
+
+    .back-top {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: #062019;
+      font-size: 1.2rem;
+      font-weight: 800;
+      box-shadow: 0 5px 20px rgba(0,0,0,.25);
+      z-index: 50;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 900px) {
+      .nav-links {
+        gap: 15px;
+        font-size: .82rem;
+      }
+
+      .contact-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        width: min(100% - 30px, var(--max));
+      }
+
+      .nav {
+        min-height: 66px;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 66px;
+        left: 0;
+        right: 0;
+        padding: 18px 22px 22px;
+        background: #0a211e;
+        border-bottom: 1px solid var(--line);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .nav-cta {
+        text-align: center;
+        margin-top: 12px;
+      }
+
+      .hero {
+        min-height: 390px;
+        background-position: 58% center;
+      }
+
+      .hero-content {
+        padding: 70px 0 85px;
+      }
+
+      .hero h1 {
+        letter-spacing: -1.5px;
+      }
+
+      .section {
+        padding: 60px 0;
+      }
+
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contact-card,
+      .contact-info {
+        padding: 24px 20px;
+      }
+
+      .map-frame {
+        height: 300px;
+      }
+
+      .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
 
-<body>
+<body id="top">
 
-<header>
-    <div class="container nav-content">
-        <a href="index.html" class="brand">NGEBEL.</a>
+<header class="header">
+  <div class="container nav">
+    <a href="index.html" class="brand" aria-label="Ngebel beranda">
+      <span class="brand-mark">N</span>
+      <span>
+        NGEBEL
+        <small>Digital Tourism Gateway</small>
+      </span>
+    </a>
 
-        <button class="menu-toggle" id="menuToggle"
-            aria-label="Buka navigasi"
-            aria-expanded="false"
-            aria-controls="mainNav">
-            ☰
-        </button>
+    <button class="menu-toggle" id="menuToggle"
+      aria-label="Buka navigasi"
+      aria-expanded="false"
+      aria-controls="navLinks">☰</button>
 
-        <nav class="nav-links" id="mainNav" aria-label="Navigasi utama">
-            <a href="index.html">Beranda</a>
-            <a href="explore.html">Destinasi</a>
-            <a href="map.html">Peta Wisata</a>
-            <a href="panduan.html">Panduan</a>
-            <a href="about.html">Tentang</a>
-            <a href="contact.html" class="active" aria-current="page">Kontak</a>
-        </nav>
-    </div>
+    <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="explore.html">Destinasi</a>
+      <a href="map.html">Peta Wisata</a>
+      <a href="about.html">Tentang</a>
+      <a href="contact.html" class="active" aria-current="page">Kontak</a>
+      <a href="explore.html#sistem" class="nav-cta">Sistem Ngebel ↗</a>
+    </nav>
+  </div>
 </header>
 
-<main class="container">
+<main>
 
-    <!-- HERO -->
-    <section class="hero">
-        <div class="hero-content">
-            <div class="eyebrow">
-                <span></span>
-                Hubungi Ngebel
-            </div>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="eyebrow">Contact Ngebel</span>
 
-            <h1>
-                Mari Mulai<br>
-                <em>Sebuah Percakapan.</em>
-            </h1>
-
-            <p>
-                Punya pertanyaan, ide, atau peluang kolaborasi?
-                Kami terbuka untuk berdiskusi mengenai potensi wisata,
-                pengembangan layanan, dan usaha lokal Telaga Ngebel.
-            </p>
-
-            <div class="hero-actions">
-                <a href="#form-kontak" class="btn btn-primary">
-                    Kirim Pesan →
-                </a>
-
-                <a href="#informasi-kontak" class="btn btn-outline">
-                    Informasi Kontak
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section class="section" id="form-kontak">
-
-        <div class="section-heading reveal">
-            <span class="section-label">Tetap Terhubung</span>
-            <h2>Kami Siap Mendengar.</h2>
-            <p>
-                Sampaikan pertanyaan atau kebutuhan Anda melalui formulir
-                dan informasi kontak yang tersedia.
-            </p>
-        </div>
-
-        <div class="contact-grid">
-
-            <!-- FORM -->
-            <div class="form-card reveal">
-                <div class="section-heading">
-                    <span class="section-label">Kirim Pertanyaan</span>
-                    <h2>Hubungi Kami</h2>
-                    <p class="form-intro">
-                        Lengkapi informasi berikut untuk menyiapkan
-                        pesan melalui aplikasi email Anda.
-                    </p>
-                </div>
-
-                <form id="contactForm">
-
-                    <div class="form-group">
-                        <label class="form-label" for="inputName">
-                            Nama Lengkap
-                        </label>
-
-                        <input
-                            type="text"
-                            id="inputName"
-                            class="form-input"
-                            placeholder="Masukkan nama Anda"
-                            maxlength="100"
-                            autocomplete="name"
-                            required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="inputEmail">
-                            Alamat Email
-                        </label>
-
-                        <input
-                            type="email"
-                            id="inputEmail"
-                            class="form-input"
-                            placeholder="nama@email.com"
-                            maxlength="150"
-                            autocomplete="email"
-                            required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="inputSubject">
-                            Topik Pesan
-                        </label>
-
-                        <select
-                            id="inputSubject"
-                            class="form-input"
-                            required>
-                            <option value="">Pilih topik</option>
-                            <option value="Informasi wisata">Informasi wisata</option>
-                            <option value="Kerja sama">Kerja sama</option>
-                            <option value="Pendaftaran mitra">Pendaftaran mitra</option>
-                            <option value="Penginapan">Informasi penginapan</option>
-                            <option value="Usaha lokal">Usaha lokal</option>
-                            <option value="Masukan dan saran">Masukan dan saran</option>
-                            <option value="Lainnya">Lainnya</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="inputMessage">
-                            Isi Pesan
-                        </label>
-
-                        <textarea
-                            id="inputMessage"
-                            class="form-textarea"
-                            placeholder="Tuliskan pertanyaan atau pesan Anda..."
-                            maxlength="3000"
-                            required></textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-submit">
-                        Siapkan Email
-                        <span aria-hidden="true">→</span>
-                    </button>
-
-                    <p class="form-note">
-                        Aplikasi email akan terbuka untuk menyelesaikan pengiriman pesan.
-                    </p>
-
-                </form>
-            </div>
-
-            <!-- CONTACT INFORMATION -->
-            <aside class="info-card reveal" id="informasi-kontak">
-
-                <div>
-                    <span class="section-label">
-                        Informasi Kontak
-                    </span>
-
-                    <h2>Terhubung dengan Ngebel.</h2>
-
-                    <p class="info-description">
-                        Gunakan informasi berikut untuk menghubungi
-                        dan menemukan kawasan Telaga Ngebel.
-                    </p>
-                </div>
-
-                <div class="info-item">
-                    <div class="info-icon">📍</div>
-
-                    <div class="info-text">
-                        <h3>Lokasi Wisata</h3>
-                        <p>
-                            Kawasan Telaga Ngebel,<br>
-                            Ponorogo, Jawa Timur.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="info-item">
-                    <div class="info-icon">✉️</div>
-
-                    <div class="info-text">
-                        <h3>Email</h3>
-                        <a href="mailto:ngebelwebapp@gmail.com">
-                            ngebelwebapp@gmail.com
-                        </a>
-                    </div>
-                </div>
-
-                <div class="info-item">
-                    <div class="info-icon">☎️</div>
-
-                    <div class="info-text">
-                        <h3>Telepon</h3>
-                        <a href="tel:0816253606">
-                            0816-253-606
-                        </a>
-                    </div>
-                </div>
-
-                <div class="map-box">
-                    <iframe
-                        title="Peta kawasan Telaga Ngebel, Ponorogo"
-                        src="https://www.google.com/maps?q=Telaga+Ngebel+Ponorogo+Jawa+Timur&output=embed"
-                        loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade"
-                        allowfullscreen>
-                    </iframe>
-
-                    <a
-                        class="map-link"
-                        href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo+Jawa+Timur"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        Buka lokasi di Google Maps →
-                    </a>
-                </div>
-
-            </aside>
-        </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="cta reveal">
-        <h2>Ada Ide untuk Ngebel?</h2>
+        <h1>Mari Terhubung <span>Bersama.</span></h1>
 
         <p>
-            Kolaborasi dan masukan dapat menjadi bagian dari
-            pengembangan ekosistem wisata serta usaha lokal.
-            Mari saling terhubung dan bertukar gagasan.
+          Punya pertanyaan, masukan, atau ingin menjajaki kerja sama?
+          Kami membuka ruang komunikasi untuk mendukung pengembangan
+          informasi dan ekosistem digital kawasan Ngebel.
         </p>
 
-        <a href="#form-kontak" class="btn btn-primary">
-            Mulai Percakapan →
-        </a>
-    </section>
+        <div class="hero-actions">
+          <a href="#form-kontak" class="btn btn-primary">
+            Kirim Pesan <span>↗</span>
+          </a>
+
+          <a href="#lokasi" class="btn btn-outline">
+            Lihat Lokasi
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section contact-section" id="form-kontak">
+    <div class="container">
+
+      <div class="section-heading">
+        <div class="section-label">Hubungi Kami</div>
+        <h2>Bagaimana kami bisa membantu?</h2>
+        <p>
+          Sampaikan pertanyaan, saran, informasi, atau peluang kerja sama
+          melalui formulir berikut. Kami akan menerima pesan melalui email.
+        </p>
+      </div>
+
+      <div class="contact-grid">
+
+        <!-- FORM -->
+        <div class="contact-card">
+          <h3>Kirim Pesan</h3>
+          <p>
+            Isi informasi berikut dengan benar agar pesan dapat dipahami
+            dan ditindaklanjuti.
+          </p>
+
+          <form id="contactForm">
+
+            <div class="form-group">
+              <label for="inputName">Nama Lengkap</label>
+              <input
+                type="text"
+                id="inputName"
+                name="name"
+                placeholder="Masukkan nama Anda"
+                autocomplete="name"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label for="inputEmail">Alamat Email</label>
+              <input
+                type="email"
+                id="inputEmail"
+                name="email"
+                placeholder="nama@email.com"
+                autocomplete="email"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label for="inputSubject">Topik Pesan</label>
+              <select id="inputSubject" name="subject" required>
+                <option value="" disabled selected>Pilih topik pesan</option>
+                <option value="Pertanyaan Umum">Pertanyaan Umum</option>
+                <option value="Informasi Wisata">Informasi Wisata</option>
+                <option value="Kerja Sama">Kerja Sama</option>
+                <option value="Kemitraan Usaha Lokal">Kemitraan Usaha Lokal</option>
+                <option value="Saran dan Masukan">Saran dan Masukan</option>
+                <option value="Laporan Kesalahan Website">Laporan Kesalahan Website</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="inputMessage">Isi Pesan</label>
+              <textarea
+                id="inputMessage"
+                name="message"
+                placeholder="Tuliskan pesan atau pertanyaan Anda..."
+                required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary form-submit">
+              Lanjutkan ke Email <span>↗</span>
+            </button>
+
+            <p class="form-note">
+              Tombol akan membuka aplikasi email pada perangkat Anda.
+              Periksa kembali pesan, lalu tekan Kirim di aplikasi email.
+            </p>
+
+          </form>
+        </div>
+
+        <!-- CONTACT INFORMATION -->
+        <aside class="contact-info">
+          <h3>Informasi Kontak</h3>
+
+          <p>
+            Gunakan informasi berikut untuk menghubungi Ngebel
+            atau menemukan kawasan Telaga Ngebel.
+          </p>
+
+          <div class="info-item">
+            <div class="info-icon">✉</div>
+            <div class="info-content">
+              <strong>Email</strong>
+              <a href="mailto:ngebelwebapp@gmail.com">
+                ngebelwebapp@gmail.com
+              </a>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">☎</div>
+            <div class="info-content">
+              <strong>Telepon</strong>
+              <a href="tel:0816253606">0816-253-606</a>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">⌖</div>
+            <div class="info-content">
+              <strong>Kawasan Ngebel</strong>
+              <span>
+                Telaga Ngebel, Kabupaten Ponorogo,
+                Jawa Timur, Indonesia.
+              </span>
+            </div>
+          </div>
+
+          <div class="contact-disclaimer">
+            <strong>Informasi:</strong>
+            Ngebel merupakan gerbang informasi digital kawasan wisata.
+            Alamat kawasan wisata yang tercantum bukan pernyataan
+            alamat kantor atau pusat operasional.
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATION -->
+  <section class="section map-section" id="lokasi">
+    <div class="container">
+
+      <div class="section-heading">
+        <div class="section-label">Lokasi Kawasan</div>
+        <h2>Temukan Telaga Ngebel</h2>
+        <p>
+          Telaga Ngebel berada di Kabupaten Ponorogo, Jawa Timur.
+          Gunakan peta berikut untuk melihat lokasi kawasan dan
+          merencanakan perjalanan.
+        </p>
+      </div>
+
+      <div class="map-frame">
+        <iframe
+          title="Peta lokasi Telaga Ngebel Ponorogo"
+          src="https://www.google.com/maps?q=Telaga+Ngebel+Ponorogo&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <p class="map-note">
+        Peta ditampilkan melalui Google Maps. Periksa kembali rute
+        dan kondisi perjalanan sebelum berangkat.
+      </p>
+
+      <a
+        class="map-link"
+        href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo"
+        target="_blank"
+        rel="noopener">
+        Buka petunjuk lokasi di Google Maps ↗
+      </a>
+
+    </div>
+  </section>
 
 </main>
 
+<!-- FOOTER -->
 <footer>
-    <div class="container">
-        © <span id="year"></span> Ngebel. Dikembangkan untuk potensi
-        wisata dan ekonomi lokal Telaga Ngebel.
+  <div class="container footer-content">
+
+    <div>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">N</span>
+        <span>
+          NGEBEL
+          <small>Digital Tourism Gateway</small>
+        </span>
+      </a>
+
+      <p class="footer-copy" style="margin-top:12px;">
+        © <span id="year"></span> Ngebel. Informasi digital kawasan wisata.
+      </p>
     </div>
+
+    <div class="footer-links">
+      <a href="index.html">Beranda</a>
+      <a href="explore.html">Destinasi</a>
+      <a href="map.html">Peta Wisata</a>
+      <a href="about.html">Tentang</a>
+      <a href="contact.html">Kontak</a>
+    </div>
+
+  </div>
 </footer>
 
+<a href="#top" class="back-top" aria-label="Kembali ke atas">↑</a>
+
 <script>
-    // Tahun otomatis
-    document.getElementById('year').textContent =
-        new Date().getFullYear();
+  // Navigasi mobile
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
 
-    // Mobile navigation
-    const menuToggle = document.getElementById('menuToggle');
-    const mainNav = document.getElementById('mainNav');
+  menuToggle.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
 
-    menuToggle.addEventListener('click', () => {
-        const isOpen = mainNav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+    menuToggle.setAttribute(
+      'aria-label',
+      isOpen ? 'Tutup navigasi' : 'Buka navigasi'
+    );
 
-        menuToggle.setAttribute('aria-expanded', isOpen);
-        menuToggle.setAttribute(
-            'aria-label',
-            isOpen ? 'Tutup navigasi' : 'Buka navigasi'
-        );
+    menuToggle.textContent = isOpen ? '×' : '☰';
+  });
 
-        menuToggle.textContent = isOpen ? '✕' : '☰';
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Buka navigasi');
+      menuToggle.textContent = '☰';
     });
+  });
 
-    mainNav.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => {
-            mainNav.classList.remove('open');
-            menuToggle.setAttribute('aria-expanded', 'false');
-            menuToggle.setAttribute('aria-label', 'Buka navigasi');
-            menuToggle.textContent = '☰';
-        });
-    });
+  // Tahun footer
+  document.getElementById('year').textContent =
+    new Date().getFullYear();
 
-    // Formulir email
-    const contactForm = document.getElementById('contactForm');
+  // Form kontak melalui aplikasi email
+  const contactForm = document.getElementById('contactForm');
 
-    contactForm.addEventListener('submit', function(event) {
-        event.preventDefault();
+  contactForm.addEventListener('submit', function(event) {
+    event.preventDefault();
 
-        if (!contactForm.reportValidity()) return;
+    if (!contactForm.reportValidity()) return;
 
-        const name = document.getElementById('inputName').value.trim();
-        const email = document.getElementById('inputEmail').value.trim();
-        const subject = document.getElementById('inputSubject').value;
-        const message = document.getElementById('inputMessage').value.trim();
+    const name = document.getElementById('inputName').value.trim();
+    const email = document.getElementById('inputEmail').value.trim();
+    const subject = document.getElementById('inputSubject').value;
+    const message = document.getElementById('inputMessage').value.trim();
 
-        const recipient = 'ngebelwebapp@gmail.com';
+    const recipient = 'ngebelwebapp@gmail.com';
 
-        const emailSubject = encodeURIComponent(
-            '[Ngebel] ' + subject
-        );
+    const emailSubject = encodeURIComponent(
+      '[Ngebel] ' + subject
+    );
 
-        const emailBody = encodeURIComponent(
-            'Nama: ' + name + '\n' +
-            'Email: ' + email + '\n' +
-            'Topik: ' + subject + '\n\n' +
-            'Pesan:\n' + message
-        );
+    const emailBody = encodeURIComponent(
+      'Nama: ' + name + '\n' +
+      'Email: ' + email + '\n' +
+      'Topik: ' + subject + '\n\n' +
+      'Pesan:\n' + message
+    );
 
-        const mailtoLink =
-            'mailto:' + recipient +
-            '?subject=' + emailSubject +
-            '&body=' + emailBody;
-
-        window.location.href = mailtoLink;
-    });
-
-    // Scroll reveal
-    const revealElements = document.querySelectorAll('.reveal');
-
-    if ('IntersectionObserver' in window) {
-        const revealObserver = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, {
-            threshold: 0.12
-        });
-
-        revealElements.forEach(element => {
-            revealObserver.observe(element);
-        });
-    } else {
-        revealElements.forEach(element => {
-            element.classList.add('visible');
-        });
-    }
+    window.location.href =
+      'mailto:' + recipient +
+      '?subject=' + emailSubject +
+      '&body=' + emailBody;
+  });
 </script>
 
 </body>
