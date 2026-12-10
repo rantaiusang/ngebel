@@ -20,9 +20,7 @@
       --bg: #071a22;
       --bg-soft: #0b242d;
       --surface: #102c36;
-      --surface-light: #153943;
       --primary: #21c6b7;
-      --primary-dark: #0c968d;
       --cyan: #67e8f9;
       --gold: #e9c779;
       --white: #f3f8f8;
@@ -115,7 +113,7 @@
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: rgba(7,26,34,.88);
+      background: rgba(7,26,34,.90);
       backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
@@ -144,13 +142,27 @@
       border-radius: 12px;
       color: var(--primary);
       background: rgba(33,198,183,.08);
-      font-family: 'Outfit';
+      font-family: 'Outfit', sans-serif;
       font-size: 21px;
       font-weight: 800;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        transparent,
+        rgba(103,232,249,.45),
+        transparent 35%
+      );
+      animation: logoSpin 5s linear infinite;
     }
 
     .brand-name {
-      font-family: 'Outfit';
+      font-family: 'Outfit', sans-serif;
       font-size: 21px;
       font-weight: 800;
       letter-spacing: 1px;
@@ -168,7 +180,7 @@
     .nav {
       display: flex;
       align-items: center;
-      gap: 27px;
+      gap: 25px;
     }
 
     .nav a {
@@ -183,24 +195,45 @@
       color: var(--primary);
     }
 
-    .header-action {
+    /* TECHNOLOGY BUTTON */
+
+    .tech-button {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 11px 17px;
+      gap: 10px;
+      padding: 11px 18px;
+      border: 1px solid rgba(33,198,183,.55);
       border-radius: 12px;
       color: #061c22;
-      background: var(--primary);
+      background: linear-gradient(120deg, var(--primary), var(--cyan));
       font-size: 12px;
       font-weight: 800;
-      transition: .25s;
       white-space: nowrap;
+      overflow: hidden;
+      transition: .3s;
+      box-shadow: 0 0 20px rgba(33,198,183,.12);
     }
 
-    .header-action:hover {
-      background: var(--cyan);
-      transform: translateY(-2px);
+    .tech-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px rgba(33,198,183,.3);
+    }
+
+    .tech-button .button-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 21px;
+      height: 21px;
+      border: 1px solid rgba(5,35,41,.35);
+      border-radius: 50%;
+      font-size: 13px;
+      transition: transform .6s ease;
+    }
+
+    .tech-button:hover .button-icon {
+      transform: rotate(360deg);
     }
 
     .menu-toggle {
@@ -275,6 +308,7 @@
       background: var(--primary);
       border-radius: 50%;
       box-shadow: 0 0 12px var(--primary);
+      animation: pulse 2s ease-in-out infinite;
     }
 
     .hero h1 {
@@ -398,6 +432,14 @@
       font-weight: 700;
     }
 
+    .text-link span {
+      transition: transform .3s;
+    }
+
+    .text-link:hover span {
+      transform: translateX(6px);
+    }
+
     /* DESTINATIONS */
 
     .destinations {
@@ -487,6 +529,12 @@
       background:
         linear-gradient(135deg, rgba(33,198,183,.09), transparent 65%),
         var(--surface);
+      transition: .3s;
+    }
+
+    .experience-card:hover {
+      border-color: rgba(33,198,183,.4);
+      transform: translateY(-4px);
     }
 
     .experience-icon {
@@ -511,7 +559,7 @@
       font-size: 14px;
     }
 
-    /* DIGITAL SYSTEM CTA */
+    /* DIGITAL SYSTEM */
 
     .system-section {
       padding: 75px 0;
@@ -533,7 +581,7 @@
       position: absolute;
       right: 40px;
       bottom: -115px;
-      font-family: 'Outfit';
+      font-family: 'Outfit', sans-serif;
       font-size: 340px;
       font-weight: 800;
       line-height: 1;
@@ -591,7 +639,7 @@
     }
 
     .footer-column h4 {
-      font-family: 'Outfit';
+      font-family: 'Outfit', sans-serif;
       font-size: 15px;
       margin-bottom: 18px;
     }
@@ -617,29 +665,6 @@
       border-top: 1px solid var(--border);
       color: #718890;
       font-size: 11px;
-    }
-
-    /* WHATSAPP */
-
-    .whatsapp {
-      position: fixed;
-      right: 22px;
-      bottom: 22px;
-      z-index: 900;
-      width: 55px;
-      height: 55px;
-      display: grid;
-      place-items: center;
-      border-radius: 17px;
-      background: #20c978;
-      color: #fff;
-      box-shadow: 0 8px 30px rgba(0,0,0,.3);
-      font-size: 25px;
-      transition: .25s;
-    }
-
-    .whatsapp:hover {
-      transform: translateY(-4px);
     }
 
     /* RESPONSIVE */
@@ -795,13 +820,30 @@
       }
     }
 
+    @keyframes logoSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 12px var(--primary);
+      }
+      50% {
+        opacity: .45;
+        box-shadow: 0 0 3px var(--primary);
+      }
+    }
+
     @media(prefers-reduced-motion: reduce) {
       *,
       *::before,
       *::after {
         scroll-behavior: auto !important;
+        animation: none !important;
         transition-duration: .01ms !important;
-        animation-duration: .01ms !important;
       }
     }
   </style>
@@ -830,17 +872,18 @@
         <a href="contact.html">Kontak</a>
       </nav>
 
-      <a href="https://app.ngebel.com" class="header-action">
-        Sistem Ngebel <span>↗</span>
+      <a href="https://app.ngebel.com" class="tech-button header-action">
+        Portal Sistem
+        <span class="button-icon">↗</span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false">
+      <button class="menu-toggle" id="menuToggle"
+        aria-label="Buka navigasi" aria-expanded="false">
         ☰
       </button>
 
     </div>
   </header>
-
 
   <main>
 
@@ -887,7 +930,6 @@
       </div>
     </section>
 
-
     <!-- INTRODUCTION -->
     <section class="section">
       <div class="container intro-grid">
@@ -931,7 +973,6 @@
 
       </div>
     </section>
-
 
     <!-- DESTINATIONS -->
     <section class="section destinations">
@@ -1012,7 +1053,6 @@
       </div>
     </section>
 
-
     <!-- EXPERIENCE -->
     <section class="section">
       <div class="container">
@@ -1055,7 +1095,6 @@
       </div>
     </section>
 
-
     <!-- DIGITAL SYSTEM -->
     <section class="system-section">
       <div class="container">
@@ -1083,8 +1122,9 @@
               <span class="service-chip">Layanan Wisata</span>
             </div>
 
-            <a href="https://app.ngebel.com" class="btn btn-primary">
-              Masuk Sistem Ngebel ↗
+            <a href="https://app.ngebel.com" class="tech-button">
+              Masuk Sistem Ngebel
+              <span class="button-icon">↗</span>
             </a>
 
           </div>
@@ -1094,7 +1134,6 @@
     </section>
 
   </main>
-
 
   <!-- FOOTER -->
   <footer>
@@ -1129,7 +1168,7 @@
           <h4>Informasi</h4>
           <a href="about.html">Tentang Ngebel</a>
           <a href="contact.html">Kontak</a>
-          <a href="https://app.ngebel.com">Sistem Ngebel</a>
+          <a href="https://app.ngebel.com">Portal Sistem</a>
         </div>
 
       </div>
@@ -1142,18 +1181,6 @@
     </div>
   </footer>
 
-
-  <!-- WHATSAPP CONTACT -->
-  <a
-    class="whatsapp"
-    href="https://wa.me/628133039866"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Hubungi pengelola melalui WhatsApp">
-    ✆
-  </a>
-
-
   <script>
     // MOBILE NAVIGATION
     const menuToggle = document.getElementById('menuToggle');
@@ -1165,7 +1192,6 @@
       menuToggle.textContent = isOpen ? '✕' : '☰';
     });
 
-    // Close menu after selecting a link
     mainNav.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
         mainNav.classList.remove('open');
