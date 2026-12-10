@@ -25,7 +25,7 @@
             --muted: #647775;
             --border: #e5eeeb;
             --radius: 22px;
-            --shadow: 0 12px 35px rgba(15, 55, 50, .07);
+            --shadow: 0 12px 35px rgba(15,55,50,.07);
         }
 
         * {
@@ -36,6 +36,7 @@
 
         html {
             scroll-behavior: smooth;
+            scroll-padding-top: 90px;
         }
 
         body {
@@ -62,54 +63,75 @@
             margin: auto;
         }
 
-        /* HEADER */
+        /* HEADER - KONSISTEN DENGAN HALAMAN UTAMA */
         header {
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(255,255,255,.92);
+            background: rgba(255,255,255,.94);
             backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--border);
         }
 
         .nav-content {
-            min-height: 68px;
+            min-height: 72px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 24px;
         }
 
         .brand {
+            flex-shrink: 0;
             font-family: 'Outfit', sans-serif;
-            font-size: 1.35rem;
+            font-size: 1.45rem;
             font-weight: 800;
             color: var(--primary);
-            letter-spacing: -.04em;
+            letter-spacing: -.05em;
         }
 
-        .back-btn {
-            display: inline-flex;
+        .nav-links {
+            display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 9px 16px;
-            border: 1px solid var(--border);
-            border-radius: 50px;
-            color: var(--muted);
-            font-size: .85rem;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            position: relative;
+            padding: 8px 0;
+            color: #526663;
+            font-size: .84rem;
             font-weight: 700;
-            transition: .2s;
+            transition: color .2s;
         }
 
-        .back-btn:hover {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
         }
 
-        .back-btn svg {
-            width: 17px;
-            height: 17px;
+        .nav-links a.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            border-radius: 5px;
+            background: var(--primary-light);
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            color: var(--primary-dark);
+            font-size: 1.35rem;
+            cursor: pointer;
         }
 
         /* HERO */
@@ -509,7 +531,59 @@
             transform: translateY(0);
         }
 
-        @media (max-width: 800px) {
+        @media (max-width: 900px) {
+            .nav-links {
+                gap: 16px;
+            }
+
+            .nav-links a {
+                font-size: .78rem;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .menu-toggle {
+                display: grid;
+                place-items: center;
+            }
+
+            .nav-content {
+                min-height: 66px;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                display: none;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding: 10px 20px 18px;
+                background: white;
+                border-bottom: 1px solid var(--border);
+                box-shadow: 0 15px 25px rgba(0,0,0,.06);
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-links a {
+                padding: 12px 5px;
+                font-size: .88rem;
+                border-bottom: 1px solid #edf2f0;
+            }
+
+            .nav-links a:last-child {
+                border-bottom: 0;
+            }
+
+            .nav-links a.active::after {
+                display: none;
+            }
+
             .intro-grid {
                 grid-template-columns: 1fr;
             }
@@ -557,10 +631,6 @@
             .cta {
                 padding: 38px 22px;
             }
-
-            .back-btn {
-                padding: 8px 12px;
-            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -586,20 +656,26 @@
     <div class="container nav-content">
         <a href="index.html" class="brand">NGEBEL.</a>
 
-        <a href="index.html" class="back-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 12H5"></path>
-                <path d="m12 19-7-7 7-7"></path>
-            </svg>
-            Kembali
-        </a>
+        <button class="menu-toggle" id="menuToggle"
+            aria-label="Buka navigasi"
+            aria-expanded="false"
+            aria-controls="mainNav">
+            ☰
+        </button>
+
+        <nav class="nav-links" id="mainNav" aria-label="Navigasi utama">
+            <a href="index.html">Beranda</a>
+            <a href="explore.html">Destinasi</a>
+            <a href="map.html">Peta Wisata</a>
+            <a href="panduan.html">Panduan</a>
+            <a href="about.html" class="active" aria-current="page">Tentang</a>
+            <a href="contact.html">Kontak</a>
+        </nav>
     </div>
 </header>
 
 <main class="container">
 
-    <!-- HERO -->
     <section class="hero">
         <div class="hero-content">
             <div class="eyebrow">
@@ -630,7 +706,6 @@
         </div>
     </section>
 
-    <!-- INTRO -->
     <section class="section intro-grid">
         <div class="intro-copy reveal">
             <div class="section-heading">
@@ -663,7 +738,6 @@
         </div>
     </section>
 
-    <!-- VISION MISSION -->
     <section class="section">
         <div class="section-heading reveal">
             <span class="section-label">Arah Pengembangan</span>
@@ -707,7 +781,6 @@
         </div>
     </section>
 
-    <!-- VALUES -->
     <section class="section">
         <div class="section-heading reveal">
             <span class="section-label">Prinsip Kami</span>
@@ -748,7 +821,6 @@
         </div>
     </section>
 
-    <!-- ECOSYSTEM -->
     <section class="section">
         <div class="section-heading reveal">
             <span class="section-label">Ekosistem Ngebel</span>
@@ -790,7 +862,6 @@
         </div>
     </section>
 
-    <!-- CTA -->
     <section class="cta reveal">
         <h2>Mari Terhubung dengan Ngebel.</h2>
 
@@ -815,11 +886,34 @@
 </footer>
 
 <script>
-    // Tahun otomatis
     document.getElementById('year').textContent =
         new Date().getFullYear();
 
-    // Animasi ringan saat elemen masuk layar
+    // Mobile navigation
+    const menuToggle = document.getElementById('menuToggle');
+    const mainNav = document.getElementById('mainNav');
+
+    menuToggle.addEventListener('click', () => {
+        const isOpen = mainNav.classList.toggle('open');
+
+        menuToggle.setAttribute('aria-expanded', isOpen);
+        menuToggle.setAttribute(
+            'aria-label',
+            isOpen ? 'Tutup navigasi' : 'Buka navigasi'
+        );
+        menuToggle.textContent = isOpen ? '✕' : '☰';
+    });
+
+    mainNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            mainNav.classList.remove('open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuToggle.setAttribute('aria-label', 'Buka navigasi');
+            menuToggle.textContent = '☰';
+        });
+    });
+
+    // Scroll reveal
     const revealElements = document.querySelectorAll('.reveal');
 
     if ('IntersectionObserver' in window) {
