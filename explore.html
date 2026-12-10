@@ -4,19 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071b19">
 
   <title>Jelajahi Ngebel | Destinasi Wisata Telaga Ngebel</title>
-  <meta name="description" content="Jelajahi destinasi wisata Telaga Ngebel, Ponorogo. Temukan wisata alam, kuliner, tempat menarik, dan informasi perjalanan dalam satu panduan digital.">
+  <meta name="description" content="Jelajahi destinasi wisata Telaga Ngebel, Ponorogo. Temukan wisata alam, kuliner, tempat menarik, dan informasi perjalanan melalui portal digital Ngebel.">
+  <meta name="keywords" content="Wisata Ngebel, Telaga Ngebel, Wisata Ponorogo, Destinasi Ngebel, Pariwisata Jawa Timur">
+  <meta name="theme-color" content="#071a22">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://ngebel.vercel.app/explore.html">
 
   <meta property="og:title" content="Jelajahi Ngebel">
   <meta property="og:description" content="Temukan pengalaman wisata dan keindahan alam Telaga Ngebel, Ponorogo.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://ngebel.vercel.app/explore.html">
-  <meta property="og:image" content="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,35 +23,33 @@
 
   <style>
     :root {
-      --bg: #071b19;
-      --bg-soft: #0b2421;
-      --surface: #102c28;
-      --surface-light: #173832;
-      --green: #45d6a0;
-      --green-soft: #a3f3d0;
-      --text: #f0faf6;
-      --muted: #a0b9b0;
-      --line: rgba(255,255,255,.1);
-      --gold: #e8c78c;
+      --bg: #071a22;
+      --bg-soft: #0b242d;
+      --surface: #102c36;
+      --primary: #21c6b7;
+      --cyan: #67e8f9;
+      --gold: #e9c779;
+      --white: #f3f8f8;
+      --muted: #9bb1b8;
+      --border: rgba(255,255,255,.10);
+      --container: 1180px;
       --radius: 22px;
-      --max: 1180px;
     }
 
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
+      box-sizing: border-box;
     }
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 90px;
     }
 
     body {
-      font-family: 'DM Sans', sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
       line-height: 1.7;
       overflow-x: hidden;
     }
@@ -62,106 +59,196 @@
       text-decoration: none;
     }
 
-    button {
-      font: inherit;
-    }
-
     img {
       display: block;
       max-width: 100%;
     }
 
+    button {
+      font: inherit;
+    }
+
     .container {
-      width: min(var(--max), calc(100% - 40px));
+      width: min(var(--container), calc(100% - 40px));
       margin: auto;
     }
 
-    /* HEADER */
+    .section {
+      padding: 90px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--primary);
+    }
+
+    h1, h2, h3 {
+      font-family: 'Outfit', sans-serif;
+      line-height: 1.15;
+    }
+
+    h2 {
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -1.5px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      max-width: 650px;
+      margin-top: 16px;
+      font-size: 15px;
+    }
+
+    /* HEADER - SAME AS INDEX */
 
     .header {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: rgba(7,27,25,.88);
+      z-index: 1000;
+      background: rgba(7,26,34,.90);
       backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--border);
     }
 
-    .nav {
-      min-height: 74px;
+    .header-inner {
+      min-height: 76px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 25px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 11px;
-      font-family: 'Outfit', sans-serif;
-      font-weight: 800;
-      font-size: 1.3rem;
-      letter-spacing: -.5px;
+      flex-shrink: 0;
     }
 
     .brand-mark {
-      width: 38px;
-      height: 38px;
+      width: 39px;
+      height: 39px;
       display: grid;
       place-items: center;
+      border: 1px solid rgba(33,198,183,.5);
       border-radius: 12px;
-      color: #062019;
-      background: linear-gradient(135deg, #8bf0c4, #26b987);
-      font-size: 1.1rem;
+      color: var(--primary);
+      background: rgba(33,198,183,.08);
+      font-family: 'Outfit', sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      position: relative;
+      overflow: hidden;
     }
 
-    .brand small {
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        transparent,
+        rgba(103,232,249,.45),
+        transparent 35%
+      );
+      animation: logoSpin 5s linear infinite;
+    }
+
+    .brand-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .brand-sub {
       display: block;
       color: var(--muted);
-      font: 500 .62rem 'DM Sans', sans-serif;
-      letter-spacing: 1.6px;
+      font-size: 9px;
+      letter-spacing: 2px;
       text-transform: uppercase;
+      margin-top: -3px;
     }
 
-    .nav-links {
+    .nav {
       display: flex;
       align-items: center;
-      gap: 27px;
-      color: var(--muted);
-      font-size: .9rem;
+      gap: 25px;
+    }
+
+    .nav a {
+      color: #b8cbd0;
+      font-size: 13px;
       font-weight: 600;
+      transition: .25s;
     }
 
-    .nav-links a:hover,
-    .nav-links a.active {
-      color: var(--green);
+    .nav a:hover,
+    .nav a.active {
+      color: var(--primary);
     }
 
-    .nav-cta {
-      padding: 10px 17px;
-      border: 1px solid rgba(69,214,160,.4);
-      border-radius: 50px;
-      color: var(--green-soft);
-      font-size: .85rem;
-      font-weight: 700;
-      transition: .2s;
+    /* TECHNOLOGY BUTTON */
+
+    .tech-button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 18px;
+      border: 1px solid rgba(33,198,183,.55);
+      border-radius: 12px;
+      color: #061c22;
+      background: linear-gradient(120deg, var(--primary), var(--cyan));
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: .3s;
+      box-shadow: 0 0 20px rgba(33,198,183,.12);
     }
 
-    .nav-cta:hover {
-      background: var(--green);
-      color: #062019;
+    .tech-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px rgba(33,198,183,.3);
+    }
+
+    .button-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 21px;
+      height: 21px;
+      border: 1px solid rgba(5,35,41,.35);
+      border-radius: 50%;
+      font-size: 13px;
+      transition: transform .6s ease;
+    }
+
+    .tech-button:hover .button-icon {
+      transform: rotate(360deg);
     }
 
     .menu-toggle {
       display: none;
-      border: 1px solid var(--line);
-      background: var(--surface);
+      background: none;
+      border: 1px solid var(--border);
       color: white;
       border-radius: 10px;
-      width: 42px;
-      height: 42px;
-      font-size: 1.3rem;
+      padding: 9px 12px;
       cursor: pointer;
     }
 
@@ -169,198 +256,214 @@
 
     .hero {
       position: relative;
-      min-height: 570px;
+      min-height: 630px;
       display: flex;
       align-items: center;
       overflow: hidden;
-      background:
-        linear-gradient(90deg, rgba(4,20,18,.94) 0%, rgba(4,20,18,.72) 48%, rgba(4,20,18,.2) 100%),
-        url('https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp') center/cover no-repeat;
+      background: #102b32;
     }
 
-    .hero::after {
-      content: "";
+    .hero-bg {
       position: absolute;
-      inset: auto 0 0;
-      height: 150px;
-      background: linear-gradient(transparent, var(--bg));
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(5,20,27,.94) 0%, rgba(5,20,27,.72) 48%, rgba(5,20,27,.22) 100%),
+        linear-gradient(0deg, rgba(5,20,27,.65), transparent 60%),
+        url('https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp')
+        center 48% / cover no-repeat;
+      transform: scale(1.02);
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      opacity: .13;
+      background-image:
+        linear-gradient(rgba(103,232,249,.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(103,232,249,.2) 1px, transparent 1px);
+      background-size: 65px 65px;
+      mask-image: linear-gradient(90deg, black, transparent 75%);
+      pointer-events: none;
     }
 
     .hero-content {
       position: relative;
       z-index: 2;
-      max-width: 690px;
-      padding: 90px 0 120px;
+      max-width: 760px;
+      padding: 100px 0 115px;
     }
 
-    .eyebrow {
+    .hero-label {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      color: var(--green-soft);
-      border: 1px solid rgba(69,214,160,.3);
-      background: rgba(12,49,39,.55);
+      gap: 10px;
       padding: 8px 14px;
-      border-radius: 50px;
-      font-size: .76rem;
+      border: 1px solid rgba(103,232,249,.3);
+      background: rgba(7,26,34,.48);
+      border-radius: 30px;
+      color: var(--cyan);
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 25px;
     }
 
-    .eyebrow::before {
-      content: "";
+    .hero-label span {
       width: 7px;
       height: 7px;
-      background: var(--green);
+      background: var(--primary);
       border-radius: 50%;
+      box-shadow: 0 0 12px var(--primary);
+      animation: pulse 2s ease-in-out infinite;
     }
 
     .hero h1 {
-      font: 800 clamp(2.8rem, 7vw, 5.4rem)/1.04 'Outfit', sans-serif;
-      letter-spacing: -2.5px;
-      margin: 25px 0 20px;
+      font-size: clamp(48px, 7vw, 82px);
+      font-weight: 800;
+      letter-spacing: -3px;
+      max-width: 760px;
     }
 
     .hero h1 span {
-      color: var(--green);
+      color: var(--primary);
     }
 
     .hero p {
-      color: #d0e0d9;
-      max-width: 550px;
-      font-size: 1.05rem;
+      max-width: 570px;
+      color: #c2d2d6;
+      font-size: 17px;
+      margin: 25px 0 34px;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 13px;
-      margin-top: 32px;
     }
 
     .btn {
       display: inline-flex;
-      justify-content: center;
       align-items: center;
-      gap: 9px;
-      padding: 13px 21px;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 22px;
       border-radius: 12px;
+      font-size: 13px;
       font-weight: 700;
-      font-size: .9rem;
       transition: .25s;
     }
 
     .btn-primary {
-      background: var(--green);
-      color: #062019;
+      background: var(--primary);
+      color: #052329;
     }
 
     .btn-primary:hover {
-      background: #8bf0c4;
-      transform: translateY(-2px);
+      background: var(--cyan);
+      transform: translateY(-3px);
     }
 
     .btn-outline {
-      border: 1px solid rgba(255,255,255,.35);
+      border: 1px solid rgba(255,255,255,.3);
       color: white;
-      background: rgba(255,255,255,.06);
+      background: rgba(255,255,255,.05);
     }
 
     .btn-outline:hover {
-      border-color: var(--green);
-      color: var(--green);
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
-    /* SECTION */
-
-    .section {
-      padding: 85px 0;
-    }
-
-    .section-heading {
+    .hero-note {
       display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 25px;
-      margin-bottom: 32px;
+      align-items: center;
+      gap: 12px;
+      margin-top: 45px;
+      color: #c2d2d6;
+      font-size: 12px;
     }
 
-    .section-label {
-      color: var(--green);
-      font-size: .75rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .section-heading h2 {
-      font: 700 clamp(1.8rem, 4vw, 2.8rem)/1.15 'Outfit', sans-serif;
-      letter-spacing: -1px;
-    }
-
-    .section-heading p {
-      color: var(--muted);
-      max-width: 430px;
-      font-size: .94rem;
+    .hero-note-line {
+      width: 38px;
+      height: 1px;
+      background: var(--primary);
     }
 
     /* INTRO */
 
     .intro-grid {
       display: grid;
-      grid-template-columns: 1.1fr .9fr;
-      gap: 45px;
+      grid-template-columns: 1fr 1fr;
+      gap: 65px;
       align-items: center;
     }
 
-    .intro-copy h2 {
-      font: 700 clamp(2rem, 4vw, 3rem)/1.15 'Outfit', sans-serif;
-      margin-bottom: 18px;
-    }
-
-    .intro-copy h2 span {
-      color: var(--green);
-    }
-
-    .intro-copy p {
-      color: var(--muted);
-      margin-bottom: 15px;
-    }
-
-    .intro-visual {
-      min-height: 310px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      overflow: hidden;
+    .intro-image {
       position: relative;
-      background:
-        linear-gradient(0deg, rgba(4,20,18,.65), transparent 60%),
-        url('https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp') center/cover;
     }
 
-    .visual-caption {
+    .intro-image img {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .image-caption {
       position: absolute;
-      bottom: 22px;
-      left: 22px;
-      right: 22px;
-      font: 600 1.2rem 'Outfit', sans-serif;
+      bottom: 18px;
+      left: 18px;
+      padding: 12px 16px;
+      background: rgba(7,26,34,.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      font-size: 12px;
     }
 
-    .visual-caption small {
-      display: block;
-      color: #d0e0d9;
-      font: 400 .8rem 'DM Sans', sans-serif;
-      margin-top: 4px;
+    .intro-text p {
+      color: var(--muted);
+      margin-top: 18px;
+      font-size: 15px;
+    }
+
+    .text-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 23px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .text-link span {
+      transition: transform .3s;
+    }
+
+    .text-link:hover span {
+      transform: translateX(6px);
     }
 
     /* DESTINATIONS */
 
     .destinations {
       background: var(--bg-soft);
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 25px;
+      margin-bottom: 38px;
+    }
+
+    .section-heading > div {
+      max-width: 650px;
     }
 
     .destination-grid {
@@ -370,78 +473,87 @@
     }
 
     .destination-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
       overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
       transition: .3s;
     }
 
     .destination-card:hover {
       transform: translateY(-6px);
-      border-color: rgba(69,214,160,.45);
-      box-shadow: 0 20px 45px rgba(0,0,0,.2);
+      border-color: rgba(33,198,183,.45);
+      box-shadow: 0 18px 40px rgba(0,0,0,.18);
     }
 
     .destination-image {
-      height: 220px;
       overflow: hidden;
       position: relative;
-      background: var(--surface-light);
+      height: 220px;
+      background: var(--surface);
     }
 
     .destination-image img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform .5s;
+      transition: .5s;
     }
 
     .destination-card:hover img {
-      transform: scale(1.06);
+      transform: scale(1.05);
     }
 
     .destination-type {
       position: absolute;
-      left: 15px;
-      top: 15px;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
       padding: 6px 11px;
+      border: 1px solid rgba(103,232,249,.2);
       border-radius: 30px;
-      background: rgba(7,27,25,.82);
-      color: var(--green-soft);
-      font-size: .7rem;
+      background: rgba(7,26,34,.85);
+      color: var(--cyan);
+      font-size: 10px;
       font-weight: 700;
       backdrop-filter: blur(8px);
-      z-index: 1;
     }
 
-    .destination-body {
-      padding: 21px;
+    .destination-content {
+      padding: 22px;
     }
 
-    .destination-body h3 {
-      font: 700 1.25rem 'Outfit', sans-serif;
-      margin-bottom: 8px;
+    .destination-content small {
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
     }
 
-    .destination-body p {
+    .destination-content h3 {
+      font-size: 21px;
+      margin: 9px 0;
+    }
+
+    .destination-content p {
       color: var(--muted);
-      font-size: .87rem;
-      min-height: 52px;
-      margin-bottom: 18px;
+      font-size: 13px;
+      min-height: 48px;
     }
 
     .destination-link {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      color: var(--green);
-      font-size: .86rem;
+      margin-top: 17px;
+      color: var(--primary);
+      font-size: 12px;
       font-weight: 700;
     }
 
     .destination-link:hover {
-      color: var(--green-soft);
+      color: var(--cyan);
     }
 
     /* WEATHER */
@@ -451,48 +563,58 @@
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      padding: 24px 28px;
-      background: linear-gradient(120deg, #123d32, #102923);
-      border: 1px solid rgba(69,214,160,.2);
+      padding: 25px 28px;
+      background:
+        linear-gradient(120deg, rgba(33,198,183,.12), rgba(103,232,249,.04)),
+        var(--surface);
+      border: 1px solid rgba(33,198,183,.25);
       border-radius: var(--radius);
       margin-top: 35px;
     }
 
     .weather-title {
-      font: 600 1.1rem 'Outfit', sans-serif;
+      font-family: 'Outfit', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
     }
 
     .weather-title small {
       display: block;
       color: var(--muted);
-      font: 400 .8rem 'DM Sans', sans-serif;
+      font: 400 12px 'DM Sans', sans-serif;
     }
 
     .weather-data {
       display: flex;
       align-items: center;
       gap: 15px;
-      font: 700 1.8rem 'Outfit', sans-serif;
-      color: var(--green-soft);
+      font: 700 28px 'Outfit', sans-serif;
+      color: var(--cyan);
     }
 
     .weather-data small {
       display: block;
       color: var(--muted);
-      font: 400 .72rem 'DM Sans', sans-serif;
+      font: 400 11px 'DM Sans', sans-serif;
       text-align: right;
+    }
+
+    .map-note {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 12px;
     }
 
     /* MAP */
 
     .map-section {
-      padding-top: 80px;
+      padding-top: 85px;
     }
 
     .map-frame {
       width: 100%;
       height: 390px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
       background: var(--surface);
@@ -505,32 +627,50 @@
       filter: saturate(.85);
     }
 
-    .map-note {
-      color: var(--muted);
-      font-size: .8rem;
-      margin-top: 12px;
+    /* DIGITAL PLATFORM */
+
+    .platform-section {
+      padding: 75px 0;
     }
 
-    /* PLATFORM */
-
     .platform-panel {
-      padding: 42px;
-      border: 1px solid rgba(69,214,160,.22);
+      position: relative;
+      overflow: hidden;
+      padding: 60px;
+      border: 1px solid rgba(33,198,183,.3);
       border-radius: 28px;
       background:
-        radial-gradient(circle at 90% 10%, rgba(69,214,160,.12), transparent 30%),
-        linear-gradient(135deg, #102e28, #0b211e);
+        radial-gradient(circle at 90% 10%, rgba(33,198,183,.18), transparent 35%),
+        linear-gradient(120deg, #10323b, #0a222b);
+    }
+
+    .platform-panel::after {
+      content: "N";
+      position: absolute;
+      right: 35px;
+      bottom: -115px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 340px;
+      font-weight: 800;
+      line-height: 1;
+      color: rgba(255,255,255,.025);
+      pointer-events: none;
+    }
+
+    .platform-content {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
     }
 
     .platform-panel h2 {
-      font: 700 clamp(1.8rem, 4vw, 2.5rem) 'Outfit', sans-serif;
-      margin-bottom: 13px;
+      margin-bottom: 15px;
     }
 
-    .platform-panel > p {
+    .platform-panel > .platform-content > p {
       color: var(--muted);
-      max-width: 650px;
-      margin-bottom: 28px;
+      margin-bottom: 27px;
+      font-size: 14px;
     }
 
     .service-grid {
@@ -541,62 +681,92 @@
 
     .service-card {
       padding: 20px;
-      border: 1px solid var(--line);
-      border-radius: 17px;
-      background: rgba(255,255,255,.035);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,.04);
     }
 
     .service-icon {
-      font-size: 1.5rem;
-      margin-bottom: 13px;
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: rgba(33,198,183,.12);
+      color: var(--primary);
+      font-size: 21px;
+      margin-bottom: 14px;
     }
 
     .service-card h3 {
-      font: 600 1.05rem 'Outfit', sans-serif;
-      margin-bottom: 7px;
+      font-size: 18px;
+      margin-bottom: 8px;
     }
 
     .service-card p {
       color: var(--muted);
-      font-size: .82rem;
+      font-size: 12px;
     }
 
     .platform-footnote {
       margin-top: 20px;
-      color: #8eaaa0;
-      font-size: .76rem;
+      color: #8ba4ac;
+      font-size: 11px;
     }
 
-    /* FOOTER */
+    .platform-action {
+      margin-top: 25px;
+    }
+
+    /* FOOTER - SAME BRAND AS INDEX */
 
     footer {
-      border-top: 1px solid var(--line);
-      padding: 35px 0;
-      background: #051512;
+      background: #041219;
+      border-top: 1px solid var(--border);
+      padding: 65px 0 25px;
     }
 
-    .footer-content {
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 55px;
+      padding-bottom: 45px;
+    }
+
+    .footer-about p {
+      max-width: 380px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 18px;
+    }
+
+    .footer-column h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+
+    .footer-column a {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 10px 0;
+      transition: .2s;
+    }
+
+    .footer-column a:hover {
+      color: var(--primary);
+    }
+
+    .footer-bottom {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 20px;
-    }
-
-    .footer-copy {
-      color: var(--muted);
-      font-size: .8rem;
-    }
-
-    .footer-links {
-      display: flex;
       flex-wrap: wrap;
-      gap: 20px;
-      color: var(--muted);
-      font-size: .82rem;
-    }
-
-    .footer-links a:hover {
-      color: var(--green);
+      gap: 12px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      color: #718890;
+      font-size: 11px;
     }
 
     .back-top {
@@ -607,108 +777,118 @@
       height: 43px;
       display: grid;
       place-items: center;
+      border: 1px solid rgba(33,198,183,.35);
       border-radius: 50%;
-      background: var(--green);
-      color: #062019;
-      font-size: 1.2rem;
+      background: linear-gradient(120deg, var(--primary), var(--cyan));
+      color: #052329;
+      font-size: 20px;
       font-weight: 800;
       box-shadow: 0 5px 20px rgba(0,0,0,.25);
       z-index: 50;
+      transition: .25s;
     }
 
-    a:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--green);
-      outline-offset: 4px;
+    .back-top:hover {
+      transform: translateY(-4px);
     }
 
-    @media (max-width: 900px) {
-      .nav-links {
+    /* RESPONSIVE */
+
+    @media(max-width: 900px) {
+      .nav {
         gap: 15px;
-        font-size: .82rem;
+      }
+
+      .nav a {
+        font-size: 12px;
+      }
+
+      .intro-grid {
+        gap: 35px;
       }
 
       .destination-grid {
         grid-template-columns: repeat(2, 1fr);
       }
 
-      .intro-grid {
-        gap: 25px;
+      .footer-grid {
+        gap: 30px;
       }
     }
 
-    @media (max-width: 700px) {
-      .container {
-        width: min(100% - 30px, var(--max));
-      }
-
-      .nav {
-        min-height: 66px;
+    @media(max-width: 720px) {
+      .header-inner {
+        min-height: 68px;
       }
 
       .menu-toggle {
         display: block;
       }
 
-      .nav-links {
+      .nav {
         display: none;
         position: absolute;
-        top: 66px;
+        top: 68px;
         left: 0;
         right: 0;
-        padding: 18px 22px 22px;
-        background: #0a211e;
-        border-bottom: 1px solid var(--line);
+        padding: 20px;
+        background: #081d25;
+        border-bottom: 1px solid var(--border);
         flex-direction: column;
         align-items: stretch;
         gap: 0;
       }
 
-      .nav-links.open {
+      .nav.open {
         display: flex;
       }
 
-      .nav-links a {
-        padding: 12px 0;
-        border-bottom: 1px solid var(--line);
+      .nav a {
+        padding: 12px 5px;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
       }
 
-      .nav-cta {
-        text-align: center;
-        margin-top: 12px;
+      .header-action {
+        display: none;
       }
 
       .hero {
-        min-height: 530px;
+        min-height: 590px;
+      }
+
+      .hero-bg {
         background-position: 58% center;
       }
 
-      .hero-content {
-        padding: 75px 0 100px;
+      .hero h1 {
+        font-size: clamp(43px, 12vw, 65px);
+        letter-spacing: -2px;
       }
 
-      .hero h1 {
-        letter-spacing: -1.5px;
+      .hero p {
+        font-size: 15px;
       }
 
       .section {
-        padding: 65px 0;
+        padding: 70px 0;
+      }
+
+      .intro-grid {
+        grid-template-columns: 1fr;
+        gap: 35px;
+      }
+
+      .intro-image img {
+        height: 300px;
       }
 
       .section-heading {
         display: block;
       }
 
-      .section-heading p {
-        margin-top: 12px;
-      }
-
-      .intro-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .intro-visual {
-        min-height: 250px;
+      .section-heading > a {
+        margin-top: 10px;
       }
 
       .destination-grid {
@@ -719,17 +899,13 @@
         height: 230px;
       }
 
-      .destination-body p {
+      .destination-content p {
         min-height: auto;
       }
 
       .weather-panel {
         align-items: flex-start;
         flex-direction: column;
-      }
-
-      .weather-data {
-        text-align: left;
       }
 
       .weather-data small {
@@ -741,24 +917,83 @@
       }
 
       .platform-panel {
-        padding: 25px 20px;
+        padding: 38px 25px;
+      }
+
+      .platform-panel::after {
+        font-size: 200px;
+        right: 0;
       }
 
       .service-grid {
         grid-template-columns: 1fr;
       }
 
-      .footer-content {
-        flex-direction: column;
-        align-items: flex-start;
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 35px 20px;
+      }
+
+      .footer-about {
+        grid-column: 1 / -1;
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
+    @media(max-width: 420px) {
+      .container {
+        width: calc(100% - 30px);
+      }
+
+      .brand-name {
+        font-size: 19px;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-about {
+        grid-column: auto;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+      }
+    }
+
+    @keyframes logoSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 12px var(--primary);
+      }
+      50% {
+        opacity: .45;
+        box-shadow: 0 0 3px var(--primary);
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
         scroll-behavior: auto !important;
+        animation: none !important;
         transition-duration: .01ms !important;
-        animation-duration: .01ms !important;
       }
     }
   </style>
@@ -766,428 +1001,505 @@
 
 <body id="top">
 
-<header class="header">
-  <div class="container nav">
-    <a href="index.html" class="brand" aria-label="Ngebel beranda">
-      <span class="brand-mark">N</span>
-      <span>
-        NGEBEL
-        <small>Digital Tourism Gateway</small>
-      </span>
-    </a>
+  <!-- HEADER: SAMA DENGAN INDEX -->
+  <header class="header">
+    <div class="container header-inner">
 
-    <button
-      class="menu-toggle"
-      id="menuToggle"
-      type="button"
-      aria-label="Buka navigasi"
-      aria-controls="navLinks"
-      aria-expanded="false"
-    >☰</button>
-
-    <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
-      <a href="index.html">Beranda</a>
-      <a href="explore.html" class="active" aria-current="page">Destinasi</a>
-      <a href="map.html">Peta Wisata</a>
-      <a href="about.html">Tentang</a>
-      <a href="contact.html">Kontak</a>
-      <a href="#sistem" class="nav-cta">Sistem Ngebel ↗</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-
-  <!-- HERO -->
-  <section class="hero">
-    <div class="container">
-      <div class="hero-content">
-        <span class="eyebrow">Explore Telaga Ngebel</span>
-        <h1>Temukan Pesona <span>Ngebel.</span></h1>
-        <p>
-          Dari keindahan telaga hingga destinasi alam dan kuliner lokal.
-          Mulai perjalananmu mengenal Ngebel melalui satu gerbang informasi digital.
-        </p>
-
-        <div class="hero-actions">
-          <a href="#destinasi" class="btn btn-primary">Jelajahi Destinasi <span>↗</span></a>
-          <a href="#peta" class="btn btn-outline">Lihat Peta Wisata</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- INTRO -->
-  <section class="section">
-    <div class="container intro-grid">
-      <div class="intro-copy">
-        <div class="section-label">Mengenal Ngebel</div>
-        <h2>Satu kawasan, banyak <span>pengalaman.</span></h2>
-        <p>
-          Telaga Ngebel merupakan salah satu kawasan wisata alam di Kabupaten
-          Ponorogo, Jawa Timur. Lanskap perairan, perbukitan, dan kehidupan
-          masyarakat lokal menjadi bagian dari daya tarik kawasan ini.
-        </p>
-        <p>
-          Ngebel hadir sebagai gerbang informasi digital untuk membantu
-          pengunjung mengenal destinasi, menemukan lokasi, dan merencanakan
-          perjalanan dengan lebih mudah.
-        </p>
-        <a href="about.html" class="destination-link">Kenali Ngebel lebih jauh →</a>
-      </div>
-
-      <div class="intro-visual">
-        <div class="visual-caption">
-          Telaga Ngebel
-          <small>Ponorogo, Jawa Timur, Indonesia</small>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- DESTINATIONS -->
-  <section class="section destinations" id="destinasi">
-    <div class="container">
-      <div class="section-heading">
+      <a href="index.html" class="brand" aria-label="Ngebel Beranda">
+        <div class="brand-mark">N</div>
         <div>
-          <div class="section-label">Tempat untuk dijelajahi</div>
-          <h2>Destinasi Pilihan</h2>
+          <div class="brand-name">NGEBEL</div>
+          <span class="brand-sub">Discover · Experience · Connect</span>
         </div>
-        <p>
-          Kenali beberapa tempat menarik di kawasan Ngebel dan sekitarnya.
-          Informasi kunjungan dapat berubah, jadi pastikan memeriksa kondisi
-          terbaru sebelum berangkat.
-        </p>
-      </div>
-
-      <div class="destination-grid">
-
-        <article class="destination-card">
-          <div class="destination-image">
-            <span class="destination-type">Wisata Air</span>
-            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp" alt="Pemandangan Telaga Ngebel" loading="lazy">
-          </div>
-          <div class="destination-body">
-            <h3>Telaga Ngebel</h3>
-            <p>Menikmati panorama telaga dan suasana alam di kawasan wisata Ngebel.</p>
-            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo">Lihat lokasi ↗</a>
-          </div>
-        </article>
-
-        <article class="destination-card">
-          <div class="destination-image">
-            <span class="destination-type">Wisata Alam</span>
-            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/mloko-sewu.webp" alt="Pemandangan Mloko Sewu" loading="lazy">
-          </div>
-          <div class="destination-body">
-            <h3>Mloko Sewu</h3>
-            <p>Destinasi perbukitan dengan panorama alam di kawasan Ngebel.</p>
-            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Mloko+Sewu+Ponorogo">Lihat lokasi ↗</a>
-          </div>
-        </article>
-
-        <article class="destination-card">
-          <div class="destination-image">
-            <span class="destination-type">Wisata Keluarga</span>
-            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp" alt="Kawasan wisata Air Mancur Ngebel" loading="lazy">
-          </div>
-          <div class="destination-body">
-            <h3>Air Mancur</h3>
-            <p>Salah satu titik yang dapat masuk dalam rencana kunjungan di kawasan telaga.</p>
-            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Air+Mancur+Telaga+Ngebel">Lihat lokasi ↗</a>
-          </div>
-        </article>
-
-        <article class="destination-card">
-          <div class="destination-image">
-            <span class="destination-type">Wisata Relaksasi</span>
-            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/pemandian-air-panas-tirta-husada.webp" alt="Pemandian Air Panas Tirta Husada" loading="lazy">
-          </div>
-          <div class="destination-body">
-            <h3>Tirta Husada</h3>
-            <p>Pemandian air panas yang dapat menjadi alternatif tujuan wisata.</p>
-            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Pemandian+Air+Panas+Tirta+Husada+Ponorogo">Lihat lokasi ↗</a>
-          </div>
-        </article>
-
-        <article class="destination-card">
-          <div class="destination-image">
-            <span class="destination-type">Kuliner</span>
-            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngambang-tirto.webp" alt="Ngambang Tirto" loading="lazy">
-          </div>
-          <div class="destination-body">
-            <h3>Ngambang Tirto</h3>
-            <p>Tempat kuliner dengan pengalaman menikmati suasana kawasan telaga.</p>
-            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Ngambang+Tirto+Ngebel">Lihat lokasi ↗</a>
-          </div>
-        </article>
-
-        <article class="destination-card">
-          <div class="destination-image">
-            <span class="destination-type">Wisata Alam</span>
-            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/air-terjun-widodaren.webp" alt="Air Terjun Widodaren" loading="lazy">
-          </div>
-          <div class="destination-body">
-            <h3>Air Terjun Widodaren</h3>
-            <p>Alternatif penjelajahan alam bagi pengunjung yang ingin menikmati suasana lebih alami.</p>
-            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Air+Terjun+Widodaren+Ponorogo">Lihat lokasi ↗</a>
-          </div>
-        </article>
-
-        <article class="destination-card">
-          <div class="destination-image">
-            <span class="destination-type">Tempat Ibadah</span>
-            <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/masjid-ngebel.webp" alt="Masjid di kawasan Ngebel" loading="lazy">
-          </div>
-          <div class="destination-body">
-            <h3>Masjid Ngebel</h3>
-            <p>Informasi lokasi tempat ibadah untuk membantu pengunjung selama perjalanan.</p>
-            <a class="destination-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Masjid+Ngebel+Ponorogo">Lihat lokasi ↗</a>
-          </div>
-        </article>
-
-      </div>
-
-      <!-- WEATHER -->
-      <div class="weather-panel">
-        <div class="weather-title">
-          <span>☁️ Informasi Cuaca</span>
-          <small>Perkiraan kondisi cuaca sekitar Telaga Ngebel</small>
-        </div>
-
-        <div class="weather-data" aria-live="polite">
-          <span id="weatherIcon">—</span>
-          <div>
-            <span id="weatherTemp">--°</span>
-            <small id="weatherStatus">Memuat informasi cuaca...</small>
-          </div>
-        </div>
-      </div>
-
-      <p class="map-note">
-        Data cuaca bersumber dari Open-Meteo. Kondisi aktual di lokasi dapat berbeda.
-      </p>
-    </div>
-  </section>
-
-  <!-- MAP -->
-  <section class="section map-section" id="peta">
-    <div class="container">
-      <div class="section-heading">
-        <div>
-          <div class="section-label">Navigasi kawasan</div>
-          <h2>Temukan Lokasi Ngebel</h2>
-        </div>
-        <p>
-          Gunakan peta untuk melihat kawasan Telaga Ngebel dan merencanakan
-          perjalanan menuju lokasi.
-        </p>
-      </div>
-
-      <div class="map-frame">
-        <iframe
-          title="Peta Telaga Ngebel Ponorogo"
-          src="https://www.google.com/maps?q=Telaga+Ngebel+Ponorogo&output=embed"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          allowfullscreen>
-        </iframe>
-      </div>
-
-      <p class="map-note">
-        Peta ditampilkan melalui Google Maps. Lokasi dan rute dapat diperiksa kembali sebelum perjalanan.
-      </p>
-    </div>
-  </section>
-
-  <!-- DIGITAL PLATFORM -->
-  <section class="section" id="sistem">
-    <div class="container">
-      <div class="platform-panel">
-        <div class="section-label">Ekosistem Digital</div>
-        <h2>Ngebel, terhubung dalam satu ekosistem.</h2>
-        <p>
-          Ngebel dikembangkan sebagai gerbang digital yang menghubungkan
-          pengunjung dengan layanan wisata dan pelaku usaha lokal.
-          Pengembangan sistem dilakukan secara bertahap.
-        </p>
-
-        <div class="service-grid">
-          <div class="service-card">
-            <div class="service-icon">⌂</div>
-            <h3>Stay</h3>
-            <p>Informasi penginapan dan pengelolaan reservasi bagi mitra akomodasi.</p>
-          </div>
-
-          <div class="service-card">
-            <div class="service-icon">◇</div>
-            <h3>Local Market</h3>
-            <p>Ruang digital bagi produk lokal, kuliner, dan pelaku usaha kawasan.</p>
-          </div>
-
-          <div class="service-card">
-            <div class="service-icon">⌖</div>
-            <h3>Explore</h3>
-            <p>Informasi destinasi, aktivitas, dan pengalaman wisata di Ngebel.</p>
-          </div>
-        </div>
-
-        <p class="platform-footnote">
-          Layanan sistem terpisah dikembangkan secara bertahap. Ketersediaan fitur mengikuti peluncuran resmi.
-        </p>
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  <div class="container footer-content">
-    <div>
-      <a href="index.html" class="brand" aria-label="Ngebel beranda">
-        <span class="brand-mark">N</span>
-        <span>
-          NGEBEL
-          <small>Digital Tourism Gateway</small>
-        </span>
       </a>
 
-      <p class="footer-copy" style="margin-top:12px;">
-        © <span id="year"></span> Ngebel. Informasi digital kawasan wisata.
-      </p>
+      <nav class="nav" id="mainNav">
+        <a href="index.html">Beranda</a>
+        <a href="explore.html" class="active" aria-current="page">Destinasi</a>
+        <a href="map.html">Peta Wisata</a>
+        <a href="panduan.html">Panduan</a>
+        <a href="about.html">Tentang</a>
+        <a href="contact.html">Kontak</a>
+      </nav>
+
+      <a href="https://app.ngebel.com" class="tech-button header-action">
+        Portal Sistem
+        <span class="button-icon">↗</span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle"
+        aria-label="Buka navigasi" aria-expanded="false">
+        ☰
+      </button>
+
     </div>
+  </header>
 
-    <div class="footer-links">
-      <a href="index.html">Beranda</a>
-      <a href="about.html">Tentang</a>
-      <a href="contact.html">Kontak</a>
-      <a href="map.html">Peta Wisata</a>
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-grid"></div>
+
+      <div class="container">
+        <div class="hero-content">
+
+          <div class="hero-label">
+            <span></span>
+            EXPLORE TELAGA NGEBEL
+          </div>
+
+          <h1>
+            Explore the<br>
+            Beauty of <span>Ngebel.</span>
+          </h1>
+
+          <p>
+            Dari keindahan telaga hingga destinasi alam dan kuliner lokal.
+            Temukan berbagai pengalaman wisata, budaya, dan potensi
+            kawasan Telaga Ngebel, Ponorogo melalui satu portal digital.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#destinasi" class="btn btn-primary">
+              Jelajahi Destinasi <span>→</span>
+            </a>
+
+            <a href="#peta" class="btn btn-outline">
+              Lihat Peta Wisata
+            </a>
+          </div>
+
+          <div class="hero-note">
+            <span class="hero-note-line"></span>
+            A DIGITAL GATEWAY TO NGEBEL
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- INTRODUCTION -->
+    <section class="section">
+      <div class="container intro-grid">
+
+        <div class="intro-image">
+          <img
+            src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp"
+            alt="Pemandangan alam Telaga Ngebel di Ponorogo"
+            loading="lazy">
+
+          <div class="image-caption">
+            Telaga Ngebel · Ponorogo, Jawa Timur
+          </div>
+        </div>
+
+        <div class="intro-text">
+          <div class="eyebrow">Mengenal Ngebel</div>
+
+          <h2>
+            Satu kawasan,<br>
+            banyak pengalaman.
+          </h2>
+
+          <p>
+            Telaga Ngebel merupakan salah satu kawasan wisata alam
+            di Kabupaten Ponorogo, Jawa Timur. Lanskap perairan,
+            perbukitan, dan kehidupan masyarakat lokal menjadi
+            bagian dari daya tarik kawasan ini.
+          </p>
+
+          <p>
+            NGEBEL hadir sebagai gerbang informasi digital untuk
+            membantu pengunjung mengenal destinasi, menemukan lokasi,
+            dan merencanakan perjalanan dengan lebih mudah.
+          </p>
+
+          <a href="about.html" class="text-link">
+            Kenali Ngebel lebih jauh <span>→</span>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- DESTINATIONS -->
+    <section class="section destinations" id="destinasi">
+      <div class="container">
+
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">Explore Ngebel</div>
+            <h2>Destinasi pilihan.</h2>
+            <p class="section-desc">
+              Kenali beberapa tempat menarik di kawasan Ngebel dan sekitarnya.
+              Informasi kunjungan dapat berubah, jadi pastikan memeriksa
+              kondisi terbaru sebelum berangkat.
+            </p>
+          </div>
+        </div>
+
+        <div class="destination-grid">
+
+          <article class="destination-card">
+            <div class="destination-image">
+              <span class="destination-type">Wisata Air</span>
+              <img
+                src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp"
+                alt="Pemandangan Telaga Ngebel"
+                loading="lazy">
+            </div>
+            <div class="destination-content">
+              <small>Nature & Landscape</small>
+              <h3>Telaga Ngebel</h3>
+              <p>Menikmati panorama telaga dan suasana alam di kawasan wisata Ngebel.</p>
+              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+            </div>
+          </article>
+
+          <article class="destination-card">
+            <div class="destination-image">
+              <span class="destination-type">Wisata Alam</span>
+              <img
+                src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/mloko-sewu.webp"
+                alt="Pemandangan Mloko Sewu"
+                loading="lazy">
+            </div>
+            <div class="destination-content">
+              <small>Nature & Viewpoint</small>
+              <h3>Mloko Sewu</h3>
+              <p>Destinasi perbukitan dengan panorama alam di kawasan Ngebel.</p>
+              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Mloko+Sewu+Ponorogo">Lihat lokasi ↗</a>
+            </div>
+          </article>
+
+          <article class="destination-card">
+            <div class="destination-image">
+              <span class="destination-type">Wisata Keluarga</span>
+              <img
+                src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp"
+                alt="Kawasan wisata Air Mancur Ngebel"
+                loading="lazy">
+            </div>
+            <div class="destination-content">
+              <small>Local Attraction</small>
+              <h3>Air Mancur</h3>
+              <p>Salah satu titik yang dapat masuk dalam rencana kunjungan di kawasan telaga.</p>
+              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Air+Mancur+Telaga+Ngebel">Lihat lokasi ↗</a>
+            </div>
+          </article>
+
+          <article class="destination-card">
+            <div class="destination-image">
+              <span class="destination-type">Wisata Relaksasi</span>
+              <img
+                src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/pemandian-air-panas-tirta-husada.webp"
+                alt="Pemandian Air Panas Tirta Husada"
+                loading="lazy">
+            </div>
+            <div class="destination-content">
+              <small>Wellness & Relaxation</small>
+              <h3>Tirta Husada</h3>
+              <p>Pemandian air panas yang dapat menjadi alternatif tujuan wisata.</p>
+              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Pemandian+Air+Panas+Tirta+Husada+Ponorogo">Lihat lokasi ↗</a>
+            </div>
+          </article>
+
+          <article class="destination-card">
+            <div class="destination-image">
+              <span class="destination-type">Kuliner</span>
+              <img
+                src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngambang-tirto.webp"
+                alt="Ngambang Tirto"
+                loading="lazy">
+            </div>
+            <div class="destination-content">
+              <small>Food & Local Experience</small>
+              <h3>Ngambang Tirto</h3>
+              <p>Tempat kuliner dengan pengalaman menikmati suasana kawasan telaga.</p>
+              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Ngambang+Tirto+Ngebel">Lihat lokasi ↗</a>
+            </div>
+          </article>
+
+          <article class="destination-card">
+            <div class="destination-image">
+              <span class="destination-type">Wisata Alam</span>
+              <img
+                src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/air-terjun-widodaren.webp"
+                alt="Air Terjun Widodaren"
+                loading="lazy">
+            </div>
+            <div class="destination-content">
+              <small>Nature & Adventure</small>
+              <h3>Air Terjun Widodaren</h3>
+              <p>Alternatif penjelajahan alam bagi pengunjung yang ingin menikmati suasana lebih alami.</p>
+              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Air+Terjun+Widodaren+Ponorogo">Lihat lokasi ↗</a>
+            </div>
+          </article>
+
+          <article class="destination-card">
+            <div class="destination-image">
+              <span class="destination-type">Tempat Ibadah</span>
+              <img
+                src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/masjid-ngebel.webp"
+                alt="Masjid di kawasan Ngebel"
+                loading="lazy">
+            </div>
+            <div class="destination-content">
+              <small>Local Facility</small>
+              <h3>Masjid Ngebel</h3>
+              <p>Informasi lokasi tempat ibadah untuk membantu pengunjung selama perjalanan.</p>
+              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Masjid+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- WEATHER -->
+        <div class="weather-panel">
+          <div class="weather-title">
+            <span>☁️ Informasi Cuaca</span>
+            <small>Perkiraan kondisi cuaca sekitar Telaga Ngebel</small>
+          </div>
+
+          <div class="weather-data">
+            <span id="weatherIcon">—</span>
+            <div>
+              <span id="weatherTemp">--°</span>
+              <small id="weatherStatus">Memuat informasi cuaca...</small>
+            </div>
+          </div>
+        </div>
+
+        <p class="map-note">
+          Data cuaca bersumber dari Open-Meteo. Kondisi aktual di lokasi dapat berbeda.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- MAP -->
+    <section class="section map-section" id="peta">
+      <div class="container">
+
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">Explore the Area</div>
+            <h2>Temukan lokasi Ngebel.</h2>
+            <p class="section-desc">
+              Gunakan peta untuk melihat kawasan Telaga Ngebel dan
+              merencanakan perjalanan menuju lokasi.
+            </p>
+          </div>
+        </div>
+
+        <div class="map-frame">
+          <iframe
+            title="Peta Telaga Ngebel Ponorogo"
+            src="https://www.google.com/maps?q=Telaga+Ngebel+Ponorogo&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <p class="map-note">
+          Peta ditampilkan melalui Google Maps. Lokasi dan rute dapat diperiksa kembali sebelum perjalanan.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- DIGITAL PLATFORM -->
+    <section class="platform-section" id="sistem">
+      <div class="container">
+
+        <div class="platform-panel">
+          <div class="platform-content">
+
+            <div class="eyebrow">Ngebel Digital Ecosystem</div>
+
+            <h2>
+              Satu ekosistem.<br>
+              Banyak kemungkinan.
+            </h2>
+
+            <p>
+              NGEBEL dikembangkan sebagai gerbang digital yang
+              menghubungkan pengunjung dengan layanan wisata dan
+              pelaku usaha lokal. Pengembangan sistem dilakukan
+              secara bertahap.
+            </p>
+
+            <div class="service-grid">
+
+              <div class="service-card">
+                <div class="service-icon">⌂</div>
+                <h3>Stay</h3>
+                <p>Informasi penginapan dan pengelolaan reservasi bagi mitra akomodasi.</p>
+              </div>
+
+              <div class="service-card">
+                <div class="service-icon">◇</div>
+                <h3>Local Market</h3>
+                <p>Ruang digital bagi produk lokal, kuliner, dan pelaku usaha kawasan.</p>
+              </div>
+
+              <div class="service-card">
+                <div class="service-icon">⌖</div>
+                <h3>Explore</h3>
+                <p>Informasi destinasi, aktivitas, dan pengalaman wisata di Ngebel.</p>
+              </div>
+
+            </div>
+
+            <p class="platform-footnote">
+              Layanan sistem terpisah dikembangkan secara bertahap.
+              Ketersediaan fitur mengikuti peluncuran resmi.
+            </p>
+
+            <a href="https://app.ngebel.com" class="tech-button platform-action">
+              Masuk Sistem Ngebel
+              <span class="button-icon">↗</span>
+            </a>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER: SAMA DENGAN INDEX -->
+  <footer>
+    <div class="container">
+
+      <div class="footer-grid">
+
+        <div class="footer-about">
+          <a href="index.html" class="brand">
+            <div class="brand-mark">N</div>
+            <div>
+              <div class="brand-name">NGEBEL</div>
+              <span class="brand-sub">Discover · Experience · Connect</span>
+            </div>
+          </a>
+
+          <p>
+            Portal digital untuk mengenal keindahan alam,
+            destinasi wisata, budaya, dan potensi lokal
+            Telaga Ngebel, Ponorogo.
+          </p>
+        </div>
+
+        <div class="footer-column">
+          <h4>Explore</h4>
+          <a href="explore.html">Destinasi</a>
+          <a href="map.html">Peta Wisata</a>
+          <a href="panduan.html">Panduan</a>
+        </div>
+
+        <div class="footer-column">
+          <h4>Informasi</h4>
+          <a href="about.html">Tentang Ngebel</a>
+          <a href="contact.html">Kontak</a>
+          <a href="https://app.ngebel.com">Portal Sistem</a>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> NGEBEL. All rights reserved.</span>
+        <span>Built for the future of local tourism.</span>
+      </div>
+
     </div>
-  </div>
-</footer>
+  </footer>
 
-<a href="#top" class="back-top" aria-label="Kembali ke atas">↑</a>
+  <a href="#top" class="back-top" aria-label="Kembali ke atas">↑</a>
 
-<script>
-  // NAVIGASI MOBILE
-  const menuToggle = document.getElementById('menuToggle');
-  const navLinks = document.getElementById('navLinks');
+  <script>
+    // MOBILE NAVIGATION - SAMA DENGAN INDEX
+    const menuToggle = document.getElementById('menuToggle');
+    const mainNav = document.getElementById('mainNav');
 
-  function closeMenu() {
-    navLinks.classList.remove('open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'Buka navigasi');
-    menuToggle.textContent = '☰';
-  }
+    menuToggle.addEventListener('click', function () {
+      const isOpen = mainNav.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', isOpen);
+      menuToggle.textContent = isOpen ? '✕' : '☰';
+    });
 
-  menuToggle.addEventListener('click', () => {
-    const isOpen = navLinks.classList.toggle('open');
+    mainNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mainNav.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.textContent = '☰';
+      });
+    });
 
-    menuToggle.setAttribute('aria-expanded', String(isOpen));
-    menuToggle.setAttribute(
-      'aria-label',
-      isOpen ? 'Tutup navigasi' : 'Buka navigasi'
-    );
-    menuToggle.textContent = isOpen ? '×' : '☰';
-  });
+    // CURRENT YEAR
+    document.getElementById('year').textContent =
+      new Date().getFullYear();
 
-  navLinks.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', closeMenu);
-  });
+    // WEATHER INFORMATION
+    async function loadWeather() {
+      const icon = document.getElementById('weatherIcon');
+      const temp = document.getElementById('weatherTemp');
+      const status = document.getElementById('weatherStatus');
 
-  // TUTUP MENU JIKA LAYAR BERUBAH KE DESKTOP
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 700) {
-      closeMenu();
-    }
-  });
+      try {
+        const url =
+          'https://api.open-meteo.com/v1/forecast?latitude=-7.87&longitude=111.55&current=temperature_2m,weather_code&timezone=Asia%2FJakarta';
 
-  // TAHUN FOOTER
-  document.getElementById('year').textContent =
-    new Date().getFullYear();
+        const response = await fetch(url);
 
-  // INFORMASI CUACA OPEN-METEO
-  async function loadWeather() {
-    const icon = document.getElementById('weatherIcon');
-    const temp = document.getElementById('weatherTemp');
-    const status = document.getElementById('weatherStatus');
+        if (!response.ok) {
+          throw new Error('Weather unavailable');
+        }
 
-    const weatherMap = {
-      0: ['☀️', 'Cerah'],
-      1: ['🌤️', 'Cerah sebagian'],
-      2: ['⛅', 'Berawan sebagian'],
-      3: ['☁️', 'Berawan'],
-      45: ['🌫️', 'Berkabut'],
-      48: ['🌫️', 'Kabut tebal'],
-      51: ['🌦️', 'Gerimis ringan'],
-      53: ['🌦️', 'Gerimis'],
-      55: ['🌧️', 'Gerimis lebat'],
-      56: ['🌧️', 'Gerimis beku ringan'],
-      57: ['🌧️', 'Gerimis beku lebat'],
-      61: ['🌧️', 'Hujan ringan'],
-      63: ['🌧️', 'Hujan sedang'],
-      65: ['🌧️', 'Hujan lebat'],
-      66: ['🌧️', 'Hujan beku ringan'],
-      67: ['🌧️', 'Hujan beku lebat'],
-      71: ['🌨️', 'Salju ringan'],
-      73: ['🌨️', 'Salju sedang'],
-      75: ['❄️', 'Salju lebat'],
-      77: ['🌨️', 'Butiran salju'],
-      80: ['🌦️', 'Hujan lokal ringan'],
-      81: ['🌧️', 'Hujan lokal sedang'],
-      82: ['⛈️', 'Hujan lokal lebat'],
-      85: ['🌨️', 'Hujan salju lokal'],
-      86: ['🌨️', 'Hujan salju lebat'],
-      95: ['⛈️', 'Badai petir'],
-      96: ['⛈️', 'Badai petir dan hujan es'],
-      99: ['⛈️', 'Badai petir kuat dan hujan es']
-    };
+        const data = await response.json();
+        const current = data.current;
+        const code = current.weather_code;
 
-    try {
-      const url =
-        'https://api.open-meteo.com/v1/forecast' +
-        '?latitude=-7.87' +
-        '&longitude=111.55' +
-        '&current=temperature_2m,weather_code' +
-        '&timezone=Asia%2FJakarta';
+        const weatherMap = {
+          0: ['☀️', 'Cerah'],
+          1: ['🌤️', 'Cerah berawan'],
+          2: ['⛅', 'Berawan sebagian'],
+          3: ['☁️', 'Berawan'],
+          45: ['🌫️', 'Berkabut'],
+          48: ['🌫️', 'Kabut tebal'],
+          51: ['🌦️', 'Gerimis ringan'],
+          53: ['🌦️', 'Gerimis'],
+          55: ['🌧️', 'Gerimis lebat'],
+          61: ['🌧️', 'Hujan ringan'],
+          63: ['🌧️', 'Hujan'],
+          65: ['🌧️', 'Hujan lebat'],
+          80: ['🌦️', 'Hujan lokal'],
+          81: ['🌧️', 'Hujan lokal'],
+          82: ['⛈️', 'Hujan deras'],
+          95: ['⛈️', 'Badai petir']
+        };
 
-      const response = await fetch(url);
+        const result =
+          weatherMap[code] || ['🌡️', 'Kondisi cuaca berubah'];
 
-      if (!response.ok) {
-        throw new Error('Weather unavailable');
+        icon.textContent = result[0];
+        temp.textContent =
+          Math.round(current.temperature_2m) + '°C';
+        status.textContent = result[1];
+
+      } catch (error) {
+        icon.textContent = '—';
+        temp.textContent = '--°';
+        status.textContent = 'Informasi cuaca tidak tersedia';
       }
-
-      const data = await response.json();
-
-      if (!data.current) {
-        throw new Error('Weather data unavailable');
-      }
-
-      const current = data.current;
-      const code = current.weather_code;
-      const result = weatherMap[code] || [
-        '🌡️',
-        'Kondisi cuaca berubah'
-      ];
-
-      icon.textContent = result[0];
-      temp.textContent =
-        Math.round(current.temperature_2m) + '°C';
-      status.textContent = result[1];
-
-    } catch (error) {
-      icon.textContent = '—';
-      temp.textContent = '--°';
-      status.textContent = 'Informasi cuaca tidak tersedia';
     }
-  }
 
-  // MUAT CUACA SAAT HALAMAN DIBUKA
-  loadWeather();
-
-  // PERBARUI SETIAP 15 MENIT
-  setInterval(loadWeather, 15 * 60 * 1000);
-</script>
+    loadWeather();
+    setInterval(loadWeather, 15 * 60 * 1000);
+  </script>
 
 </body>
 </html>
