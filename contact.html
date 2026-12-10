@@ -1,394 +1,723 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Kontak Kami | Ngebel Smart Tourism</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f766e">
-    <meta name="description" content="Hubungi tim Smart Tourism Ngebel untuk kolaborasi atau pertanyaan seputar wisata.">
 
-    <!-- Fonts -->
+    <title>Kontak Ngebel | Hubungi Kami</title>
+    <meta name="description" content="Hubungi Ngebel untuk pertanyaan, informasi wisata, kerja sama, dan pengembangan usaha lokal di kawasan Telaga Ngebel, Ponorogo.">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* --- 1. VARIABLES & RESET --- */
         :root {
-            --primary: #0f766e; --primary-light: #14b8a6; --primary-dark: #0d5f58;
-            --accent: #f59e0b; 
-            --bg-body: #f8fafc;
-            --glass: rgba(255, 255, 255, 0.7);
-            --text-main: #1e293b; --text-muted: #64748b;
-            
-            --radius-xl: 32px; --radius-lg: 24px; --radius-md: 12px;
-            --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.05);
-            --shadow-hover: 0 20px 50px -12px rgba(15, 118, 110, 0.3);
-            --nav-height: 0px; 
-            --font-mono: 'JetBrains Mono', monospace;
+            --primary: #0f766e;
+            --primary-light: #14b8a6;
+            --primary-dark: #0b514b;
+            --accent: #d99a27;
+            --bg: #f7faf9;
+            --surface: #ffffff;
+            --text: #172b2a;
+            --muted: #647775;
+            --border: #e5eeeb;
+            --radius: 22px;
+            --shadow: 0 12px 35px rgba(15,55,50,.07);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            line-height: 1.6;
-            padding-bottom: 40px; 
-            overflow-x: hidden;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
             -webkit-font-smoothing: antialiased;
         }
 
-        h1, h2, h3 { font-family: 'Outfit', sans-serif; letter-spacing: -0.02em; }
-        p { color: var(--text-muted); margin-bottom: 1rem; }
-        a { text-decoration: none; color: inherit; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
 
-        /* --- 2. PRELOADER STYLE (SAME AS OTHER PAGES) --- */
-        #preloader {
-            position: fixed; inset: 0; background: #ffffff; z-index: 9999; 
-            display: flex; justify-content: center; align-items: center; flex-direction: column;
-            transition: opacity 0.6s ease-in-out, visibility 0.6s;
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+            line-height: 1.25;
+            letter-spacing: -.02em;
         }
-        .loader-content { text-align: center; }
-        .brand-logo-loader {
-            font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2rem;
-            color: var(--primary); margin-bottom: 20px; letter-spacing: -1px;
-            animation: fadeInUp 0.8s ease-out;
-        }
-        .modern-spinner {
-            width: 50px; height: 50px;
-            border: 4px solid rgba(15, 118, 110, 0.1);
-            border-left-color: var(--primary); border-radius: 50%;
-            animation: spin 1s linear infinite; position: relative;
-        }
-        .modern-spinner::after {
-            content: ""; position: absolute; top: 6px; left: 6px; right: 6px; bottom: 6px;
-            border: 3px solid transparent; border-top-color: var(--accent);
-            border-radius: 50%; animation: spin 0.8s linear infinite reverse;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* --- 3. HEADER STYLE --- */
+        .container {
+            width: min(1120px, calc(100% - 40px));
+            margin: auto;
+        }
+
+        /* HEADER */
         header {
-            position: sticky; top: 0; z-index: 100;
-            background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(0,0,0,0.05); height: 70px;
-            display: flex; align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,.93);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
         }
-        .nav-content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 20px; }
-        
+
+        .nav-content {
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -.04em;
+        }
+
         .back-btn {
-            display: flex; align-items: center; gap: 8px;
-            color: var(--text-muted); font-weight: 600; font-size: 0.9rem;
-            padding: 8px 16px; border-radius: 50px;
-            background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.05);
-            transition: all 0.2s ease; flex-shrink: 0; cursor: pointer;
-        }
-        .back-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
-        .back-btn svg { width: 18px; height: 18px; stroke-width: 2.5; }
-
-        /* --- 4. COMPONENTS --- */
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            padding: 16px 32px; font-weight: 700; border-radius: 50px;
-            text-decoration: none; transition: all 0.3s ease; cursor: pointer; border: none; font-size: 1rem; gap: 10px;
-        }
-        .btn-primary { background: var(--primary); color: white; box-shadow: 0 10px 20px rgba(15, 118, 110, 0.3); width: 100%; }
-        .btn-primary:hover { transform: translateY(-2px); background: var(--primary-light); }
-        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
-
-        /* --- 5. BOTTOM NAV (HIDDEN) --- */
-        .bottom-nav { display: none !important; }
-
-        /* --- 6. CONTENT --- */
-        .page-section { display: block; animation: fadeInUp 0.6s ease-out 1.6s backwards; margin-bottom: 40px; /* Delay agar muncul setelah preloader */ }
-
-        .hero-contact {
-            text-align: center; padding: 40px 20px; margin-bottom: 20px;
-        }
-        .hero-contact h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 16px; color: var(--primary-dark); }
-        .hero-contact p { max-width: 600px; margin: 0 auto; }
-
-        /* Grid Layout */
-        .contact-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px;
-            margin-bottom: 60px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: var(--muted);
+            font-size: .85rem;
+            font-weight: 700;
+            transition: .2s;
         }
 
-        /* Form Card */
-        .contact-form-card {
-            background: white; border-radius: var(--radius-lg); padding: 30px;
-            box-shadow: var(--shadow-soft); border: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .form-group { margin-bottom: 20px; position: relative; }
-        .form-label {
-            display: block; font-weight: 600; margin-bottom: 8px; color: var(--text-main); font-size: 0.9rem;
-        }
-        .form-input, .form-textarea {
-            width: 100%; padding: 14px 16px; border-radius: 12px;
-            border: 2px solid #e2e8f0; background: #f8fafc;
-            font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1rem;
-            transition: all 0.3s ease; outline: none;
-        }
-        .form-input:focus, .form-textarea:focus {
-            border-color: var(--primary); background: white;
-            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
-        }
-        .form-textarea { resize: vertical; min-height: 120px; }
-
-        /* Info Card */
-        .info-card {
-            background: var(--primary); color: white; border-radius: var(--radius-lg);
-            padding: 30px; display: flex; flex-direction: column; justify-content: center;
-            box-shadow: 0 20px 40px -10px rgba(15, 118, 110, 0.2);
-        }
-        .info-item {
-            display: flex; align-items: center; gap: 15px; margin-bottom: 20px; width: 100%;
-        }
-        .info-icon {
-            width: 48px; height: 48px; background: rgba(255,255,255,0.2); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
-        }
-        .info-text h4 { margin-bottom: 4px; font-size: 1.1rem; }
-        .info-text p { color: rgba(255,255,255,0.8); font-size: 0.9rem; margin: 0; }
-
-        /* Map Visual */
-        .map-preview {
-            margin-top: 30px; border-radius: 20px; overflow: hidden;
-            height: 200px; position: relative; background: #e2e8f0;
-            background-image: url('https://images.unsplash.com/photo-1524661137765-945e62303247?q=80&w=800&auto=format&fit=crop');
-            background-size: cover; background-position: center;
-        }
-        .map-overlay-visual {
-            position: absolute; inset: 0; background: rgba(15, 118, 110, 0.3); display: flex; align-items: center; justify-content: center;
-            color: white; font-weight: 700; font-size: 1.2rem;
-        }
-
-        .social-links {
-            display: flex; gap: 15px; margin-top: 20px; justify-content: center;
-        }
-        .social-btn {
-            width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2);
-            display: flex; align-items: center; justify-content: center; transition: all 0.3s;
+        .back-btn:hover {
+            background: var(--primary);
             color: white;
+            border-color: var(--primary);
         }
-        .social-btn:hover { background: white; color: var(--primary); transform: scale(1.1); }
 
-        /* Animasi Loading Button */
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .spin { animation: spin 1s linear infinite; }
+        .back-btn svg {
+            width: 17px;
+            height: 17px;
+        }
 
-        @media (max-width: 767px) {
-            .contact-grid { grid-template-columns: 1fr; }
-            .hero-contact { padding: 20px 20px; }
+        /* HERO */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            margin: 35px 0 45px;
+            padding: 65px 25px;
+            border-radius: 28px;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(20,184,166,.25), transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(217,154,39,.16), transparent 30%),
+                linear-gradient(130deg, #073d39, #0f766e);
+            color: white;
+            text-align: center;
+        }
+
+        .hero::after {
+            content: "N";
+            position: absolute;
+            top: -100px;
+            right: 4%;
+            font-family: 'Outfit', sans-serif;
+            font-size: 22rem;
+            font-weight: 800;
+            line-height: 1;
+            color: rgba(255,255,255,.045);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 7px 14px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 50px;
+            background: rgba(255,255,255,.09);
+            color: #d9f7ee;
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin-bottom: 15px;
+            font-size: clamp(2.2rem, 5vw, 3.4rem);
+        }
+
+        .hero h1 span {
+            color: #f2c66d;
+        }
+
+        .hero p {
+            color: rgba(255,255,255,.82);
+            font-size: .98rem;
+        }
+
+        /* SECTION */
+        .section-heading {
+            margin-bottom: 25px;
+        }
+
+        .section-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .section-heading h2 {
+            margin-bottom: 9px;
+            font-size: 1.8rem;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: .92rem;
+        }
+
+        /* CONTACT GRID */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            gap: 25px;
+            margin-bottom: 70px;
+            align-items: stretch;
+        }
+
+        .form-card,
+        .info-card {
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .form-card h2 {
+            margin-bottom: 8px;
+            color: var(--primary-dark);
+            font-size: 1.45rem;
+        }
+
+        .form-intro {
+            margin-bottom: 25px;
+            color: var(--muted);
+            font-size: .88rem;
+        }
+
+        /* FORM */
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-size: .88rem;
+            font-weight: 700;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #dce7e4;
+            border-radius: 12px;
+            outline: none;
+            background: #f8fbfa;
+            color: var(--text);
+            font-family: inherit;
+            font-size: .94rem;
+            transition: .2s;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(15,118,110,.09);
+        }
+
+        .form-textarea {
+            min-height: 145px;
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 14px 22px;
+            border: none;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: .9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 8px 20px rgba(15,118,110,.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: var(--primary-light);
+        }
+
+        .form-note {
+            margin-top: 13px;
+            color: var(--muted);
+            font-size: .76rem;
+            text-align: center;
+        }
+
+        /* INFO */
+        .info-card {
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(145deg, #0b514b, #0f766e);
+            color: white;
+            border: none;
+        }
+
+        .info-card h2 {
+            margin-bottom: 9px;
+            font-size: 1.55rem;
+        }
+
+        .info-description {
+            margin-bottom: 28px;
+            color: rgba(255,255,255,.78);
+            font-size: .88rem;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .info-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: rgba(255,255,255,.14);
+            font-size: 1.2rem;
+        }
+
+        .info-text h3 {
+            margin-bottom: 4px;
+            font-size: 1rem;
+        }
+
+        .info-text p,
+        .info-text a {
+            color: rgba(255,255,255,.78);
+            font-size: .85rem;
+            overflow-wrap: anywhere;
+        }
+
+        .info-text a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* MAP */
+        .map-box {
+            margin-top: auto;
+            padding-top: 15px;
+        }
+
+        .map-box iframe {
+            display: block;
+            width: 100%;
+            height: 190px;
+            border: 0;
+            border-radius: 15px;
+            background: #e8efec;
+        }
+
+        .map-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 13px;
+            color: white;
+            font-size: .84rem;
+            font-weight: 700;
+        }
+
+        .map-link:hover {
+            color: #f2c66d;
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 25px 0;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            text-align: center;
+            font-size: .8rem;
+        }
+
+        /* REVEAL */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity .6s ease, transform .6s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 800px) {
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: calc(100% - 30px);
+            }
+
+            .hero {
+                margin-top: 22px;
+                padding: 50px 20px;
+                border-radius: 22px;
+            }
+
+            .form-card,
+            .info-card {
+                padding: 23px;
+            }
+
+            .hero::after {
+                font-size: 15rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
         }
     </style>
 </head>
+
 <body>
 
-    <!-- PRELOADER -->
-    <div id="preloader">
-        <div class="loader-content">
-           
-            <div class="modern-spinner"></div>
-        </div>
+<header>
+    <div class="container nav-content">
+        <a href="index.html" class="brand">NGEBEL.</a>
+
+        <a href="index.html" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+            </svg>
+            Kembali
+        </a>
     </div>
+</header>
 
-    <!-- HEADER (GAYA BACK BUTTON) -->
-    <header>
-        <div class="nav-content">
-            <div class="back-btn" onclick="window.location.href='index.html'">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                Kembali
-            </div>
-            <div style="font-weight: 700; color: var(--primary);"></div>
+<main class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">Hubungi Ngebel</span>
+
+            <h1>Mari Mulai <span>Percakapan.</span></h1>
+
+            <p>
+                Ada pertanyaan, ide, atau peluang kolaborasi?
+                Kami terbuka untuk mendengar dan berdiskusi
+                mengenai potensi wisata serta usaha lokal Telaga Ngebel.
+            </p>
         </div>
-    </header>
+    </section>
 
-    <main class="container">
-        
-        <!-- SECTION: HERO -->
-        <section class="page-section hero-contact">
-            <h1 style="animation-delay: 0.1s;">Mari Berkolaborasi</h1>
-            <p style="animation-delay: 0.2s;">Punya pertanyaan seputar wisata di Telaga Ngebel? Tim kami siap membantu Anda.</p>
-        </section>
+    <!-- CONTACT -->
+    <section class="contact-grid">
 
-        <!-- SECTION: GRID CONTENT -->
-        <div class="contact-grid page-section" style="animation-delay: 0.3s;">
-            
-            <!-- KIRI: FORM KONTAK -->
-            <div class="contact-form-card">
-                <h3 style="margin-bottom: 24px; color: var(--primary-dark);">Kirim Pesan</h3>
-                
-                <form id="contactForm">
-                    <div class="form-group">
-                        <label class="form-label">Nama Lengkap</label>
-                        <input type="text" id="inputName" class="form-input" placeholder="Masukkan nama Anda" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Email</label>
-                        <input type="email" id="inputEmail" class="form-input" placeholder="contoh@email.com" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Pesan</label>
-                        <textarea id="inputMessage" class="form-textarea" placeholder="Tulis pesan Anda di sini..." required></textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary" id="submitBtn">
-                        Kirim Pesan
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 11 22 2 15 22 2 11 13 11 22"></polygon></svg>
-                    </button>
-                </form>
+        <!-- FORM -->
+        <div class="form-card reveal">
+            <div class="section-heading">
+                <span class="section-label">Kirim Pertanyaan</span>
+                <h2>Hubungi Kami</h2>
+                <p>
+                    Isi formulir berikut. Pesan akan disiapkan
+                    melalui aplikasi email di perangkat Anda.
+                </p>
             </div>
 
-            <!-- KANAN: INFO & LOKASI -->
-            <div class="info-card">
-                <div class="info-item">
-                    <div class="info-icon">📍</div>
-                    <div class="info-text">
-                        <h4>Head Office</h4>
-                        <p>Jl. Raya Ngebel , Ponorogo, Jawa Timur</p>
-                    </div>
+            <form id="contactForm">
+
+                <div class="form-group">
+                    <label class="form-label" for="inputName">
+                        Nama Lengkap
+                    </label>
+
+                    <input
+                        type="text"
+                        id="inputName"
+                        class="form-input"
+                        placeholder="Masukkan nama Anda"
+                        maxlength="100"
+                        autocomplete="name"
+                        required
+                    >
                 </div>
 
-                <div class="info-item">
-                    <div class="info-icon">📧</div>
-                    <div class="info-text">
-                        <h4>Email</h4>
-                        <p>ngebelwebapp@gmail.com</p>
-                    </div>
+                <div class="form-group">
+                    <label class="form-label" for="inputEmail">
+                        Alamat Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="inputEmail"
+                        class="form-input"
+                        placeholder="nama@email.com"
+                        maxlength="150"
+                        autocomplete="email"
+                        required
+                    >
                 </div>
 
-                <div class="info-item">
-                    <div class="info-icon">📞</div>
-                    <div class="info-text">
-                        <h4>Hotline </h4>
-                        <p>0816-253-606</p>
-                    </div>
+                <div class="form-group">
+                    <label class="form-label" for="inputSubject">
+                        Topik Pesan
+                    </label>
+
+                    <select
+                        id="inputSubject"
+                        class="form-input"
+                        required
+                    >
+                        <option value="">Pilih topik</option>
+                        <option value="Informasi wisata">Informasi wisata</option>
+                        <option value="Kerja sama">Kerja sama</option>
+                        <option value="Pendaftaran mitra">Pendaftaran mitra</option>
+                        <option value="Penginapan">Informasi penginapan</option>
+                        <option value="Usaha lokal">Usaha lokal</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
                 </div>
 
-                <!-- Map Mini -->
-                <div class="map-preview">
-                    <div class="map-overlay-visual">📍 </div>
+                <div class="form-group">
+                    <label class="form-label" for="inputMessage">
+                        Isi Pesan
+                    </label>
+
+                    <textarea
+                        id="inputMessage"
+                        class="form-textarea"
+                        placeholder="Tuliskan pertanyaan atau pesan Anda..."
+                        maxlength="3000"
+                        required
+                    ></textarea>
                 </div>
 
-                <div class="social-links">
-                    <a href="#" class="social-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3a5 5 0 0 0 5 5h3a5 5 0 0 0 5-5v-3a5 5 0 0 0-5-5z"></path><line x1="2" y1="12" x2="22" y2="12"></line></svg></a>
-                    <a href="#" class="social-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1-3.13 1.82L11.41 16l-1.42 1.41a4 4 0 0 1 3.13-1.82z"></path></svg></a>
-                </div>
-            </div>
+                <button type="submit" class="btn btn-primary">
+                    Siapkan Email
+                    <span aria-hidden="true">→</span>
+                </button>
 
+                <p class="form-note">
+                    Aplikasi email akan terbuka untuk menyelesaikan pengiriman pesan.
+                </p>
+            </form>
         </div>
 
-    </main>
+        <!-- CONTACT INFORMATION -->
+        <aside class="info-card reveal">
 
-    <!-- NAVIGATION CONTAINER (HIDDEN) -->
-    <nav class="bottom-nav" id="main-nav" style="display:none;"></nav>
+            <div>
+                <span class="section-label" style="color:#a7e8d9;">
+                    Informasi Kontak
+                </span>
 
-    <!-- SCRIPT UPDATE (SUPABASE + LOGIKA KIRIM) -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+                <h2>Terhubung dengan Ngebel.</h2>
 
-    <script>
-        // --- 0. PRELOADER LOGIC ---
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                const preloader = document.getElementById('preloader');
-                if(preloader) {
-                    preloader.style.opacity = '0';
-                    preloader.style.visibility = 'hidden';
-                    setTimeout(() => preloader.remove(), 600);
+                <p class="info-description">
+                    Gunakan informasi berikut untuk menghubungi
+                    dan mengenal kawasan Telaga Ngebel.
+                </p>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">📍</div>
+
+                <div class="info-text">
+                    <h3>Lokasi Wisata</h3>
+                    <p>
+                        Kawasan Telaga Ngebel,<br>
+                        Ponorogo, Jawa Timur.
+                    </p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">✉️</div>
+
+                <div class="info-text">
+                    <h3>Email</h3>
+                    <a href="mailto:ngebelwebapp@gmail.com">
+                        ngebelwebapp@gmail.com
+                    </a>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">☎️</div>
+
+                <div class="info-text">
+                    <h3>Telepon</h3>
+                    <a href="tel:0816253606">
+                        0816-253-606
+                    </a>
+                </div>
+            </div>
+
+            <div class="map-box">
+                <iframe
+                    title="Peta kawasan Telaga Ngebel, Ponorogo"
+                    src="https://www.google.com/maps?q=Telaga+Ngebel+Ponorogo+Jawa+Timur&output=embed"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen>
+                </iframe>
+
+                <a
+                    class="map-link"
+                    href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo+Jawa+Timur"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Buka lokasi di Google Maps →
+                </a>
+            </div>
+
+        </aside>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+        © <span id="year"></span> Ngebel.
+        Ekosistem Wisata dan Usaha Lokal Telaga Ngebel.
+    </div>
+</footer>
+
+<script>
+    // Tahun otomatis
+    document.getElementById('year').textContent =
+        new Date().getFullYear();
+
+    // Formulir email
+    const contactForm = document.getElementById('contactForm');
+
+    contactForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        if (!contactForm.reportValidity()) return;
+
+        const name = document.getElementById('inputName').value.trim();
+        const email = document.getElementById('inputEmail').value.trim();
+        const subject = document.getElementById('inputSubject').value;
+        const message = document.getElementById('inputMessage').value.trim();
+
+        const recipient = 'ngebelwebapp@gmail.com';
+
+        const emailSubject = encodeURIComponent(
+            '[Ngebel] ' + subject
+        );
+
+        const emailBody = encodeURIComponent(
+            'Nama: ' + name + '\n' +
+            'Email: ' + email + '\n' +
+            'Topik: ' + subject + '\n\n' +
+            'Pesan:\n' + message
+        );
+
+        const mailtoLink =
+            'mailto:' + recipient +
+            '?subject=' + emailSubject +
+            '&body=' + emailBody;
+
+        window.location.href = mailtoLink;
+    });
+
+    // Animasi ringan
+    const revealElements = document.querySelectorAll('.reveal');
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
                 }
-            }, 1500); // Durasi animasi 1.5 detik
+            });
+        }, {
+            threshold: 0.12
         });
 
-        // --- 1. KONFIGURASI SUPABASE ---
-        const SUPABASE_URL = 'https://dikapquhusbwjccbqcsb.supabase.co'; 
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpa2FwcXVodXNid2pjY2JxY3NiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkxNjQ1NTQsImV4cCI6MjA4NDc0MDU1NH0.X278oHDF0be7oa25484eliSukSYAYvDbJyU6ysz83zA';
-        const { createClient } = supabase;
-        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        // --- 2. LOGIKA KIRIM PESAN (KE SUPABASE) ---
-        async function handleFormSubmit(event) {
-            event.preventDefault(); // Mencegah refresh halaman
-            
-            const submitBtn = document.getElementById('submitBtn');
-            const inputName = document.getElementById('inputName');
-            const inputEmail = document.getElementById('inputEmail');
-            const inputMessage = document.getElementById('inputMessage');
-            
-            // Validasi Sederhana
-            if(!inputName.value || !inputEmail.value || !inputMessage.value) {
-                alert('Mohon lengkapi semua data!');
-                return;
-            }
-
-            // Tampilkan Loading
-            const originalContent = submitBtn.innerHTML;
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `<svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6 2.3l-4-4"></path><path d="M21 12a9 9 0 1 1-6 2.3l-4-4"></path></svg> Mengirim...`;
-            submitBtn.style.opacity = '0.7';
-
-            try {
-                // Kirim ke Supabase
-                const { data, error } = await supabaseClient
-                    .from('messages')
-                    .insert([
-                        { 
-                            name: inputName.value, 
-                            email: inputEmail.value, 
-                            message: inputMessage.value 
-                        }
-                    ]);
-
-                if (error) throw error;
-
-                // Jika Sukses
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `✅ Terkirim`;
-                submitBtn.style.backgroundColor = '#10b981'; // Warna Hijau
-                submitBtn.style.color = 'white';
-                
-                // Reset Form
-                document.getElementById('contactForm').reset();
-
-                // Kembalikan tombol ke keadaan semula setelah 3 detik
-                setTimeout(() => {
-                    submitBtn.innerHTML = originalContent;
-                    submitBtn.style.backgroundColor = '';
-                    submitBtn.style.color = ''; // Kembalikan ke warna default CSS
-                    submitBtn.style.opacity = '1';
-                }, 3000);
-
-            } catch (err) {
-                console.error("Error:", err);
-                // Jika Gagal
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `❌ Gagal`;
-                submitBtn.style.backgroundColor = '#ef4444'; // Warna Merah
-                submitBtn.style.color = 'white';
-                
-                setTimeout(() => {
-                    submitBtn.innerHTML = originalContent;
-                    submitBtn.style.backgroundColor = '';
-                    submitBtn.style.opacity = '1';
-                }, 3000);
-            }
-        }
-
-        // --- 3. INIT ---
-        document.addEventListener('DOMContentLoaded', () => {
-            // Pasang event listener ke form
-            const form = document.getElementById('contactForm');
-            if(form) {
-                form.addEventListener('submit', handleFormSubmit);
-            }
+        revealElements.forEach(element => observer.observe(element));
+    } else {
+        revealElements.forEach(element => {
+            element.classList.add('visible');
         });
-    </script>
+    }
+</script>
+
 </body>
 </html>
