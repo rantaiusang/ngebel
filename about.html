@@ -1,641 +1,848 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Tentang Ngebel | Smart Living Tourism</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f766e">
-    <meta name="description" content="Mengenal lebih dekat visi, misi, dan teknologi di balik Smart Tourism Telaga Ngebel.">
 
-    <!-- Fonts -->
+    <title>Tentang Ngebel | Ekosistem Wisata Telaga Ngebel</title>
+    <meta name="description" content="Kenali Ngebel, inisiatif pengembangan ekosistem wisata dan usaha lokal Telaga Ngebel, Ponorogo.">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* --- 1. VARIABLES & RESET --- */
         :root {
-            --primary: #0f766e; --primary-light: #14b8a6; --primary-dark: #0d5f58;
-            --accent: #f59e0b; 
-            --gold-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            --bg-body: #f8fafc;
-            --glass: rgba(255, 255, 255, 0.7);
-            --text-main: #1e293b; --text-muted: #64748b;
-            
-            --radius-xl: 32px; --radius-lg: 24px; --radius-md: 12px;
-            --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.05);
-            --shadow-hover: 0 20px 50px -12px rgba(15, 118, 110, 0.3);
-            --nav-height: 0px;
-            --font-mono: 'JetBrains Mono', monospace;
+            --primary: #0f766e;
+            --primary-light: #14b8a6;
+            --primary-dark: #0b4f4a;
+            --accent: #d99a27;
+            --bg: #f7faf9;
+            --surface: #ffffff;
+            --text: #172b2a;
+            --muted: #647775;
+            --border: #e5eeeb;
+            --radius: 22px;
+            --shadow: 0 12px 35px rgba(15, 55, 50, .07);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            line-height: 1.6;
-            padding-bottom: 40px; 
-            overflow-x: hidden;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
             -webkit-font-smoothing: antialiased;
         }
 
-        h1, h2, h3 { font-family: 'Outfit', sans-serif; letter-spacing: -0.02em; }
-        
-        p { color: var(--text-muted); margin-bottom: 1rem; font-size: 1.05rem; }
-        a { text-decoration: none; color: inherit; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
-
-        /* --- 2. SCROLL ANIMATION --- */
-        .reveal-on-scroll {
-            opacity: 0;
-            transform: translateY(40px);
-            transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        a {
+            color: inherit;
+            text-decoration: none;
         }
-        
-        .reveal-on-scroll.is-visible {
+
+        h1, h2, h3 {
+            font-family: 'Outfit', sans-serif;
+            line-height: 1.2;
+            letter-spacing: -.025em;
+        }
+
+        .container {
+            width: min(1120px, calc(100% - 40px));
+            margin: auto;
+        }
+
+        /* HEADER */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,.92);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-content {
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -.04em;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: var(--muted);
+            font-size: .85rem;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .back-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .back-btn svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        /* HERO */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            margin: 34px 0 70px;
+            padding: 85px 30px;
+            min-height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            border-radius: 30px;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(20,184,166,.3), transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(217,154,39,.18), transparent 30%),
+                linear-gradient(135deg, #073d39, #0f766e 60%, #123d38);
+            box-shadow: 0 22px 55px rgba(7,61,57,.16);
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero::before {
+            width: 420px;
+            height: 420px;
+            top: -230px;
+            right: -100px;
+        }
+
+        .hero::after {
+            width: 300px;
+            height: 300px;
+            bottom: -200px;
+            left: -70px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 760px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            margin-bottom: 22px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 50px;
+            background: rgba(255,255,255,.09);
+            color: #d9f7ee;
+            font-size: .76rem;
+            font-weight: 700;
+            letter-spacing: .09em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #d8b35e;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.3rem, 6vw, 4rem);
+            margin-bottom: 20px;
+        }
+
+        .hero h1 em {
+            color: #f2c66d;
+            font-style: normal;
+        }
+
+        .hero p {
+            max-width: 650px;
+            margin: auto;
+            color: rgba(255,255,255,.83);
+            font-size: 1.02rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 23px;
+            border-radius: 50px;
+            font-size: .9rem;
+            font-weight: 700;
+            transition: .25s;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary-dark);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,.15);
+        }
+
+        .btn-outline {
+            border: 1px solid rgba(255,255,255,.35);
+            color: white;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,.12);
+        }
+
+        /* SECTION */
+        .section {
+            margin-bottom: 75px;
+        }
+
+        .section-heading {
+            max-width: 680px;
+            margin-bottom: 30px;
+        }
+
+        .section-label {
+            display: block;
+            margin-bottom: 9px;
+            color: var(--primary);
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        .section-heading h2 {
+            margin-bottom: 12px;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: .96rem;
+        }
+
+        /* INTRO */
+        .intro-grid {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 35px;
+            align-items: center;
+        }
+
+        .intro-copy p {
+            margin-bottom: 15px;
+            color: var(--muted);
+            font-size: .96rem;
+        }
+
+        .intro-panel {
+            position: relative;
+            overflow: hidden;
+            padding: 30px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            border-radius: var(--radius);
+            background: linear-gradient(145deg, #0b514b, #0f766e);
+            color: white;
+        }
+
+        .intro-panel::after {
+            content: "N";
+            position: absolute;
+            top: -60px;
+            right: 5px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 19rem;
+            line-height: 1;
+            font-weight: 800;
+            color: rgba(255,255,255,.06);
+        }
+
+        .intro-panel small {
+            position: relative;
+            z-index: 1;
+            color: #bce8dc;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .intro-panel h3 {
+            position: relative;
+            z-index: 1;
+            max-width: 340px;
+            margin-top: 12px;
+            font-size: 1.8rem;
+        }
+
+        /* VISION MISSION */
+        .mv-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .info-card {
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 40px rgba(15,55,50,.1);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 23px 25px;
+            background: #f1f8f6;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 14px;
+            background: white;
+            font-size: 1.45rem;
+        }
+
+        .card-top h3 {
+            font-size: 1.25rem;
+        }
+
+        .card-content {
+            padding: 25px;
+            color: var(--muted);
+            font-size: .94rem;
+        }
+
+        .mission-list {
+            padding-left: 20px;
+        }
+
+        .mission-list li {
+            padding-left: 4px;
+            margin-bottom: 10px;
+        }
+
+        .mission-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* VALUES */
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .value-card {
+            padding: 26px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: .25s;
+        }
+
+        .value-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .value-icon {
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 20px;
+            border-radius: 16px;
+            background: #e7f5f1;
+            font-size: 1.5rem;
+        }
+
+        .value-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .value-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .88rem;
+        }
+
+        /* ECOSYSTEM */
+        .ecosystem-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .eco-card {
+            padding: 25px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        .eco-number {
+            display: block;
+            margin-bottom: 18px;
+            color: var(--primary-light);
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .eco-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .eco-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .88rem;
+        }
+
+        /* CTA */
+        .cta {
+            margin-bottom: 65px;
+            padding: 45px 30px;
+            border-radius: 28px;
+            background: linear-gradient(120deg, #0b514b, #0f766e);
+            text-align: center;
+            color: white;
+        }
+
+        .cta h2 {
+            margin-bottom: 12px;
+            font-size: clamp(1.7rem, 4vw, 2.4rem);
+        }
+
+        .cta p {
+            max-width: 600px;
+            margin: 0 auto 23px;
+            color: rgba(255,255,255,.8);
+            font-size: .94rem;
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 25px 0;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            text-align: center;
+            font-size: .8rem;
+        }
+
+        /* REVEAL */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity .65s ease, transform .65s ease;
+        }
+
+        .reveal.visible {
             opacity: 1;
             transform: translateY(0);
         }
 
-        /* --- 3. PRELOADER STYLE (SAME AS OTHER PAGES) --- */
-        #preloader {
-            position: fixed; inset: 0; background: #ffffff; z-index: 9999; 
-            display: flex; justify-content: center; align-items: center; flex-direction: column;
-            transition: opacity 0.6s ease-in-out, visibility 0.6s;
-        }
-        .loader-content { text-align: center; }
-        .brand-logo-loader {
-            font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2rem;
-            color: var(--primary); margin-bottom: 20px; letter-spacing: -1px;
-            animation: fadeInUp 0.8s ease-out;
-        }
-        .modern-spinner {
-            width: 50px; height: 50px;
-            border: 4px solid rgba(15, 118, 110, 0.1);
-            border-left-color: var(--primary); border-radius: 50%;
-            animation: spin 1s linear infinite; position: relative;
-        }
-        .modern-spinner::after {
-            content: ""; position: absolute; top: 6px; left: 6px; right: 6px; bottom: 6px;
-            border: 3px solid transparent; border-top-color: var(--accent);
-            border-radius: 50%; animation: spin 0.8s linear infinite reverse;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 800px) {
+            .intro-grid {
+                grid-template-columns: 1fr;
+            }
 
-        /* --- 4. HEADER STYLE --- */
-        header {
-            position: sticky; top: 0; z-index: 100;
-            background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(0,0,0,0.05); height: 70px;
-            display: flex; align-items: center;
-        }
-        .nav-content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 20px; }
-        
-        .back-btn {
-            display: flex; align-items: center; gap: 8px;
-            color: var(--text-muted); font-weight: 600; font-size: 0.9rem;
-            padding: 8px 16px; border-radius: 50px;
-            background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.05);
-            transition: all 0.2s ease; flex-shrink: 0; cursor: pointer;
-        }
-        .back-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
-        .back-btn svg { width: 18px; height: 18px; stroke-width: 2.5; }
-
-        /* --- 5. COMPONENTS --- */
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            padding: 16px 32px; font-weight: 700; border-radius: 50px;
-            text-decoration: none; transition: all 0.3s ease; cursor: pointer; border: none; font-size: 1rem; gap: 10px;
-        }
-        .btn-primary { background: var(--primary); color: white; box-shadow: 0 10px 20px rgba(15, 118, 110, 0.3); }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(15, 118, 110, 0.4); background: var(--primary-light); }
-
-        /* --- 6. BOTTOM NAV (HIDDEN) --- */
-        .bottom-nav { display: none !important; }
-
-        /* --- 7. SECTIONS & CONTENT --- */
-        .page-section { display: block; margin-bottom: 40px; }
-
-        /* --- HERO LIVE ANIMATION SECTION --- */
-        .hero-about {
-            position: relative; height: 60vh; min-height: 450px; border-radius: 32px;
-            overflow: hidden; display: flex; align-items: center; justify-content: center;
-            color: white; text-align: center; margin: 30px 0 60px 0;
-            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
-            background: radial-gradient(circle at bottom, #0f766e 0%, #022c22 100%);
+            .values-grid,
+            .ecosystem-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
 
-        #quantumCanvas {
-            position: absolute; inset: 0; width: 100%; height: 100%;
-            z-index: 1; mix-blend-mode: screen;
+        @media (max-width: 600px) {
+            .container {
+                width: min(100% - 30px, 1120px);
+            }
+
+            .hero {
+                min-height: 400px;
+                margin: 20px 0 55px;
+                padding: 65px 20px;
+                border-radius: 23px;
+            }
+
+            .hero p {
+                font-size: .92rem;
+            }
+
+            .mv-grid,
+            .values-grid,
+            .ecosystem-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                margin-bottom: 58px;
+            }
+
+            .section-heading {
+                margin-bottom: 23px;
+            }
+
+            .intro-panel {
+                min-height: 210px;
+            }
+
+            .cta {
+                padding: 38px 22px;
+            }
+
+            .back-btn {
+                padding: 8px 12px;
+            }
         }
 
-        .hero-overlay {
-            position: absolute; inset: 0; 
-            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
-            z-index: 2; pointer-events: none;
-        }
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
 
-        .hero-content { position: relative; z-index: 3; padding: 20px; max-width: 700px; }
-        .hero-content { animation: simpleFadeUp 1s ease-out 1.6s backwards; /* Delay agar muncul setelah preloader */ }
-        @keyframes simpleFadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-        .iot-status {
-            display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 118, 110, 0.3);
-            backdrop-filter: blur(4px); padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
-            font-family: var(--font-mono); font-size: 0.8rem; margin-bottom: 20px;
-            color: var(--accent); text-transform: uppercase; letter-spacing: 1px;
-        }
-        .blink-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 10px #22c55e; animation: blink 2s infinite; }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-        .mission-vision-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 60px;
-        }
-
-        .card-mv {
-            background: white; border-radius: var(--radius-lg); overflow: hidden;
-            border: 1px solid rgba(0,0,0,0.05); box-shadow: var(--shadow-soft);
-            transition: transform 0.3s ease;
-            display: flex; flex-direction: column; height: 100%;
-        }
-        .card-mv:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
-
-        .card-header {
-            padding: 24px; background: #f8fafc; display: flex; align-items: center; gap: 15px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-        .card-icon {
-            width: 48px; height: 48px; background: white; border-radius: 12px;
-            display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-        }
-        .radar-icon-svg {
-            width: 28px; height: 28px; color: var(--primary);
-        }
-
-        .card-body { padding: 24px; flex-grow: 1; display: flex; align-items: center; }
-        .card-title { font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 10px; }
-
-        .team-section {
-            display: flex; flex-wrap: wrap; gap: 24px; margin-top: 40px;
-        }
-
-        .team-card {
-            flex: 1; min-width: 200px; background: white; border-radius: var(--radius-lg);
-            padding: 20px; text-align: center; border: 1px solid rgba(0,0,0,0.05);
-            transition: transform 0.3s ease;
-        }
-        .team-card:hover { transform: translateY(-5px); }
-        .team-avatar {
-            width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-bottom: 15px;
-            border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-        .team-role {
-            display: inline-block; background: #e0f2fe; color: #0284c7; font-size: 0.75rem;
-            font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px;
-        }
-
-        @media (max-width: 767px) {
-            .hero-about { margin-top: 20px; border-radius: 20px; }
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
         }
     </style>
 </head>
+
 <body>
 
-    <!-- PRELOADER -->
-    <div id="preloader">
-        <div class="loader-content">
-       
-            <div class="modern-spinner"></div>
-        </div>
+<header>
+    <div class="container nav-content">
+        <a href="index.html" class="brand">NGEBEL.</a>
+
+        <a href="index.html" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+            </svg>
+            Kembali
+        </a>
     </div>
+</header>
 
-    <!-- HEADER -->
-    <header>
-        <div class="nav-content">
-            <div class="back-btn" onclick="window.location.href='index.html'">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                Kembali
+<main class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="eyebrow">
+                <span></span>
+                Tentang Ngebel
             </div>
-            <div style="font-weight: 700; color: var(--primary);"></div>
-        </div>
-    </header>
 
-    <main class="container">
-        
-        <!-- SECTION: HERO ABOUT (LIVE ANIMATION) -->
-        <section class="page-section hero-about">
-            <canvas id="quantumCanvas"></canvas>
-            <div class="hero-overlay"></div>
+            <h1>
+                Menghubungkan Wisata,<br>
+                <em>Menggerakkan Ekonomi Lokal.</em>
+            </h1>
 
-            <div class="hero-content">
-                <div class="iot-status">
-                    <div class="blink-dot"></div> SYSTEM : ACTIVE
-                </div>
-                <h1 style="font-size: clamp(2.5rem, 6vw, 3.5rem); line-height: 1.1; margin-bottom: 16px;">
-                    Membangun <br>
-                    <span style="color: var(--accent);">Ekosistem Pintar</span>
-                </h1>
-                <p style="color: rgba(255,255,255,0.9); font-size: 1.1rem; margin-bottom: 24px;">
-                    Kami menggabungkan keindahan alam Telaga Ngebel dengan teknologi masa depan untuk menciptakan pengalaman wisata yang berkelanjutan dan memberdayakan komunitas lokal.
-                </p>
-                <a href="contact.html" class="btn btn-primary">
+            <p>
+                Ngebel merupakan inisiatif pengembangan ekosistem digital
+                untuk mempertemukan wisatawan, destinasi, penginapan,
+                dan pelaku usaha lokal di kawasan Telaga Ngebel.
+            </p>
+
+            <div class="hero-actions">
+                <a href="explore.html" class="btn btn-primary">
+                    Jelajahi Ngebel →
+                </a>
+
+                <a href="contact.html" class="btn btn-outline">
                     Hubungi Kami
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                 </a>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <!-- SECTION: VISI & MISI (Dengan Scroll Reveal) -->
-        <section class="page-section" style="margin-bottom: 60px;">
-            <div class="mission-vision-grid">
-                <!-- VISI -->
-                <div class="card-mv reveal-on-scroll">
-                    <div class="card-header">
-                        <div class="card-icon" style="background: #e0f2fe;">
-                            <svg class="radar-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path><path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"></path><line x1="12" y1="2" x2="12" y2="6"></line></svg>
-                        </div>
-                        <h3 style="margin: 0;">Visi</h3>
-                    </div>
-                    <div class="card-body">
-                        <p style="margin-bottom: 0;">
-                            Menjadikan Telaga Ngebel sebagai destinasi wisata berbasis teknologi terdepan di Indonesia pada tahun 2030.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- MISI -->
-                <div class="card-mv reveal-on-scroll" style="transition-delay: 100ms;">
-                    <div class="card-header">
-                        <div class="card-icon mv-icon-mission">🎯</div>
-                        <h3 style="margin: 0;">Misi</h3>
-                    </div>
-                    <div class="card-body">
-                        <p style="margin-bottom: 0;">
-                            1. Meningkatkan ekonomi kreatif lokal melalui digitalisasi.<br>
-                            2. Mengintegrasikan sistem IoT untuk keamanan dan kenyaman wisatawan.<br>
-                            3. Melestarikan budaya dan alam melalui wisata berkelanjutan.
-                        </p>
-                    </div>
-                </div>
+    <!-- INTRO -->
+    <section class="section intro-grid">
+        <div class="intro-copy reveal">
+            <div class="section-heading">
+                <span class="section-label">Mengenal Kami</span>
+                <h2>Lebih dari sekadar platform wisata.</h2>
             </div>
-        </section>
 
-        <!-- SECTION: VALUES (Dengan Scroll Reveal) -->
-        <section class="page-section">
-            <h2 style="margin-bottom: 30px; font-size: 2rem;">Nilai Kami</h2>
-            <div class="mission-vision-grid">
-                
-                <div class="card-mv reveal-on-scroll">
-                    <div class="card-header">
-                        <div class="card-icon mv-icon-values">🌱</div>
-                        <h3 style="margin: 0;">Berkelanjutan</h3>
-                    </div>
-                    <div class="card-body">
-                        <p style="margin-bottom: 0; font-size: 0.9rem;">
-                            Menjaga keseimbangan antara pembangunan pariwisata dan kelestarian lingkungan alam Telaga Ngebel.
-                        </p>
-                    </div>
+            <p>
+                Telaga Ngebel memiliki potensi wisata, alam, budaya,
+                penginapan, kuliner, dan produk lokal yang dapat saling
+                terhubung dalam satu ekosistem.
+            </p>
+
+            <p>
+                Ngebel dibangun dengan gagasan untuk mempermudah wisatawan
+                menemukan informasi dan layanan, sekaligus membuka ruang
+                digital bagi pengelola penginapan serta pelaku usaha lokal.
+            </p>
+
+            <p>
+                Kami ingin teknologi menjadi alat yang membantu potensi
+                daerah berkembang, bukan menggantikan karakter dan
+                keunikan lokalnya.
+            </p>
+        </div>
+
+        <div class="intro-panel reveal">
+            <small>Our Direction</small>
+            <h3>Teknologi untuk mendukung potensi lokal.</h3>
+        </div>
+    </section>
+
+    <!-- VISION MISSION -->
+    <section class="section">
+        <div class="section-heading reveal">
+            <span class="section-label">Arah Pengembangan</span>
+            <h2>Visi dan Misi</h2>
+            <p>
+                Menjadi bagian dari perjalanan digitalisasi pariwisata
+                dan ekonomi lokal Telaga Ngebel secara bertahap.
+            </p>
+        </div>
+
+        <div class="mv-grid">
+            <article class="info-card reveal">
+                <div class="card-top">
+                    <div class="card-icon">◎</div>
+                    <h3>Visi</h3>
                 </div>
 
-                <div class="card-mv reveal-on-scroll" style="transition-delay: 100ms;">
-                    <div class="card-header">
-                        <div class="card-icon mv-icon-values">🤝</div>
-                        <h3 style="margin: 0;">Kolaborasi</h3>
-                    </div>
-                    <div class="card-body">
-                        <p style="margin-bottom: 0; font-size: 0.9rem;">
-                            Membangun sinergi antara pemerintah, komunitas, dan pelaku usaha untuk pertumbuhan bersama.
-                        </p>
-                    </div>
+                <div class="card-content">
+                    Mendorong terbentuknya ekosistem wisata dan usaha lokal
+                    Telaga Ngebel yang saling terhubung, mudah diakses,
+                    dan mampu berkembang secara berkelanjutan.
+                </div>
+            </article>
+
+            <article class="info-card reveal">
+                <div class="card-top">
+                    <div class="card-icon">🎯</div>
+                    <h3>Misi</h3>
                 </div>
 
-                <div class="card-mv reveal-on-scroll" style="transition-delay: 200ms;">
-                    <div class="card-header">
-                        <div class="card-icon mv-icon-values">💡</div>
-                        <h3 style="margin: 0;">Inovasi</h3>
-                    </div>
-                    <div class="card-body">
-                        <p style="margin-bottom: 0; font-size: 0.9rem;">
-                            Mengadopsi teknologi terbaru untuk mempermudah akses informasi dan layanan wisata.
-                        </p>
-                    </div>
+                <div class="card-content">
+                    <ol class="mission-list">
+                        <li>Mempermudah akses informasi destinasi dan layanan wisata.</li>
+                        <li>Mendukung digitalisasi pengelolaan penginapan dan pemesanan.</li>
+                        <li>Membuka akses pemasaran bagi produk dan usaha lokal.</li>
+                        <li>Mendorong kolaborasi antara wisatawan, mitra, dan masyarakat.</li>
+                        <li>Mengembangkan layanan digital secara bertahap dan bertanggung jawab.</li>
+                    </ol>
                 </div>
+            </article>
+        </div>
+    </section>
 
-            </div>
-        </section>
+    <!-- VALUES -->
+    <section class="section">
+        <div class="section-heading reveal">
+            <span class="section-label">Prinsip Kami</span>
+            <h2>Nilai yang Kami Bawa</h2>
+            <p>
+                Pengembangan teknologi harus tetap berpijak pada kebutuhan
+                masyarakat dan karakter daerah.
+            </p>
+        </div>
 
-        <!-- SECTION: TIM KAMI (Dengan Scroll Reveal) -->
-        <section class="page-section" style="margin-top: 80px; margin-bottom: 60px;">
-            <h2 style="margin-bottom: 30px; font-size: 2rem;">Team</h2>
-            <div class="team-section">
-                <!-- Anggota 1 -->
-                <div class="team-card reveal-on-scroll">
-                   <img 
-  src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/zer.webp" 
-  alt="CEO" 
-  class="team-avatar">
-                    <h3 style="font-size: 1.1rem; color: var(--primary-dark);">A.y</h3>
-                    <span class="team-role">Lead Developer</span>
-                    <p style="font-size: 0.85rem; margin-bottom: 0;">Web Developer</p>
-                </div>
+        <div class="values-grid">
+            <article class="value-card reveal">
+                <div class="value-icon">🌿</div>
+                <h3>Keberlanjutan</h3>
+                <p>
+                    Menghargai lingkungan, budaya, dan potensi alam
+                    dalam pengembangan pariwisata.
+                </p>
+            </article>
 
-                <!-- Anggota 2 -->
-                <div class="team-card reveal-on-scroll" style="transition-delay: 100ms;">
-                   <img 
-  src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/zer-1.webp" 
-  alt="Designer" 
-  class="team-avatar">
-                    <h3 style="font-size: 1.1rem; color: var(--primary-dark);">Zer</h3>
-                    <span class="team-role">UI/UX Designer</span>
-                    <p style="font-size: 0.85rem; margin-bottom: 0;">Web App  Desain</p>
-                </div>
+            <article class="value-card reveal">
+                <div class="value-icon">🤝</div>
+                <h3>Kolaborasi</h3>
+                <p>
+                    Membuka ruang kerja sama bagi pengelola wisata,
+                    pemilik penginapan, dan pelaku usaha lokal.
+                </p>
+            </article>
 
-                <!-- Anggota 3 -->
-                <div class="team-card reveal-on-scroll" style="transition-delay: 200ms;">
-                    <img 
-  src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/zer-2.webp"
-  alt="Data Scientist"
-  class="team-avatar">
-                    <h3 style="font-size: 1.1rem; color: var(--primary-dark);">Gorbon</h3>
-                    <span class="team-role">IoT Engineer</span>
-                    <p style="font-size: 0.85rem; margin-bottom: 0;">Integrasi sensor IOT</p>
-                </div>
-            </div>
-        </section>
+            <article class="value-card reveal">
+                <div class="value-icon">✦</div>
+                <h3>Inovasi</h3>
+                <p>
+                    Memanfaatkan teknologi untuk menciptakan akses
+                    informasi dan layanan yang lebih praktis.
+                </p>
+            </article>
+        </div>
+    </section>
 
-    </main>
+    <!-- ECOSYSTEM -->
+    <section class="section">
+        <div class="section-heading reveal">
+            <span class="section-label">Ekosistem Ngebel</span>
+            <h2>Satu Tujuan, Berbagai Layanan.</h2>
+            <p>
+                Ngebel dirancang untuk menghubungkan beberapa kebutuhan
+                wisata dan aktivitas ekonomi lokal dalam satu arah
+                pengembangan.
+            </p>
+        </div>
 
-    <nav class="bottom-nav" id="main-nav" style="display:none;"></nav>
+        <div class="ecosystem-grid">
+            <article class="eco-card reveal">
+                <span class="eco-number">01</span>
+                <h3>Explore</h3>
+                <p>
+                    Informasi destinasi, lokasi menarik, aktivitas,
+                    dan panduan menjelajahi kawasan Ngebel.
+                </p>
+            </article>
 
-    <script>
-        // --- 0. PRELOADER LOGIC ---
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                const preloader = document.getElementById('preloader');
-                if(preloader) {
-                    preloader.style.opacity = '0';
-                    preloader.style.visibility = 'hidden';
-                    setTimeout(() => preloader.remove(), 600);
-                }
-            }, 1500); // Durasi animasi 1.5 detik
-        });
+            <article class="eco-card reveal">
+                <span class="eco-number">02</span>
+                <h3>Stay</h3>
+                <p>
+                    Arah pengembangan layanan penginapan,
+                    informasi kamar, dan pemesanan akomodasi.
+                </p>
+            </article>
 
-        // --- 1. SCROLL REVEAL ANIMATION (PERFORMA TINGGI) ---
-        // Menggunakan Intersection Observer API untuk mendeteksi elemen masuk layar
-        const observerOptions = {
-            root: null, // viewport
-            rootMargin: '0px',
-            threshold: 0.1 // muncul ketika 10% elemen terlihat
-        };
+            <article class="eco-card reveal">
+                <span class="eco-number">03</span>
+                <h3>Local Commerce</h3>
+                <p>
+                    Arah pengembangan ruang digital untuk produk,
+                    kuliner, dan usaha lokal.
+                </p>
+            </article>
+        </div>
+    </section>
 
-        const observer = new IntersectionObserver((entries, observer) => {
+    <!-- CTA -->
+    <section class="cta reveal">
+        <h2>Mari Terhubung dengan Ngebel.</h2>
+
+        <p>
+            Punya pertanyaan, ide kolaborasi, atau ingin mengenalkan
+            potensi usaha dan layanan di kawasan Telaga Ngebel?
+            Kami terbuka untuk berkomunikasi.
+        </p>
+
+        <a href="contact.html" class="btn btn-primary">
+            Hubungi Kami →
+        </a>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+        © <span id="year"></span> Ngebel. Dikembangkan untuk potensi
+        wisata dan ekonomi lokal Telaga Ngebel.
+    </div>
+</footer>
+
+<script>
+    // Tahun otomatis
+    document.getElementById('year').textContent =
+        new Date().getFullYear();
+
+    // Animasi ringan saat elemen masuk layar
+    const revealElements = document.querySelectorAll('.reveal');
+
+    if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    // Opsional: Hentikan observasi setelah muncul agar tidak animasi ulang saat scroll naik turun
-                    // observer.unobserve(entry.target); 
-                } else {
-                    // Jika ingin animasi berulang setiap scroll, uncomment baris bawah:
-                    // entry.target.classList.remove('is-visible');
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
                 }
             });
-        }, observerOptions);
-
-        document.querySelectorAll('.reveal-on-scroll').forEach(el => {
-            observer.observe(el);
+        }, {
+            threshold: 0.12
         });
 
-        // --- 2. OPTIMASI ANIMASI QUANTUM (PAUSE SAAT SCROLL) ---
-        const canvas = document.getElementById('quantumCanvas');
-        const ctx = canvas.getContext('2d');
-        
-        let width, height;
-        let particles = [];
-        let backgroundParticles = []; 
-        let mouse = { x: null, y: null, radius: 180 };
-        
-        let isScrolling = false; // Flag untuk cek status scroll
-        let animationFrameId; // ID untuk mengontrol loop animasi
-
-        // Resize handler
-        function resize() {
-            width = canvas.width = canvas.offsetWidth;
-            height = canvas.height = canvas.offsetHeight;
-            initParticles();
-        }
-
-        window.addEventListener('resize', resize);
-        
-        // Mouse interaction
-        canvas.addEventListener('mousemove', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            mouse.x = e.clientX - rect.left;
-            mouse.y = e.clientY - rect.top;
+        revealElements.forEach(element => {
+            revealObserver.observe(element);
         });
-        
-        canvas.addEventListener('mouseleave', () => {
-            mouse.x = null;
-            mouse.y = null;
+    } else {
+        revealElements.forEach(element => {
+            element.classList.add('visible');
         });
+    }
+</script>
 
-        // PAUSE ANIMATION SAAT SCROLL (Optimasi Performa)
-        window.addEventListener('scroll', () => {
-            if (!isScrolling) {
-                isScrolling = true;
-                // Kita tidak mematikan animasi total (cancelAnimationFrame) agar transisi tidak kasar,
-                // tapi kita bisa mengurangi frekuensi update logika berat jika perlu.
-                // Untuk kasus ini, user merasa berat mungkin karena render canvas terus jalan di background.
-                // Trik sederhana: Biarkan loop jalan, tapi browser modern akan men-deprioritaskan off-screen canvas.
-            }
-
-            // Clear timeout sebelumnya (debounce)
-            window.clearTimeout(window.scrollEndTimeout);
-            
-            // Set timeout untuk mendeteksi kapan scroll berhenti
-            window.scrollEndTimeout = setTimeout(() => {
-                isScrolling = false;
-            }, 100); // Anggap scroll berhenti setelah 100ms tidak ada aktivitas
-        });
-
-        // Touch interaction (Mobile)
-        canvas.addEventListener('touchmove', (e) => {
-            e.preventDefault(); 
-            const rect = canvas.getBoundingClientRect();
-            mouse.x = e.touches[0].clientX - rect.left;
-            mouse.y = e.touches[0].clientY - rect.top;
-        }, { passive: false });
-
-        class Particle {
-            constructor(isBackground = false) {
-                this.isBackground = isBackground;
-                this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                
-                const speedMult = isBackground ? 0.2 : 0.8;
-                this.vx = (Math.random() - 0.5) * speedMult; 
-                this.vy = (Math.random() - 0.5) * speedMult;
-                
-                this.baseSize = isBackground ? Math.random() * 1.5 : Math.random() * 2.5 + 1;
-                this.size = this.baseSize;
-                
-                this.pulseSpeed = Math.random() * 0.05 + 0.02;
-                this.pulseAngle = Math.random() * Math.PI * 2;
-                
-                this.type = isBackground ? (Math.random() > 0.8 ? 1 : 0) : (Math.random() > 0.5 ? 1 : 0); 
-                this.alpha = isBackground ? 0.3 : 0.8;
-            }
-
-            draw() {
-                // OPTIMASI: Jika sedang scroll, kurangi kualitas visual (skip pulse calculation detail)
-                // agar CPU tidak terlalu bekerja berat saat user sedang scroll.
-                let pulse = 0.5; 
-                if (!isScrolling) {
-                    this.pulseAngle += this.pulseSpeed;
-                    pulse = Math.sin(this.pulseAngle) * 0.5 + 0.5;
-                }
-                
-                this.size = this.baseSize + (pulse * (this.baseSize * 0.5));
-
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                
-                if (this.isBackground) {
-                    ctx.fillStyle = `rgba(100, 116, 139, ${this.alpha * 0.5})`;
-                } else {
-                    if (this.type === 0) {
-                        ctx.fillStyle = `rgba(20, 184, 166, ${this.alpha})`; 
-                    } else {
-                        ctx.fillStyle = `rgba(245, 158, 11, ${this.alpha})`; 
-                    }
-                }
-                
-                ctx.fill();
-                
-                if (!this.isBackground && this.type === 1) {
-                    // Glow juga dikurangi saat scroll
-                    ctx.shadowBlur = isScrolling ? 5 : (15 + (pulse * 10)); 
-                    ctx.shadowColor = '#f59e0b';
-                } else {
-                    ctx.shadowBlur = 0;
-                }
-            }
-
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-
-                if (this.x < 0 || this.x > width) this.vx *= -1;
-                if (this.y < 0 || this.y > height) this.vy *= -1;
-
-                if (!this.isBackground && mouse.x != null) {
-                    let dx = mouse.x - this.x;
-                    let dy = mouse.y - this.y;
-                    let distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < mouse.radius) {
-                        const forceDirectionX = dx / distance;
-                        const forceDirectionY = dy / distance;
-                        const force = (mouse.radius - distance) / mouse.radius;
-                        const directionX = forceDirectionX * force * 4; 
-                        const directionY = forceDirectionY * force * 4;
-
-                        this.x -= directionX;
-                        this.y -= directionY;
-                        this.size = this.baseSize * 2.5; 
-                    }
-                }
-
-                this.draw();
-            }
-        }
-
-        function initParticles() {
-            particles = [];
-            backgroundParticles = [];
-            
-            let area = width * height;
-            let numberOfParticles = Math.floor(area / 11000); 
-            let numberOfBgParticles = Math.floor(area / 4000);
-
-            for (let i = 0; i < numberOfParticles; i++) {
-                particles.push(new Particle(false));
-            }
-            for (let i = 0; i < numberOfBgParticles; i++) {
-                backgroundParticles.push(new Particle(true));
-            }
-        }
-
-        function connect() {
-            // OPTIMASI: Saat scroll, jangan gambar koneksi garis yang berat (perhitungan jarak banyak partikel)
-            if (isScrolling) return; 
-
-            let maxDistance = 140;
-            let opacityValue = 1;
-
-            for (let a = 0; a < particles.length; a++) {
-                for (let b = a; b < particles.length; b++) {
-                    let dx = particles[a].x - particles[b].x;
-                    let dy = particles[a].y - particles[b].y;
-                    let distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < maxDistance) {
-                        opacityValue = 1 - (distance / maxDistance);
-                        let isTechLine = (particles[a].type === 1 || particles[b].type === 1);
-                        let lineColor = isTechLine 
-                            ? `rgba(245, 158, 11, ${opacityValue * 0.4})` 
-                            : `rgba(255, 255, 255, ${opacityValue * 0.15})`;
-
-                        if (mouse.x != null) {
-                            let mouseDx = mouse.x - particles[a].x;
-                            let mouseDy = mouse.y - particles[a].y;
-                            let mouseDist = Math.sqrt(mouseDx*mouseDx + mouseDy*mouseDy);
-                            if (mouseDist < 100) {
-                                lineColor = `rgba(255, 255, 255, ${opacityValue * 0.5})`;
-                                ctx.lineWidth = 1.5;
-                            } else {
-                                ctx.lineWidth = 1;
-                            }
-                        } else {
-                            ctx.lineWidth = 1;
-                        }
-
-                        ctx.strokeStyle = lineColor;
-                        ctx.beginPath();
-                        ctx.moveTo(particles[a].x, particles[a].y);
-                        ctx.lineTo(particles[b].x, particles[b].y);
-                        ctx.stroke();
-                    }
-                }
-            }
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-            ctx.clearRect(0, 0, width, height);
-
-            // Gambar Background
-            for (let i = 0; i < backgroundParticles.length; i++) {
-                backgroundParticles[i].update();
-            }
-
-            // Gambar Partikel Utama
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-            }
-            
-            // Gambar Koneksi
-            connect();
-        }
-
-        // Start Animation
-        resize();
-        animate();
-
-    </script>
 </body>
 </html>
