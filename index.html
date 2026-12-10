@@ -1,812 +1,1183 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Ngebel.com | Smart Living Tourism</title>
-    <meta name="theme-color" content="#0f766e">
-    <meta name="description" content="Platform Digital Wisata Telaga Ngebel, Ponorogo">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- SUPABASE CLIENT -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>NGEBEL — Discover the Beauty of Ngebel</title>
+  <meta name="description" content="Jelajahi Telaga Ngebel, Ponorogo. Temukan destinasi wisata, keindahan alam, budaya lokal, dan panduan perjalanan melalui portal digital Ngebel.">
+  <meta name="keywords" content="Wisata Ngebel, Telaga Ngebel, Wisata Ponorogo, Destinasi Ngebel, Pariwisata Jawa Timur">
+  <meta name="theme-color" content="#071a22">
+  <meta name="robots" content="index, follow">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <style>
-        /* ---1. VARIABLES & RESET --- */
-        :root {
-            --primary: #0f766e; --primary-light: #14b8a6;
-            --accent: #f59e0b; 
-            --gold-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            --bg-body: #f8fafc;
-            --glass: rgba(255, 255, 255, 0.7);
-            --text-main: #1e293b; --text-muted: #64748b;
-            
-            --radius-xl: 32px; --radius-lg: 24px;
-            --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.05);
-            --shadow-hover: 0 20px 50px -12px rgba(15, 118, 110, 0.3);
-            --nav-height: 80px;
-            --font-mono: 'JetBrains Mono', monospace;
-        }
+  <style>
+    :root {
+      --bg: #071a22;
+      --bg-soft: #0b242d;
+      --surface: #102c36;
+      --surface-light: #153943;
+      --primary: #21c6b7;
+      --primary-dark: #0c968d;
+      --cyan: #67e8f9;
+      --gold: #e9c779;
+      --white: #f3f8f8;
+      --muted: #9bb1b8;
+      --border: rgba(255,255,255,.10);
+      --container: 1180px;
+      --radius: 22px;
+    }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            line-height: 1.6;
-            padding-bottom: calc(var(--nav-height) + 40px);
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-        h1, h2, h3 { font-family: 'Outfit', sans-serif; letter-spacing: -0.02em; }
-        
-        h1 { 
-            font-size: clamp(2.5rem, 6vw, 4rem); 
-            line-height: 1.1; 
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
-        }
-        
-        p { color: var(--text-muted); margin-bottom: 1rem; font-size: 1.05rem; }
+    html {
+      scroll-behavior: smooth;
+    }
 
-        /* --- 2. ANIMATIONS --- */
-        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes spin-slow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        
-        /* Efek Like & Pulse */
-        @keyframes likeBounce { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
-        @keyframes pulse-red { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.5); } 100% { opacity: 1; transform: scale(1); } }
-        @keyframes scanMap { 0% { top: 0; } 50% { top: 100%; } 100% { top: 0; } }
-        
-        /* Chat Widget Animations */
-        @keyframes chatBubblePop { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        @keyframes slideInUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
 
-        /* --- 3. COMPONENTS --- */
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
 
-        .card {
-            background: white; border: 1px solid rgba(0,0,0,0.05);
-            border-radius: var(--radius-lg); padding: 28px;
-            box-shadow: var(--shadow-soft); margin-bottom: 24px;
-            transition: transform 0.3s; position: relative; overflow: hidden;
-        }
-        .card:hover { transform: translateY(-5px); }
-        
-        .card-icon {
-            width: 50px; height: 50px; background: #e0f2f1; color: var(--primary); border-radius: 16px;
-            display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px;
-        }
+    img {
+      display: block;
+      max-width: 100%;
+    }
 
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            padding: 16px 32px; font-weight: 700; border-radius: 50px;
-            text-decoration: none; transition: all 0.3s; cursor: pointer; border: none; font-size: 1rem; gap: 10px;
-        }
-        .btn-primary { background: var(--primary); color: white; box-shadow: 0 10px 20px rgba(15, 118, 110, 0.3); }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 25px rgba(15, 118, 110, 0.4); background: var(--primary-light); }
+    button {
+      font: inherit;
+    }
 
-        /* --- 4. HEADER --- */
-        header {
-            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-            background: rgba(255,255,255,0.8); backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255,255,255,0.5); height: 70px; display: flex; align-items: center;
-        }
-        .brand { display: flex; align-items: center; gap: 10px; font-family: 'Outfit'; font-weight: 800; font-size: 1.3rem; color: var(--primary); cursor: pointer; }
-        
-        .user-pill {
-            display: flex; align-items: center; gap: 10px; background: white; padding: 6px 12px;
-            border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); cursor: pointer;
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-        .user-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .container {
+      width: min(var(--container), calc(100% - 40px));
+      margin: auto;
+    }
 
-        /* --- 5. BOTTOM NAVIGATION (FIXED FOR MOBILE SCROLL) --- */
-        .bottom-nav {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            width: 92%; max-width: 450px; height: auto; min-height: var(--nav-height);
-            background: rgba(255,255,255,0.9); backdrop-filter: blur(20px);
-            border-radius: 40px;
-            display: flex; 
-            /* Tambahkan ini agar bisa digeser (scroll) di mobile */
-            overflow-x: auto; 
-            /* Sembunyikan scrollbar agar tetap rapi */
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* IE/Edge */
-            justify-content: flex-start; /* Penting agar item tidak mengecil saat ada banyak menu */
-            align-items: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-            z-index: 1000; padding: 10px 20px; /* Padding horizontal dikit lebih lebar */
-            border: 1px solid rgba(255,255,255,0.6); 
-            /* Pastikan item tidak turun ke bawah */
-            white-space: nowrap; 
-            /* Scroll smooth */
-            scroll-behavior: smooth;
-        }
-        
-        /* Sembunyikan scrollbar Chrome/Safari */
-        .bottom-nav::-webkit-scrollbar { display: none; }
+    .section {
+      padding: 100px 0;
+    }
 
-        .nav-item {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            color: #94a3b8; font-size: 0.7rem; font-weight: 600;
-            padding: 8px 12px; /* Tambahkan padding horizontal untuk jarak antar menu */
-            border-radius: 20px; transition: all 0.3s;
-            min-width: 65px; /* Lebar minimum tiap item agar tidak gepeng */
-            position: relative; cursor: pointer;
-            flex: 0 0 auto; /* Mencegah item mengecil (shrink) */
-        }
-        .nav-item svg { width: 22px; height: 22px; stroke-width: 2; stroke: currentColor; fill: none; margin-bottom: 4px; transition: all 0.3s; }
-        
-        .nav-item.active { color: var(--primary); }
-        .nav-item.active svg { transform: scale(1.1); stroke-width: 2.5; filter: drop-shadow(0 4px 6px rgba(15, 118, 110, 0.2)); }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
 
-        /* Desktop Nav Styles */
-        @media (min-width: 768px) {
-            body { padding-bottom: 0; padding-left: 280px; }
-            .bottom-nav {
-                top: 0; bottom: 0; left: 0; transform: none; width: 280px; height: 100vh;
-                flex-direction: column; justify-content: flex-start; gap: 5px; padding-top: 100px;
-                border-radius: 0; box-shadow: 10px 0 30px rgba(0,0,0,0.05); border-right: 1px solid #eee;
-                align-items: stretch;
-                overflow-x: hidden; /* Desktop tidak perlu scroll horizontal */
-            }
-            .nav-item { width: 100%; flex-direction: row; height: 50px; padding: 0 20px; justify-content: flex-start; gap: 15px; font-size: 1rem; flex: none; }
-            .nav-item svg { margin-bottom: 0; }
-        }
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--primary);
+    }
 
-        /* --- 6. SECTIONS & CONTENT --- */
-        .page-section { display: none; padding-top: 100px; animation: fadeInUp 0.6s ease-out; }
-        .page-section.active { display: block; }
+    h1, h2, h3 {
+      font-family: 'Outfit', sans-serif;
+      line-height: 1.15;
+    }
 
-        .hero {
-            position: relative; height: 75vh; min-height: 500px; border-radius: 32px;
-            overflow: hidden; display: flex; align-items: flex-end; color: white;
-            margin-bottom: 40px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-        }
-        .hero-bg {
-            position: absolute; inset: 0; 
-            background: url('https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp') center/cover;
-            transition: transform 10s ease;
-        }
-        .hero:hover .hero-bg { transform: scale(1.05); }
-        .hero-overlay { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.1) 100%); z-index: 1; }
-        .hero-content { position: relative; z-index: 2; padding: 40px; width: 100%; max-width: 600px; }
+    h2 {
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -1.5px;
+    }
 
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .section-desc {
+      color: var(--muted);
+      max-width: 650px;
+      margin-top: 16px;
+      font-size: 16px;
+    }
 
-        /* --- 7. PREVIEW CARDS (REALTIME PLATFORM & MONITORING) --- */
-        .preview-card {
-            background: white; border-radius: var(--radius-lg); overflow: hidden;
-            border: 1px solid rgba(0,0,0,0.05); box-shadow: var(--shadow-soft);
-            transition: transform 0.3s ease; cursor: pointer; position: relative;
-        }
-        .preview-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+    /* HEADER */
 
-        .preview-image {
-            height: 200px; width: 100%; object-fit: cover;
-            position: relative;
-        }
-        
-        .preview-content { padding: 20px; }
-        .preview-tag {
-            display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.7rem; 
-            font-weight: 700; padding: 4px 8px; border-radius: 6px; margin-bottom: 8px; text-transform: uppercase;
-        }
-        .preview-tag.tech { background: #fee2e2; color: #ef4444; }
-        
-        /* --- SPECIAL: LIVE MAP CARD STYLES --- */
-        .live-status-bar {
-            background: var(--primary-dark); color: white; padding: 8px 16px;
-            border-radius: 50px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 600;
-            position: absolute; top: 16px; left: 16px; z-index: 10;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
-        .blink-dot { width: 8px; height: 8px; background: #ef4444; border-radius: 50%; animation: pulse-red 1s infinite; }
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(7,26,34,.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
 
-        /* Simulasi Peta Digital dengan CSS */
-        .live-map-overlay { position: absolute; inset: 0; background: rgba(15, 118, 110, 0.1); z-index: 2; }
-        .scan-line {
-            position: absolute; left: 0; width: 100%; height: 2px;
-            background: var(--accent); box-shadow: 0 0 15px var(--accent);
-            animation: scanMap 3s linear infinite; opacity: 0.7; z-index: 3;
-        }
-        .map-point {
-            position: absolute; width: 12px; height: 12px; background: var(--accent); border: 2px solid white; border-radius: 50%;
-            box-shadow: 0 0 15px var(--accent); z-index: 4;
-        }
-        .mp1 { top: 30%; left: 25%; animation: pulse-red 2s infinite; }
-        .mp2 { top: 60%; left: 70%; animation: pulse-red 3s infinite 0.5s; }
+    .header-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+    }
 
-        .preview-actions {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-top: 15px; padding-top: 15px; border-top: 1px solid #f1f5f9;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
 
-        .btn-like {
-            background: white; border: 1px solid #e2e8f0; color: #94a3b8;
-            width: 36px; height: 36px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; cursor: pointer;
-            transition: all 0.3s; font-size: 1.2rem;
-        }
-        .btn-like:hover { color: #ef4444; border-color: #fecaca; background: #fef2f2; transform: scale(1.1); }
-        .btn-like:active { animation: likeBounce 0.3s; }
+    .brand-mark {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(33,198,183,.5);
+      border-radius: 12px;
+      color: var(--primary);
+      background: rgba(33,198,183,.08);
+      font-family: 'Outfit';
+      font-size: 21px;
+      font-weight: 800;
+    }
 
-        .data-metric {
-            display: flex; gap: 15px; margin-top: 10px; background: #f8fafc; padding: 10px; border-radius: 12px;
-            font-family: var(--font-mono); font-size: 0.85rem; color: var(--primary); font-weight: 600;
-            align-items: center;
-        }
+    .brand-name {
+      font-family: 'Outfit';
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
 
-        /* --- 8. MODAL & TOAST --- */
-        .modal-overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
-            z-index: 2000; display: flex; align-items: center; justify-content: center;
-            opacity: 0; pointer-events: none; transition: all 0.3s;
-        }
-        .modal-overlay.open { opacity: 1; pointer-events: auto; }
-        .modal-card {
-            background: white; width: 90%; max-width: 400px; padding: 30px;
-            border-radius: 24px; text-align: center; transform: translateY(20px); transition: all 0.3s;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-        }
-        .modal-overlay.open .modal-card { transform: translateY(0); }
-        .modal-icon { font-size: 3rem; margin-bottom: 15px; display: inline-block; animation: float 3s infinite; }
-        .modal-title { font-size: 1.5rem; color: var(--primary); margin-bottom: 10px; font-family: 'Outfit'; font-weight: 700; }
-        .modal-text { color: var(--text-muted); margin-bottom: 25px; font-size: 0.95rem; }
+    .brand-sub {
+      display: block;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: -3px;
+    }
 
-        .toast-container { position: fixed; top: 90px; right: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
-        .toast {
-            background: white; padding: 15px 25px; border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-left: 4px solid var(--primary);
-            display: flex; align-items: center; gap: 12px; font-weight: 600;
-            transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        .toast.show { transform: translateX(0); }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 27px;
+    }
 
-        /* =========================================
-           UPDATE: WHATSAPP WIDGET (WEB3 STYLE BUTTON)
-           ========================================= */
-        
-        /* Container Utama Widget */
-        .chat-widget-container {
-            position: fixed;
-            bottom: 100px; 
-            right: 20px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
+    .nav a {
+      color: #b8cbd0;
+      font-size: 13px;
+      font-weight: 600;
+      transition: .25s;
+    }
 
-        /* --- TOMBOL FLOATING (FAB) WEB3 STYLE --- */
-        .chat-fab {
-            width: 64px;
-            height: 64px;
-            border-radius: 16px; /* Squircle (Kotak Tumpul) ala iOS/Web3) */
-            background: linear-gradient(135deg, var(--primary) 0%, #0d9488 100%);
-            color: white;
-            border: none;
-            box-shadow: 0 10px 30px rgba(15, 118, 110, 0.4), 0 0 0 4px rgba(15, 118, 110, 0.1);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-            overflow: hidden;
-        }
+    .nav a:hover,
+    .nav a.active {
+      color: var(--primary);
+    }
 
-        .chat-fab:hover {
-            transform: translateY(-4px) scale(1.05);
-            box-shadow: 0 15px 40px rgba(15, 118, 110, 0.5), 0 0 0 6px rgba(15, 118, 110, 0.15);
-        }
+    .header-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 17px;
+      border-radius: 12px;
+      color: #061c22;
+      background: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      transition: .25s;
+      white-space: nowrap;
+    }
 
-        .chat-fab::before {
-            content: '';
-            position: absolute;
-            top: -50%; left: -50%;
-            width: 200%; height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%);
-            opacity: 0;
-            transform: scale(0.5);
-            transition: opacity 0.4s, transform 0.4s;
-        }
-        .chat-fab:hover::before {
-            opacity: 1;
-            transform: scale(1);
-        }
+    .header-action:hover {
+      background: var(--cyan);
+      transform: translateY(-2px);
+    }
 
-        /* SVG Wrapper untuk Logo Web3 */
-        .web3-logo {
-            width: 32px;
-            height: 32px;
-            position: relative;
-            z-index: 2;
-        }
-        
-        .web3-logo-outer {
-            animation: spin-slow 8s linear infinite;
-            transform-origin: center;
-        }
-        .web3-logo-inner {
-            transform-origin: center;
-        }
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      color: white;
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+    }
 
-        /* Badge Notifikasi */
-        .chat-badge {
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            width: 20px;
-            height: 20px;
-            background: #ef4444;
-            border: 3px solid var(--bg-body);
-            border-radius: 50%;
-            font-size: 11px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: pulse-red 2s infinite;
-            z-index: 10;
-        }
+    /* HERO */
 
-        /* Hapus/Hide Chat Box karena kita pakai Direct Link ke WA */
-        .chat-box {
-            display: none !important; 
-        }
+    .hero {
+      position: relative;
+      min-height: 690px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: #102b32;
+    }
 
-        /* Responsive Mobile */
-        @media (max-width: 480px) {
-            .chat-widget-container {
-                bottom: 90px;
-                right: 15px;
-            }
-            .chat-fab {
-                width: 56px; height: 56px;
-            }
-        }
-        
-        @media (min-width: 768px) {
-            .chat-widget-container {
-                bottom: 30px;
-                right: 30px;
-            }
-        }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(5,20,27,.94) 0%, rgba(5,20,27,.72) 48%, rgba(5,20,27,.22) 100%),
+        linear-gradient(0deg, rgba(5,20,27,.65), transparent 60%),
+        url('https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp')
+        center 48% / cover no-repeat;
+      transform: scale(1.02);
+    }
 
-        /* =========================================
-           END OF WIDGET STYLES
-           ========================================= */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      opacity: .13;
+      background-image:
+        linear-gradient(rgba(103,232,249,.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(103,232,249,.2) 1px, transparent 1px);
+      background-size: 65px 65px;
+      mask-image: linear-gradient(90deg, black, transparent 75%);
+      pointer-events: none;
+    }
 
-        /* PRELOADER STYLES */
-        #preloader {
-            position: fixed; inset: 0; background: #ffffff; z-index: 9999; 
-            display: flex; justify-content: center; align-items: center; flex-direction: column;
-            transition: opacity 0.6s ease-in-out, visibility 0.6s;
-        }
-        .loader-content { text-align: center; }
-        .brand-logo-loader {
-            font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2rem;
-            color: var(--primary); margin-bottom: 20px; letter-spacing: -1px;
-            animation: fadeInUp 0.8s ease-out;
-        }
-        .modern-spinner {
-            width: 50px; height: 50px; border: 4px solid rgba(15, 118, 110, 0.1);
-            border-left-color: var(--primary); border-radius: 50%;
-            animation: spin 1s linear infinite; position: relative;
-        }
-        .modern-spinner::after {
-            content: ""; position: absolute; top: 6px; left: 6px; right: 6px; bottom: 6px;
-            border: 3px solid transparent; border-top-color: var(--accent); border-radius: 50%;
-            animation: spin 0.8s linear infinite reverse;
-        }
-    </style>
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+      padding: 105px 0;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid rgba(103,232,249,.3);
+      background: rgba(7,26,34,.48);
+      border-radius: 30px;
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 25px;
+    }
+
+    .hero-label span {
+      width: 7px;
+      height: 7px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--primary);
+    }
+
+    .hero h1 {
+      font-size: clamp(48px, 7vw, 82px);
+      font-weight: 800;
+      letter-spacing: -3px;
+      max-width: 760px;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero p {
+      max-width: 570px;
+      color: #c2d2d6;
+      font-size: 17px;
+      margin: 25px 0 34px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 13px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: .25s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #052329;
+    }
+
+    .btn-primary:hover {
+      background: var(--cyan);
+      transform: translateY(-3px);
+    }
+
+    .btn-outline {
+      border: 1px solid rgba(255,255,255,.3);
+      color: white;
+      background: rgba(255,255,255,.05);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 55px;
+      color: #c2d2d6;
+      font-size: 12px;
+    }
+
+    .hero-note-line {
+      width: 38px;
+      height: 1px;
+      background: var(--primary);
+    }
+
+    /* INTRO */
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 70px;
+      align-items: center;
+    }
+
+    .intro-image {
+      position: relative;
+    }
+
+    .intro-image img {
+      width: 100%;
+      height: 420px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .image-caption {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      padding: 12px 16px;
+      background: rgba(7,26,34,.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+    }
+
+    .intro-text p {
+      color: var(--muted);
+      margin-top: 20px;
+      font-size: 15px;
+    }
+
+    .text-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 25px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* DESTINATIONS */
+
+    .destinations {
+      background: var(--bg-soft);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 25px;
+      margin-bottom: 38px;
+    }
+
+    .destination-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .destination-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      transition: .3s;
+    }
+
+    .destination-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(33,198,183,.45);
+    }
+
+    .destination-card img {
+      width: 100%;
+      height: 225px;
+      object-fit: cover;
+      transition: .5s;
+    }
+
+    .destination-card:hover img {
+      transform: scale(1.04);
+    }
+
+    .destination-image {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .destination-content {
+      padding: 23px;
+    }
+
+    .destination-content small {
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .destination-content h3 {
+      font-size: 21px;
+      margin: 9px 0;
+    }
+
+    .destination-content p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* EXPERIENCE */
+
+    .experience-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .experience-card {
+      padding: 30px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(33,198,183,.09), transparent 65%),
+        var(--surface);
+    }
+
+    .experience-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: rgba(33,198,183,.12);
+      color: var(--primary);
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .experience-card h3 {
+      font-size: 21px;
+      margin-bottom: 10px;
+    }
+
+    .experience-card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* DIGITAL SYSTEM CTA */
+
+    .system-section {
+      padding: 75px 0;
+    }
+
+    .system-box {
+      position: relative;
+      overflow: hidden;
+      padding: 65px;
+      border: 1px solid rgba(33,198,183,.3);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(33,198,183,.18), transparent 35%),
+        linear-gradient(120deg, #10323b, #0a222b);
+    }
+
+    .system-box::after {
+      content: "N";
+      position: absolute;
+      right: 40px;
+      bottom: -115px;
+      font-family: 'Outfit';
+      font-size: 340px;
+      font-weight: 800;
+      line-height: 1;
+      color: rgba(255,255,255,.025);
+      pointer-events: none;
+    }
+
+    .system-content {
+      position: relative;
+      z-index: 2;
+      max-width: 650px;
+    }
+
+    .system-content p {
+      color: var(--muted);
+      margin: 18px 0 25px;
+    }
+
+    .system-services {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .service-chip {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      border-radius: 30px;
+      padding: 8px 13px;
+      color: #c9dadd;
+      font-size: 11px;
+    }
+
+    /* FOOTER */
+
+    footer {
+      background: #041219;
+      border-top: 1px solid var(--border);
+      padding: 65px 0 25px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 55px;
+      padding-bottom: 45px;
+    }
+
+    .footer-about p {
+      max-width: 380px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 18px;
+    }
+
+    .footer-column h4 {
+      font-family: 'Outfit';
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+
+    .footer-column a {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 10px 0;
+      transition: .2s;
+    }
+
+    .footer-column a:hover {
+      color: var(--primary);
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      color: #718890;
+      font-size: 11px;
+    }
+
+    /* WHATSAPP */
+
+    .whatsapp {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 900;
+      width: 55px;
+      height: 55px;
+      display: grid;
+      place-items: center;
+      border-radius: 17px;
+      background: #20c978;
+      color: #fff;
+      box-shadow: 0 8px 30px rgba(0,0,0,.3);
+      font-size: 25px;
+      transition: .25s;
+    }
+
+    .whatsapp:hover {
+      transform: translateY(-4px);
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 900px) {
+      .nav {
+        gap: 15px;
+      }
+
+      .nav a {
+        font-size: 12px;
+      }
+
+      .intro-grid {
+        gap: 35px;
+      }
+
+      .destination-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .footer-grid {
+        gap: 30px;
+      }
+    }
+
+    @media(max-width: 720px) {
+      .header-inner {
+        min-height: 68px;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav {
+        display: none;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        padding: 20px;
+        background: #081d25;
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+      }
+
+      .nav.open {
+        display: flex;
+      }
+
+      .nav a {
+        padding: 12px 5px;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+      }
+
+      .header-action {
+        display: none;
+      }
+
+      .hero {
+        min-height: 630px;
+      }
+
+      .hero-bg {
+        background-position: 58% center;
+      }
+
+      .hero h1 {
+        font-size: clamp(43px, 12vw, 65px);
+        letter-spacing: -2px;
+      }
+
+      .hero p {
+        font-size: 15px;
+      }
+
+      .section {
+        padding: 75px 0;
+      }
+
+      .intro-grid {
+        grid-template-columns: 1fr;
+        gap: 35px;
+      }
+
+      .intro-image img {
+        height: 300px;
+      }
+
+      .section-heading {
+        display: block;
+      }
+
+      .destination-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .destination-card img {
+        height: 230px;
+      }
+
+      .experience-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .system-box {
+        padding: 38px 25px;
+      }
+
+      .system-box::after {
+        font-size: 200px;
+        right: 0;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 35px 20px;
+      }
+
+      .footer-about {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media(max-width: 420px) {
+      .container {
+        width: calc(100% - 30px);
+      }
+
+      .brand-name {
+        font-size: 19px;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-about {
+        grid-column: auto;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-    <!-- CLEAN WHITE PRELOADER -->
-    <div id="preloader">
-        <div class="loader-content">
-            <div class="modern-spinner"></div>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container header-inner">
+
+      <a href="index.html" class="brand" aria-label="Ngebel Beranda">
+        <div class="brand-mark">N</div>
+        <div>
+          <div class="brand-name">NGEBEL</div>
+          <span class="brand-sub">Discover · Experience · Connect</span>
         </div>
+      </a>
+
+      <nav class="nav" id="mainNav">
+        <a href="index.html" class="active">Beranda</a>
+        <a href="explore.html">Destinasi</a>
+        <a href="map.html">Peta Wisata</a>
+        <a href="panduan.html">Panduan</a>
+        <a href="about.html">Tentang</a>
+        <a href="contact.html">Kontak</a>
+      </nav>
+
+      <a href="https://app.ngebel.com" class="header-action">
+        Sistem Ngebel <span>↗</span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false">
+        ☰
+      </button>
+
     </div>
+  </header>
 
-    <!-- HEADER -->
-    <header>
-        <div class="brand" onclick="window.location.reload()">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.74 5.88-5.74 5.88-5.74-5.88L12 2.69M12 22a9.97 9.97 0 0 1-7.07-2.93l-1.41 1.41A11.97 11.97 0 0 0 12 24a11.97 11.97 0 0 0 8.49-3.52l-1.41-1.41A9.97 9.97 0 0 1 12 22z"/></svg>
-            Ngebel
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-grid"></div>
+
+      <div class="container">
+        <div class="hero-content">
+
+          <div class="hero-label">
+            <span></span>
+            EXPLORE TELAGA NGEBEL
+          </div>
+
+          <h1>
+            Discover the<br>
+            Beauty of <span>Ngebel.</span>
+          </h1>
+
+          <p>
+            Mengenal keindahan alam, pengalaman wisata,
+            budaya, dan potensi lokal Telaga Ngebel,
+            Ponorogo melalui satu portal digital.
+          </p>
+
+          <div class="hero-actions">
+            <a href="explore.html" class="btn btn-primary">
+              Jelajahi Destinasi <span>→</span>
+            </a>
+
+            <a href="map.html" class="btn btn-outline">
+              Lihat Peta Wisata
+            </a>
+          </div>
+
+          <div class="hero-note">
+            <span class="hero-note-line"></span>
+            A DIGITAL GATEWAY TO NGEBEL
+          </div>
+
         </div>
-    </header>
+      </div>
+    </section>
 
-    <main class="container">
-        
-        <!-- SECTION: HOME -->
-        <section id="home" class="page-section active">
-            <div class="hero">
-                <div class="hero-bg"></div>
-                <div class="hero-overlay"></div>
-                <div class="hero-content">
-                    <div style="background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); display:inline-block; padding: 5px 15px; border-radius: 20px; margin-bottom: 15px; font-size: 0.9rem; font-weight: 600;">✨ Smart Of Things</div>
-                    <h1>Ngebel untuk <br>Masa Depan</h1>
-                    <p style="color: rgba(255,255,255,0.9); margin-bottom: 30px;">
-                        Platform terintegrasi untuk memajukan pariwisata, pertanian, dan UMKM di Telaga Ngebel. Bergabunglah bersama kami.
-                    </p>
-                    <button class="btn btn-primary" onclick="window.location.href='explore.html'">
-                        Jelajahi Potensi
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19 12 19"></polyline></svg>
-                    </button>
-                </div>
-            </div>
 
-            <h2 style="margin-bottom: 30px;">Ekosistem Teknologi</h2>
-            
-            <!-- PREVIEW CONTAINER -->
-            <div class="grid-3">
-                <!-- CARD 1 -->
-                <div class="preview-card" onclick="handlePreviewClick('Platform Kecerdasan Daerah', false)">
-                    <div class="preview-content">
-                        <span class="preview-tag tech">Smart Region</span>
-                        <h3>Platform Kecerdasan Daerah</h3>
-                        <p style="font-size: 0.9rem; margin-bottom: 10px;">
-                            Monitor pengunjung, cuaca, dan keamanan wilayah Telaga Ngebel secara real-time untuk pengambilan keputusan data-driven.
-                        </p>
-                        <div class="data-metric">
-                            <span>🟢 Visitor: 1,248</span>
-                            <span>🌡️ Suhu: 28°C</span>
-                        </div>
-                        <div class="preview-actions">
-                            <span style="font-size: 0.8rem; color: var(--text-muted);">12 Sensor Aktif</span>
-                            <button class="btn-like" onclick="event.stopPropagation(); toggleLike(this)">❤️</button>
-                        </div>
-                    </div>
-                </div>
+    <!-- INTRODUCTION -->
+    <section class="section">
+      <div class="container intro-grid">
 
-                <!-- CARD 2 -->
-                <div class="preview-card" onclick="handlePreviewClick('IoT Smart Farm', true)">
-                    <img src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/smart-farming-ngebel.webp" alt="IoT" class="preview-image">
-                    <div class="live-status-bar" style="background: var(--accent); color: white;">
-                        <div class="blink-dot" style="background: white;"></div> LIVE
-                    </div>
-                    <div class="preview-content">
-                        <span class="preview-tag tech">Smart Farming</span>
-                        <h3>Monitoring Kebun</h3>
-                        <p style="font-size: 0.9rem; margin-bottom: 10px;">
-                            Kontrol irigasi otomatis dan pantau kesehatan tanaman durian berbasis data sensor kelembaban tanah.
-                        </p>
-                        <div style="position: relative; margin-top: 15px; background: #1e293b; height: 100px; border-radius: 8px; overflow: hidden;">
-                            <div style="width: 100%; height: 100%; opacity: 0.2; background: radial-gradient(circle, #334155 1px, transparent 70%);"></div>
-                            <div class="scan-line"></div>
-                            <div class="map-point mp1" title="Sensor A"></div>
-                            <div class="map-point mp2" title="Sensor B"></div>
-                            <div style="position: absolute; bottom: 10px; right: 10px; font-size: 0.7rem; color: rgba(255,255,255,0.8); font-family: var(--font-mono);">
-                                Moist: 68% | Temp: 29°C
-                            </div>
-                        </div>
-                        <div class="preview-actions">
-                            <span style="font-size: 0.8rem; color: #ef4444; font-weight: 600;">🔒 Restricted</span>
-                            <button class="btn-like" onclick="event.stopPropagation(); toggleLike(this)">❤️</button>
-                        </div>
-                    </div>
-                </div>
+        <div class="intro-image">
+          <img
+            src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp"
+            alt="Pemandangan alam Telaga Ngebel di Ponorogo"
+            loading="lazy">
 
-                <!-- CARD 3 -->
-                <div class="preview-card" onclick="handlePreviewClick('Marketplace UMKM', false)">
-                    <div class="preview-content">
-                        <span class="preview-tag">E-Commerce</span>
-                        <h3>Marketplace UMKM</h3>
-                        <p style="font-size: 0.9rem; margin-bottom: 0;">
-                            Pasar digital produk lokal. Transparansi harga stok langsung dari petani ke pembeli.
-                        </p>
-                        <div class="preview-actions">
-                            <span style="font-size: 0.8rem; color: var(--text-muted);">245 Produk Terdaftar</span>
-                            <button class="btn-like" onclick="event.stopPropagation(); toggleLike(this)">❤️</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+          <div class="image-caption">
+            Telaga Ngebel · Ponorogo, Jawa Timur
+          </div>
+        </div>
 
-    </main>
+        <div class="intro-text">
+          <div class="eyebrow">Tentang Ngebel</div>
 
-    <!-- NAVIGATION CONTAINER -->
-    <nav class="bottom-nav" id="main-nav"></nav>
+          <h2>
+            Lebih dari sekadar<br>
+            destinasi wisata.
+          </h2>
 
-    <!-- TOAST CONTAINER -->
-    <div class="toast-container" id="toast-container"></div>
+          <p>
+            Ngebel memiliki keindahan alam, kekayaan budaya,
+            aktivitas masyarakat, serta potensi ekonomi lokal
+            yang menjadi bagian dari identitas kawasan.
+          </p>
 
-    <!-- MODAL LOGIN / INFO -->
-    <div class="modal-overlay" id="preview-modal">
-        <div class="modal-card">
-            <div class="modal-icon" id="modal-icon-display">🔐</div>
-            <h3 class="modal-title" id="modal-title-display">Akses Terbatas</h3>
-            <p class="modal-text" id="modal-text-display">
-                Fitur ini memerlukan akses khusus.
+          <p>
+            NGEBEL hadir sebagai portal digital untuk
+            memperkenalkan potensi tersebut, membantu pengunjung
+            memperoleh informasi, dan menghubungkan berbagai
+            peluang di kawasan Ngebel.
+          </p>
+
+          <a href="about.html" class="text-link">
+            Mengenal Ngebel <span>→</span>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- DESTINATIONS -->
+    <section class="section destinations">
+      <div class="container">
+
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">Explore Ngebel</div>
+            <h2>Temukan tempat menarik.</h2>
+            <p class="section-desc">
+              Jelajahi destinasi, suasana alam, dan berbagai
+              pengalaman yang dapat ditemukan di kawasan Ngebel.
             </p>
-            <button class="btn btn-primary" style="width: 100%; margin-bottom: 10px;" id="modal-action-btn">
-                Masuk Akun
-            </button>
-            <button class="btn btn-outline" style="width: 100%; border:none; color: #94a3b8;" onclick="closeModal()">
-                Tutup
-            </button>
+          </div>
+
+          <a href="explore.html" class="text-link">
+            Semua Destinasi →
+          </a>
         </div>
-    </div>
 
-    <!-- ============================================================ -->
-    <!-- LIVE CHAT WIDGET (DIRECT WHATSAPP WEB3 BUTTON) -->
-    <!-- ============================================================ -->
-    <div class="chat-widget-container">
-        <!-- Tombol FAB langsung ke WhatsApp -->
-        <button class="chat-fab" onclick="openWhatsApp()">
-            <div class="chat-badge" id="chat-badge">1</div>
-            
-            <!-- LOGO WEB 3 (ISOMETRIC CUBE/HEXAGON SVG) -->
-            <div class="web3-logo">
-                <!-- Bagian Luar (Berputar) -->
-                <svg class="web3-logo-outer" width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-opacity="0.6"></path>
-                </svg>
-                <!-- Bagian Dalam (Statis / Solid) -->
-                <svg class="web3-logo-inner" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                    <polygon points="12 6 5 10 12 14 19 10 12 6"></polygon>
-                    <path d="M5 10v9l7 4v-9l-7-4z" opacity="0.7"></path>
-                    <path d="M19 10v9l-7 4v-9l7-4z" opacity="0.9"></path>
-                </svg>
+        <div class="destination-grid">
+
+          <article class="destination-card">
+            <div class="destination-image">
+              <img
+                src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp"
+                alt="Telaga Ngebel Ponorogo"
+                loading="lazy">
             </div>
-        </button>
+
+            <div class="destination-content">
+              <small>Nature & Landscape</small>
+              <h3>Telaga Ngebel</h3>
+              <p>
+                Keindahan danau alami yang menjadi salah satu
+                daya tarik utama kawasan Ngebel.
+              </p>
+            </div>
+          </article>
+
+          <article class="destination-card">
+            <div class="destination-image">
+              <img
+                src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=80"
+                alt="Pemandangan alam dan pegunungan"
+                loading="lazy">
+            </div>
+
+            <div class="destination-content">
+              <small>Nature & Adventure</small>
+              <h3>Wisata Alam</h3>
+              <p>
+                Kenali suasana alam, lanskap, dan pengalaman
+                menjelajah kawasan sekitar Ngebel.
+              </p>
+            </div>
+          </article>
+
+          <article class="destination-card">
+            <div class="destination-image">
+              <img
+                src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80"
+                alt="Suasana perjalanan dan wisata"
+                loading="lazy">
+            </div>
+
+            <div class="destination-content">
+              <small>Local Experience</small>
+              <h3>Pengalaman Lokal</h3>
+              <p>
+                Temukan cerita, aktivitas, dan kehidupan
+                masyarakat yang membentuk karakter Ngebel.
+              </p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- EXPERIENCE -->
+    <section class="section">
+      <div class="container">
+
+        <div class="eyebrow">Discover More</div>
+        <h2>Rencanakan perjalananmu.</h2>
+
+        <p class="section-desc">
+          Informasi yang tepat membantu pengunjung mengenal
+          kawasan dan mempersiapkan perjalanan dengan lebih baik.
+        </p>
+
+        <div class="experience-grid">
+
+          <article class="experience-card">
+            <div class="experience-icon">⌖</div>
+            <h3>Peta & Lokasi</h3>
+            <p>
+              Temukan lokasi destinasi dan informasi geografis
+              untuk membantu perjalanan menjelajahi Ngebel.
+            </p>
+            <a href="map.html" class="text-link">
+              Buka Peta Wisata →
+            </a>
+          </article>
+
+          <article class="experience-card">
+            <div class="experience-icon">✧</div>
+            <h3>Panduan Perjalanan</h3>
+            <p>
+              Kenali akses perjalanan, informasi kunjungan,
+              dan hal-hal yang perlu dipersiapkan sebelum datang.
+            </p>
+            <a href="panduan.html" class="text-link">
+              Lihat Panduan →
+            </a>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- DIGITAL SYSTEM -->
+    <section class="system-section">
+      <div class="container">
+
+        <div class="system-box">
+          <div class="system-content">
+
+            <div class="eyebrow">Ngebel Digital Ecosystem</div>
+
+            <h2>
+              Satu ekosistem.<br>
+              Banyak kemungkinan.
+            </h2>
+
+            <p>
+              NGEBEL mengembangkan sistem digital yang
+              menghubungkan pengunjung dan pelaku usaha lokal
+              melalui layanan yang terintegrasi.
+            </p>
+
+            <div class="system-services">
+              <span class="service-chip">Penginapan</span>
+              <span class="service-chip">Pasar Lokal</span>
+              <span class="service-chip">Reservasi</span>
+              <span class="service-chip">Layanan Wisata</span>
+            </div>
+
+            <a href="https://app.ngebel.com" class="btn btn-primary">
+              Masuk Sistem Ngebel ↗
+            </a>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+
+      <div class="footer-grid">
+
+        <div class="footer-about">
+          <a href="index.html" class="brand">
+            <div class="brand-mark">N</div>
+            <div>
+              <div class="brand-name">NGEBEL</div>
+              <span class="brand-sub">Discover · Experience · Connect</span>
+            </div>
+          </a>
+
+          <p>
+            Portal digital untuk mengenal keindahan alam,
+            destinasi wisata, budaya, dan potensi lokal
+            Telaga Ngebel, Ponorogo.
+          </p>
+        </div>
+
+        <div class="footer-column">
+          <h4>Explore</h4>
+          <a href="explore.html">Destinasi</a>
+          <a href="map.html">Peta Wisata</a>
+          <a href="panduan.html">Panduan</a>
+        </div>
+
+        <div class="footer-column">
+          <h4>Informasi</h4>
+          <a href="about.html">Tentang Ngebel</a>
+          <a href="contact.html">Kontak</a>
+          <a href="https://app.ngebel.com">Sistem Ngebel</a>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> NGEBEL. All rights reserved.</span>
+        <span>Built for the future of local tourism.</span>
+      </div>
+
     </div>
-    <!-- ============================================================ -->
-    <!-- END OF WIDGET -->
-    <!-- ============================================================ -->
+  </footer>
 
 
-         <script>
-        // --- KONFIGURASI SUPABASE ---
-        const SUPABASE_URL = 'https://dikapquhusbwjccbqcsb.supabase.co'; 
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpa2FwcXVodXNid2pjY2JxY3NiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkxNjQ1NTQsImV4cCI6MjA4NDc0MDU1NH0.X278oHDF0be7oa25484eliSukSYAYvDbJyU6ysz83zA';
-        
-        const { createClient } = supabase;
-        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        // --- KONFIGURASI WHATSAPP DIRECT ---
-        const WA_ADMIN_NUMBER = "628133039866"; // Ganti dengan nomor WA Admin
-        const WA_DEFAULT_MESSAGE = "";
-
-        // --- KONFIGURASI MENU ---
-        const publicMenu = [
-            { id: 'home', icon: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline>', label: 'Home' },
-            { id: 'explore', icon: '<circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 14.12 9.88 16.24 16.24 9.88"></polygon>', label: 'Explore', link: 'explore.html' },
-            { id: 'map', icon: '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line>', label: 'Peta', link: 'map.html' },
-            { id: 'community', icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>', label: 'Komunitas', link: 'community.html' },
-            { id: 'market', icon: '<circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>', label: 'Market', link: 'katalog.html' },
-            { id: 'about', icon: '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>', label: 'Tentang', link: 'about.html' },
-            { id: 'contact', icon: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12 13 2,6"></polyline>', label: 'Kontak', link: 'contact.html' }
-        ];
-
-        // --- INIT ---
-        window.addEventListener('load', async () => {
-            renderNav();
-            setTimeout(() => {
-                const preloader = document.getElementById('preloader');
-                if(preloader) {
-                    preloader.style.opacity = '0';
-                    setTimeout(() => preloader.remove(), 600);
-                }
-            }, 1000);
-        });
-
-        // --- NAVIGATION LOGIC ---
-        function renderNav() {
-            const navContainer = document.getElementById('main-nav');
-            navContainer.innerHTML = '';
-            publicMenu.forEach((item) => {
-                const a = document.createElement('div');
-                a.className = `nav-item ${item.id === 'home' ? 'active' : ''}`;
-                a.innerHTML = `
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg>
-                    <span>${item.label}</span>
-                `;
-                a.onclick = () => handleNavClick(item);
-                navContainer.appendChild(a);
-            });
-            // Tambahkan spasi dummy di akhir agar item terakhir bisa digeser ke tengah
-            const spacer = document.createElement('div');
-            spacer.style.minWidth = "20px";
-            spacer.style.flexShrink = "0";
-            navContainer.appendChild(spacer);
-        }
-
-        function handleNavClick(item) {
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            event.currentTarget.classList.add('active');
-            if (item.link) window.location.href = item.link;
-        }
-
-        // --- LOGIKA INTERAKSI ---
-        function handlePreviewClick(featureName, isRestricted) {
-            const modal = document.getElementById('preview-modal');
-            const title = document.getElementById('modal-title-display');
-            const text = document.getElementById('modal-text-display');
-            const btn = document.getElementById('modal-action-btn');
-            const icon = document.getElementById('modal-icon-display');
-
-            title.innerText = featureName;
-            
-            if (isRestricted) {
-                icon.innerText = '📡';
-                text.innerHTML = `Fitur <b>${featureName}</b> menggunakan sensor canggih (IoT).<br>Sistem berjalan 24/7 memantau kondisi real-time.<br><br><small style="color:#ef4444;">*Perlu Login untuk melihat detail data.</small>`;
-                btn.innerText = "Masuk";
-                btn.onclick = goToLogin;
-            } else {
-                icon.innerText = '⛓️';
-                text.innerHTML = `Akses publik untuk <b>${featureName}</b>. Data direnderkan secara umum, namun untuk kontrol penuh, silakan masuk.`;
-                btn.innerText = "Masuk";
-                btn.onclick = goToLogin;
-            }
-            
-            modal.classList.add('open');
-        }
-
-        function openLoginModal() {
-            const modal = document.getElementById('preview-modal');
-            document.getElementById('modal-title-display').innerText = "Akses Akun";
-            document.getElementById('modal-icon-display').innerText = "👋";
-            document.getElementById('modal-text-display').innerText = "Masuk untuk mengelola profil, akses monitoring IoT, dan statistik penjualan.";
-            document.getElementById('modal-action-btn').innerText = "Masuk Sekarang";
-            document.getElementById('modal-action-btn').onclick = goToLogin;
-            modal.classList.add('open');
-        }
-
-        function closeModal() {
-            document.getElementById('preview-modal').classList.remove('open');
-        }
-
-        function goToLogin() {
-            closeModal();
-            showToast("Mengalihkan...", "info");
-            setTimeout(() => {
-                window.location.href = 'login.html';
-            }, 1000);
-        }
-
-        // --- UTILS ---
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'toast';
-            let icon = type === 'success' ? '✅' : 'ℹ️';
-            toast.innerHTML = `<span>${icon}</span> ${message}`;
-            container.appendChild(toast);
-            setTimeout(() => toast.classList.add('show'), 10);
-            setTimeout(() => {
-                toast.classList.remove('show');
-                setTimeout(() => toast.remove(), 400);
-            }, 3000);
-        }
-
-        function toggleLike(btn) {
-            btn.style.transform = "scale(1.2) rotate(-15deg)";
-            setTimeout(() => {
-                btn.style.transform = "scale(1) rotate(0deg)";
-            }, 200);
-            if(btn.innerText === '❤️') {
-                btn.innerHTML = '❤️';
-            }
-        }
-
-        const modal = document.getElementById('preview-modal');
-        if(modal) {
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) closeModal();
-            });
-        }
-
-        // ============================================================
-        // LOGIKA WHATSAPP DIRECT
-        // ============================================================
-        
-        function openWhatsApp() {
-            // Encode pesan default
-            const encodedMessage = encodeURIComponent(WA_DEFAULT_MESSAGE);
-            // Buat URL WhatsApp
-            const waUrl = `https://wa.me/${WA_ADMIN_NUMBER}?text=${encodedMessage}`;
-            
-            // Buka di tab baru
-            window.open(waUrl, '_blank');
-            
-            // Log Activity
-            logAIActivity('click', 'whatsapp_widget_direct', { target: WA_ADMIN_NUMBER });
-        }
-
-        // ============================================================
-        // END OF WHATSAPP LOGIC
-        // ============================================================
+  <!-- WHATSAPP CONTACT -->
+  <a
+    class="whatsapp"
+    href="https://wa.me/628133039866"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Hubungi pengelola melalui WhatsApp">
+    ✆
+  </a>
 
 
-        // ============================================================
-        // BAGIAN TAMBAHAN AI (LOGGER)
-        // ============================================================
-        async function logAIActivity(actionType, targetElement, extraData = {}) {
-            try {
-                const { data: { user } } = await supabaseClient.auth.getUser();
-                let sessionId = localStorage.getItem('ngebel_session_id');
-                if (!sessionId) {
-                    sessionId = 'sess_' + Math.random().toString(36).substr(2, 9);
-                    localStorage.setItem('ngebel_session_id', sessionId);
-                }
-                const payload = {
-                    user_id: user ? user.id : null, 
-                    session_id: sessionId,         
-                    page_url: window.location.pathname, 
-                    action_type: actionType,       
-                    element_target: targetElement, 
-                    metadata: extraData            
-                };
-                await supabaseClient
-                    .from('user_analytics_logs')
-                    .insert([payload]);
-                console.log('🤖 AI Log:', actionType, targetElement);
-            } catch (error) {
-                console.warn('Gagal mencatat aktivitas AI:', error.message);
-            }
-        }
+  <script>
+    // MOBILE NAVIGATION
+    const menuToggle = document.getElementById('menuToggle');
+    const mainNav = document.getElementById('mainNav');
 
-        document.addEventListener('DOMContentLoaded', () => {
-            logAIActivity('view', 'page_load', { title: document.title, referrer: document.referrer });
-            const navItems = document.querySelectorAll('.nav-item');
-            navItems.forEach(item => {
-                item.addEventListener('click', (e) => {
-                    const label = item.querySelector('span') ? item.querySelector('span').innerText : 'Nav Item';
-                    logAIActivity('click', 'nav_menu', { menu_name: label });
-                });
-            });
-            const mainBtn = document.querySelector('.btn-primary');
-            if(mainBtn) {
-                mainBtn.addEventListener('click', () => {
-                    logAIActivity('click', 'hero_cta_button', { button_text: 'Jelajahi Potensi' });
-                });
-            }
-            const previewCards = document.querySelectorAll('.preview-card');
-            previewCards.forEach((card, index) => {
-                card.addEventListener('click', () => {
-                    const title = card.querySelector('h3') ? card.querySelector('h3').innerText : 'Unknown Card';
-                    logAIActivity('click', 'preview_card', { card_title: title, index: index });
-                });
-            });
-            const likeBtns = document.querySelectorAll('.btn-like');
-            likeBtns.forEach((btn, index) => {
-                btn.addEventListener('click', (e) => {
-                    const card = btn.closest('.preview-card');
-                    const title = card ? card.querySelector('h3').innerText : 'Unknown Item';
-                    logAIActivity('interaction', 'like_button', { item_title: title, interaction_type: 'like' });
-                });
-            });
-            const modalOverlay = document.getElementById('preview-modal');
-            if(modalOverlay) {
-                const observer = new MutationObserver((mutations) => {
-                    mutations.forEach((mutation) => {
-                        if (mutation.target.classList.contains('open')) {
-                            const title = document.getElementById('modal-title-display').innerText;
-                            logAIActivity('view', 'modal_open', { modal_title: title });
-                        }
-                    });
-                });
-                observer.observe(modalOverlay, { attributes: true, attributeFilter: ['class'] });
-            }
-        });
-    </script>
-    
+    menuToggle.addEventListener('click', function () {
+      const isOpen = mainNav.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', isOpen);
+      menuToggle.textContent = isOpen ? '✕' : '☰';
+    });
+
+    // Close menu after selecting a link
+    mainNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mainNav.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.textContent = '☰';
+      });
+    });
+
+    // CURRENT YEAR
+    document.getElementById('year').textContent =
+      new Date().getFullYear();
+  </script>
+
 </body>
 </html>
