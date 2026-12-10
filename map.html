@@ -18,14 +18,13 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
       --bg: #071a22;
       --bg-soft: #0b242d;
       --surface: #102c36;
-      --surface-light: #173943;
       --primary: #21c6b7;
       --cyan: #67e8f9;
       --gold: #e9c779;
@@ -40,6 +39,7 @@
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html {
@@ -48,10 +48,11 @@
     }
 
     body {
-      font-family: 'DM Sans', sans-serif;
       background: var(--bg);
       color: var(--white);
+      font-family: 'DM Sans', sans-serif;
       line-height: 1.7;
+      overflow-x: hidden;
     }
 
     a {
@@ -68,9 +69,7 @@
       margin: auto;
     }
 
-    /* =================================
-       HEADER — IDENTITAS UTAMA NGEBEL
-    ================================= */
+    /* HEADER — MASTER THEME */
 
     .header {
       position: sticky;
@@ -85,8 +84,8 @@
     .header-inner {
       min-height: 76px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 25px;
     }
 
@@ -97,6 +96,8 @@
       flex-shrink: 0;
     }
 
+    /* LOGO N — SAMA PERSIS DENGAN ABOUT */
+
     .brand-mark {
       width: 39px;
       height: 39px;
@@ -106,7 +107,9 @@
       border-radius: 12px;
       color: var(--primary);
       background: rgba(33,198,183,.08);
-      font: 800 21px 'Outfit', sans-serif;
+      font-family: 'Outfit', sans-serif;
+      font-size: 21px;
+      font-weight: 800;
       position: relative;
       overflow: hidden;
     }
@@ -117,21 +120,20 @@
       inset: -50%;
       background: conic-gradient(
         transparent,
-        transparent,
-        rgba(33,198,183,.4),
-        transparent
+        rgba(103,232,249,.45),
+        transparent 35%
       );
       animation: logoSpin 5s linear infinite;
-    }
-
-    @keyframes logoSpin {
-      to { transform: rotate(360deg); }
+      pointer-events: none;
     }
 
     .brand-name {
-      font: 800 21px 'Outfit', sans-serif;
+      font-family: 'Outfit', sans-serif;
+      font-size: 21px;
+      font-weight: 800;
       letter-spacing: 1px;
       color: var(--white);
+      line-height: 1.2;
     }
 
     .brand-sub {
@@ -141,12 +143,12 @@
       letter-spacing: 2px;
       text-transform: uppercase;
       margin-top: -3px;
+      white-space: nowrap;
     }
 
     .nav {
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 25px;
     }
 
@@ -154,7 +156,7 @@
       color: #b8cbd0;
       font-size: 13px;
       font-weight: 600;
-      transition: .2s;
+      transition: .25s;
     }
 
     .nav a:hover,
@@ -163,72 +165,111 @@
     }
 
     .tech-button {
+      position: relative;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 10px;
       padding: 11px 18px;
+      border: 1px solid rgba(33,198,183,.55);
       border-radius: 12px;
-      background: linear-gradient(135deg,var(--primary),var(--cyan));
-      color: #06232b;
+      color: #061c22;
+      background: linear-gradient(120deg, var(--primary), var(--cyan));
       font-size: 12px;
       font-weight: 800;
-      transition: .25s;
       white-space: nowrap;
+      transition: .3s;
+      box-shadow: 0 0 20px rgba(33,198,183,.12);
     }
 
     .tech-button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(33,198,183,.2);
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px rgba(33,198,183,.3);
     }
 
     .button-icon {
+      display: inline-grid;
+      place-items: center;
       width: 21px;
       height: 21px;
-      display: grid;
-      place-items: center;
+      border: 1px solid rgba(5,35,41,.35);
       border-radius: 50%;
-      background: rgba(0,0,0,.12);
+      font-size: 13px;
+      transition: transform .6s ease;
+    }
+
+    .tech-button:hover .button-icon {
+      transform: rotate(360deg);
     }
 
     .menu-toggle {
       display: none;
       background: none;
       border: 1px solid var(--border);
-      color: var(--white);
+      color: white;
       border-radius: 10px;
       padding: 9px 12px;
-      font-size: 18px;
       cursor: pointer;
     }
 
-    /* =================================
-       HERO
-    ================================= */
+    /* HERO */
 
     .hero {
-      padding: 75px 0 45px;
+      position: relative;
+      padding: 80px 0 65px;
+      overflow: hidden;
       background:
-        radial-gradient(
-          ellipse at 80% 10%,
-          rgba(33,198,183,.12),
-          transparent 35%
-        ),
-        linear-gradient(180deg,var(--bg-soft),var(--bg));
+        radial-gradient(circle at 80% 15%, rgba(33,198,183,.15), transparent 35%),
+        radial-gradient(circle at 10% 100%, rgba(103,232,249,.07), transparent 35%),
+        linear-gradient(120deg, #0b242d, #071a22);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .12;
+      background-image:
+        linear-gradient(rgba(103,232,249,.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(103,232,249,.2) 1px, transparent 1px);
+      background-size: 65px 65px;
+      mask-image: linear-gradient(90deg, black, transparent 85%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
     }
 
     .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
       color: var(--primary);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 2.5px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
       text-transform: uppercase;
-      margin-bottom: 15px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--primary);
     }
 
     .hero h1 {
-      font: 800 clamp(2.5rem,6vw,4rem)/1.1 'Outfit',sans-serif;
-      letter-spacing: -1.8px;
-      margin-bottom: 17px;
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(38px, 5vw, 58px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -2px;
+      margin-bottom: 18px;
     }
 
     .hero h1 span {
@@ -241,12 +282,10 @@
       font-size: 15px;
     }
 
-    /* =================================
-       MAP SECTION
-    ================================= */
+    /* MAP SECTION */
 
     .map-section {
-      padding: 30px 0 75px;
+      padding: 55px 0 75px;
     }
 
     .map-toolbar {
@@ -259,7 +298,8 @@
     }
 
     .map-heading h2 {
-      font: 700 22px 'Outfit',sans-serif;
+      font-family: 'Outfit', sans-serif;
+      font-size: 22px;
     }
 
     .map-heading p {
@@ -335,12 +375,10 @@
       font-size: 12px;
     }
 
-    /* =================================
-       LOCATION DIRECTORY
-    ================================= */
+    /* LOCATION DIRECTORY */
 
     .directory {
-      padding: 70px 0;
+      padding: 80px 0;
       background: var(--bg-soft);
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
@@ -348,15 +386,17 @@
 
     .section-label {
       color: var(--primary);
-      font-size: 11px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 700;
       letter-spacing: 2px;
       text-transform: uppercase;
-      margin-bottom: 9px;
+      margin-bottom: 14px;
     }
 
     .section-title {
-      font: 700 clamp(1.8rem,4vw,2.5rem) 'Outfit',sans-serif;
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -1.5px;
       margin-bottom: 12px;
     }
 
@@ -396,11 +436,11 @@
     .location-grid {
       display: grid;
       grid-template-columns: repeat(3,1fr);
-      gap: 15px;
+      gap: 18px;
     }
 
     .location-card {
-      padding: 21px;
+      padding: 24px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 17px;
@@ -417,26 +457,27 @@
     }
 
     .location-icon {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       display: grid;
       place-items: center;
-      border-radius: 12px;
+      border-radius: 13px;
       background: rgba(33,198,183,.10);
       border: 1px solid rgba(33,198,183,.12);
       font-size: 20px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .location-card h3 {
-      font: 600 17px 'Outfit',sans-serif;
-      margin-bottom: 6px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      margin-bottom: 7px;
     }
 
     .location-card p {
       color: var(--muted);
-      font-size: 12px;
-      min-height: 46px;
+      font-size: 13px;
+      min-height: 48px;
       margin-bottom: 15px;
     }
 
@@ -450,35 +491,30 @@
       color: var(--cyan);
     }
 
-    /* =================================
-       INFORMATION
-    ================================= */
+    /* INFORMATION */
 
     .info-section {
-      padding: 75px 0;
+      padding: 80px 0;
     }
 
     .info-panel {
-      padding: 34px;
+      padding: 38px;
       border: 1px solid rgba(33,198,183,.2);
       border-radius: var(--radius);
       background:
-        radial-gradient(
-          circle at 90% 10%,
-          rgba(33,198,183,.10),
-          transparent 35%
-        ),
+        radial-gradient(circle at 90% 10%, rgba(33,198,183,.10), transparent 35%),
         var(--surface);
     }
 
     .info-panel h2 {
-      font: 700 25px 'Outfit',sans-serif;
-      margin-bottom: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 27px;
+      margin-bottom: 14px;
     }
 
     .info-panel p {
       color: var(--muted);
-      font-size: 13px;
+      font-size: 14px;
       max-width: 800px;
       margin-bottom: 12px;
     }
@@ -493,77 +529,64 @@
       border-radius: 0 9px 9px 0;
     }
 
-    /* =================================
-       FOOTER — IDENTITAS UTAMA NGEBEL
-    ================================= */
+    /* FOOTER — MASTER THEME */
 
-    .footer {
-      padding: 55px 0 25px;
-      background: #06171e;
+    footer {
+      background: #041219;
       border-top: 1px solid var(--border);
+      padding: 65px 0 25px;
     }
 
     .footer-grid {
       display: grid;
       grid-template-columns: 1.5fr 1fr 1fr;
-      gap: 45px;
-      padding-bottom: 38px;
+      gap: 55px;
+      padding-bottom: 45px;
     }
 
-    .footer-brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      margin-bottom: 17px;
-    }
-
-    .footer-description {
+    .footer-about p {
+      max-width: 380px;
       color: var(--muted);
-      font-size: 12px;
-      max-width: 340px;
-      line-height: 1.8;
+      font-size: 13px;
+      margin-top: 18px;
     }
 
-    .footer-heading {
-      color: var(--white);
-      font: 700 14px 'Outfit',sans-serif;
-      margin-bottom: 15px;
+    .footer-column h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      margin-bottom: 18px;
     }
 
-    .footer-links {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .footer-links a {
+    .footer-column a {
+      display: block;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 13px;
+      margin: 10px 0;
       transition: .2s;
     }
 
-    .footer-links a:hover {
+    .footer-column a:hover {
       color: var(--primary);
     }
 
     .footer-bottom {
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
       flex-wrap: wrap;
-    }
-
-    .footer-bottom p {
-      color: var(--muted);
+      gap: 12px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      color: #718890;
       font-size: 11px;
     }
 
-    /* =================================
-       RESPONSIVE
-    ================================= */
+    /* ANIMATION */
+
+    @keyframes logoSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* RESPONSIVE */
 
     @media(max-width:900px) {
       .nav {
@@ -579,7 +602,7 @@
       }
 
       .footer-grid {
-        gap: 25px;
+        gap: 30px;
       }
     }
 
@@ -617,7 +640,7 @@
       .nav a {
         padding: 12px 5px;
         border-bottom: 1px solid var(--border);
-        font-size: 13px;
+        font-size: 14px;
       }
 
       .header-action {
@@ -625,15 +648,16 @@
       }
 
       .hero {
-        padding: 60px 0 35px;
+        padding: 65px 0 50px;
       }
 
       .hero h1 {
-        letter-spacing: -1px;
+        font-size: clamp(37px, 10vw, 52px);
+        letter-spacing: -1.5px;
       }
 
       .map-section {
-        padding-top: 25px;
+        padding-top: 35px;
       }
 
       .map-frame {
@@ -649,12 +673,12 @@
       }
 
       .info-panel {
-        padding: 24px;
+        padding: 27px 23px;
       }
 
       .footer-grid {
         grid-template-columns: 1fr 1fr;
-        gap: 30px 20px;
+        gap: 35px 20px;
       }
 
       .footer-about {
@@ -693,7 +717,7 @@
       *::before,
       *::after {
         scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
+        animation: none !important;
         transition-duration: .01ms !important;
       }
     }
@@ -743,7 +767,8 @@
 
   <!-- HERO -->
   <section class="hero">
-    <div class="container">
+    <div class="container hero-content">
+
       <div class="eyebrow">Digital Tourism Map</div>
 
       <h1>
@@ -756,6 +781,7 @@
         dan gunakan navigasi digital untuk merencanakan perjalanan
         di Ponorogo, Jawa Timur.
       </p>
+
     </div>
   </section>
 
@@ -947,13 +973,13 @@
 </main>
 
 <!-- FOOTER -->
-<footer class="footer">
+<footer>
   <div class="container">
 
     <div class="footer-grid">
 
       <div class="footer-about">
-        <a href="index.html" class="footer-brand brand">
+        <a href="index.html" class="brand" aria-label="Ngebel Beranda">
           <div class="brand-mark">N</div>
           <div>
             <div class="brand-name">NGEBEL</div>
@@ -961,42 +987,39 @@
           </div>
         </a>
 
-        <p class="footer-description">
-          Portal digital untuk mengenal keindahan alam, destinasi wisata,
-          budaya, dan potensi lokal Telaga Ngebel, Ponorogo.
+        <p>
+          Portal digital untuk mengenal keindahan alam,
+          destinasi wisata, budaya, dan potensi lokal
+          Telaga Ngebel, Ponorogo.
         </p>
       </div>
 
-      <div>
-        <h3 class="footer-heading">Explore</h3>
-        <div class="footer-links">
-          <a href="explore.html">Destinasi</a>
-          <a href="map.html">Peta Wisata</a>
-          <a href="panduan.html">Panduan</a>
-        </div>
+      <div class="footer-column">
+        <h4>Explore</h4>
+        <a href="explore.html">Destinasi</a>
+        <a href="map.html">Peta Wisata</a>
+        <a href="panduan.html">Panduan</a>
       </div>
 
-      <div>
-        <h3 class="footer-heading">Informasi</h3>
-        <div class="footer-links">
-          <a href="about.html">Tentang Ngebel</a>
-          <a href="contact.html">Kontak</a>
-          <a href="https://app.ngebel.com">Portal Sistem ↗</a>
-        </div>
+      <div class="footer-column">
+        <h4>Informasi</h4>
+        <a href="about.html">Tentang Ngebel</a>
+        <a href="contact.html">Kontak</a>
+        <a href="https://app.ngebel.com">Portal Sistem</a>
       </div>
 
     </div>
 
     <div class="footer-bottom">
-      <p>© <span id="year"></span> NGEBEL. All rights reserved.</p>
-      <p>Built for the future of local tourism.</p>
+      <span>© <span id="year"></span> NGEBEL. All rights reserved.</span>
+      <span>Built for the future of local tourism.</span>
     </div>
 
   </div>
 </footer>
 
 <script>
-  // Mobile navigation
+  // MOBILE NAVIGATION
   const menuToggle = document.getElementById('menuToggle');
   const mainNav = document.getElementById('mainNav');
 
@@ -1004,6 +1027,10 @@
     const isOpen = mainNav.classList.toggle('open');
 
     menuToggle.setAttribute('aria-expanded', isOpen);
+    menuToggle.setAttribute(
+      'aria-label',
+      isOpen ? 'Tutup navigasi' : 'Buka navigasi'
+    );
     menuToggle.textContent = isOpen ? '✕' : '☰';
   });
 
@@ -1011,11 +1038,12 @@
     link.addEventListener('click', () => {
       mainNav.classList.remove('open');
       menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Buka navigasi');
       menuToggle.textContent = '☰';
     });
   });
 
-  // Filter direktori lokasi
+  // FILTER DIREKTORI LOKASI
   const filterButtons = document.querySelectorAll('.filter-btn');
   const locationCards = document.querySelectorAll('.location-card');
 
@@ -1032,13 +1060,15 @@
       button.setAttribute('aria-pressed', 'true');
 
       locationCards.forEach(card => {
-        card.hidden = filter !== 'all' && card.dataset.category !== filter;
+        card.hidden = filter !== 'all' &&
+          card.dataset.category !== filter;
       });
     });
   });
 
-  // Tahun otomatis pada footer
-  document.getElementById('year').textContent = new Date().getFullYear();
+  // CURRENT YEAR
+  document.getElementById('year').textContent =
+    new Date().getFullYear();
 </script>
 
 </body>
