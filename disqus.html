@@ -1,0 +1,79 @@
+
+<!-- NGEBEL DISQUS DISCUSSION -->
+<section class="ngebel-discussion" id="ngebel-discussion">
+  <div class="discussion-heading">
+    <div>
+      <span class="discussion-label">KOMUNITAS NGEBEL</span>
+      <h2>Diskusi & Komentar</h2>
+      <p>Bagikan pendapat, pertanyaan, dan pengalaman Anda.</p>
+    </div>
+  </div>
+
+  <div id="disqus_thread"></div>
+</section>
+
+<style>
+.ngebel-discussion {
+  width: 100%;
+  max-width: 100%;
+  margin: 32px auto;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e5ecec;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+.discussion-heading {
+  margin-bottom: 24px;
+}
+.discussion-label {
+  color: #0d9488;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+.discussion-heading h2 {
+  margin: 8px 0;
+  color: #123b3b;
+  font-size: 24px;
+}
+.discussion-heading p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#disqus_thread {
+  min-height: 200px;
+}
+</style>
+
+<script>
+(function () {
+  const shortname = "ngebel-com";
+  const canonical = document.querySelector(
+    'link[rel="canonical"]'
+  );
+
+  const pageUrl = canonical
+    ? canonical.href
+    : window.location.origin + window.location.pathname;
+
+  const pageIdentifier =
+    "ngebel:" + window.location.pathname.replace(/\/+$/, "");
+
+  window.disqus_config = function () {
+    this.page.url = pageUrl;
+    this.page.identifier = pageIdentifier;
+    this.page.title = document.title;
+  };
+
+  if (!document.getElementById("dsq-embed-script")) {
+    const script = document.createElement("script");
+    script.id = "dsq-embed-script";
+    script.src = "https://" + shortname + ".disqus.com/embed.js";
+    script.async = true;
+    script.setAttribute("data-timestamp", Date.now());
+    document.body.appendChild(script);
+  }
+})();
+</script>
