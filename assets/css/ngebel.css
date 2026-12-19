@@ -183,3 +183,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm);min-width:5
 @media (max-width:1180px){.site-nav a,.nav-drop>button{padding:.9rem .75rem}}
 .site-nav a.eco-card{white-space:normal}
 .eco-desc,.eco-name{overflow-wrap:anywhere}
+
+/* Submenu Bisnis (Direktori Usaha, Pasang Iklan, Portal Mitra) terbuka ke arah kanan */
+@media (min-width:1181px){
+  .nav-drop>.drop-menu:not(.eco-menu){left:0;right:auto}
+}
