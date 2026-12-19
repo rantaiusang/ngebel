@@ -17,18 +17,35 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="assets/css/ngebel.css">
+  <link rel="stylesheet" href="assets/css/ngebel.css?v=20261219b">
+  <style id="hdr-fix">
+/* Header seragam dengan beranda: logo kiri, tombol menu kanan */
+.site-header{position:sticky;top:0;z-index:1000;background:rgba(7,26,34,.90);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.10)}
+.site-header .site-header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px;width:min(1180px,calc(100% - 2rem));margin-inline:auto}
+.site-header .brand{display:flex;align-items:center;gap:11px;flex-shrink:0;text-decoration:none;color:inherit}
+.site-header .brand-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(33,198,183,.5);border-radius:12px;color:#21c6b7;background:rgba(33,198,183,.08);font:800 21px 'Outfit',sans-serif;position:relative;overflow:hidden}
+.site-header .brand-name{font:800 21px/1.2 'Outfit',sans-serif;letter-spacing:1px}
+.site-header .brand-sub{display:block;color:#9bb1b8;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-top:-3px}
+.site-header .site-menu-toggle{display:none;margin-left:auto;min-width:44px;min-height:44px;background:none;border:1px solid rgba(255,255,255,.10);color:#f3f8f8;border-radius:12px;font-size:1.2rem;cursor:pointer;place-items:center}
+.site-header .site-nav{display:flex;align-items:center;margin-left:auto}
+@media (max-width:1180px){
+  .site-header .site-menu-toggle{display:inline-grid}
+  .site-header .site-nav{display:none;position:absolute;top:76px;left:0;right:0;margin:0;flex-direction:column;align-items:stretch;background:#071a22;border-bottom:1px solid rgba(255,255,255,.10);padding:.75rem 1rem 1.25rem;max-height:calc(100vh - 76px);overflow-y:auto}
+  .site-header .site-nav.open{display:flex}
+}
+@media (min-width:1181px){.nav-drop>.drop-menu:not(.eco-menu){left:0;right:auto}}
+</style>
   
 </head>
 <body class="ngebel">
   <a href="#main" class="sr-only">Lewati ke konten</a>
   <header class="site-header">
-    <div class="container header-inner">
+    <div class="container site-header-inner">
       <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
         <div class="brand-mark">N</div>
         <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
       </a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
+      <button class="site-menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
       <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
         <a href="index.html">Beranda</a>
         <a href="explore.html">Destinasi</a>
@@ -40,6 +57,13 @@
             <a href="bisnis.html">Direktori Usaha<small>Temukan penginapan, kuliner, dan jasa lokal</small></a>
             <a href="pasang-iklan.html">Pasang Iklan<small>Promosikan usaha Anda ke pengunjung Ngebel</small></a>
             <a href="portal-mitra.html" aria-current="page">Portal Mitra<small>Kelola bisnis, iklan, dan pembayaran</small></a>
+          </div>
+        </div>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Digital Ekosistem</button>
+          <div class="drop-menu eco-menu">
+            <p class="eco-title">Platform digital NGEBEL</p>
+            <div class="eco-grid" id="ecoGrid"></div>
           </div>
         </div>
         <a href="about.html">Tentang</a>
@@ -82,7 +106,8 @@
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js"></script>
+  <script src="assets/js/ngebel.js?v=20261219"></script>
+  <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
 
 (function(){
