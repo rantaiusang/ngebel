@@ -6,14 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#071a22">
 
-  <title>Kontak Ngebel | Hubungi Kami</title>
-  <meta name="description" content="Hubungi Ngebel untuk pertanyaan, informasi, kerja sama, dan masukan terkait pengembangan gerbang digital wisata Telaga Ngebel, Ponorogo.">
+  <title>Kontak NGEBEL | Hubungi Kami</title>
+  <meta name="description" content="Hubungi NGEBEL untuk pertanyaan, informasi wisata, kerja sama, dan masukan terkait pengembangan gerbang digital wisata Telaga Ngebel, Ponorogo.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://ngebel.vercel.app/contact.html">
 
-  <meta property="og:title" content="Kontak Ngebel">
-  <meta property="og:description" content="Hubungi Ngebel untuk informasi dan komunikasi seputar kawasan wisata Telaga Ngebel.">
+  <meta property="og:title" content="Kontak NGEBEL | Hubungi Kami">
+  <meta property="og:description" content="Terhubung dengan NGEBEL untuk informasi, komunikasi, dan peluang kerja sama di kawasan Telaga Ngebel.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ngebel.vercel.app/contact.html">
   <meta property="og:image" content="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,341 +22,321 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/css/ngebel.css?v=20261219b">
-  <style id="hdr-fix">
-/* Header seragam dengan beranda: logo kiri, tombol menu kanan */
-.site-header{position:sticky;top:0;z-index:1000;background:rgba(7,26,34,.90);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.10)}
-.site-header .site-header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px;width:min(1180px,calc(100% - 2rem));margin-inline:auto}
-.site-header .brand{display:flex;align-items:center;gap:11px;flex-shrink:0;text-decoration:none;color:inherit}
-.site-header .brand-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(33,198,183,.5);border-radius:12px;color:#21c6b7;background:rgba(33,198,183,.08);font:800 21px 'Outfit',sans-serif;position:relative;overflow:hidden}
-.site-header .brand-name{font:800 21px/1.2 'Outfit',sans-serif;letter-spacing:1px}
-.site-header .brand-sub{display:block;color:#9bb1b8;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-top:-3px}
-.site-header .site-menu-toggle{display:none;margin-left:auto;min-width:44px;min-height:44px;background:none;border:1px solid rgba(255,255,255,.10);color:#f3f8f8;border-radius:12px;font-size:1.2rem;cursor:pointer;place-items:center}
-.site-header .site-nav{display:flex;align-items:center;margin-left:auto}
-@media (max-width:1180px){
-  .site-header .site-menu-toggle{display:inline-grid}
-  .site-header .site-nav{display:none;position:absolute;top:76px;left:0;right:0;margin:0;flex-direction:column;align-items:stretch;background:#071a22;border-bottom:1px solid rgba(255,255,255,.10);padding:.75rem 1rem 1.25rem;max-height:calc(100vh - 76px);overflow-y:auto}
-  .site-header .site-nav.open{display:flex}
-}
-@media (min-width:1181px){.nav-drop>.drop-menu:not(.eco-menu){left:0;right:auto}}
-</style>
+
   <style>
-    :root {
-      --bg: #071a22;
-      --bg-soft: #0b242d;
-      --surface: #102c36;
-      --primary: #21c6b7;
-      --cyan: #67e8f9;
-      --gold: #e9c779;
-      --white: #f3f8f8;
-      --muted: #9bb1b8;
-      --border: rgba(255,255,255,.10);
-      --container: 1180px;
-      --radius: 22px;
+    /* =========================================
+       NGEBEL CONTACT PAGE
+       ========================================= */
+
+    .contact-page {
+      --cp-bg: #071a22;
+      --cp-bg-soft: #0b242d;
+      --cp-surface: #102c36;
+      --cp-primary: #21c6b7;
+      --cp-cyan: #67e8f9;
+      --cp-gold: #e9c779;
+      --cp-white: #f3f8f8;
+      --cp-muted: #9bb1b8;
+      --cp-border: rgba(255,255,255,.10);
+
+      color: var(--cp-white);
+      background: var(--cp-bg);
+      overflow: hidden;
     }
 
-    * {
+    .contact-page *,
+    .contact-page *::before,
+    .contact-page *::after {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--bg);
-      color: var(--white);
-      line-height: 1.7;
-      overflow-x: hidden;
-    }
-
-    a {
-      color: inherit;
+    .contact-page a {
       text-decoration: none;
     }
 
-    button, input, select, textarea {
-      font: inherit;
-    }
-
-    .container {
-      width: min(var(--container), calc(100% - 40px));
-      margin: auto;
+    .contact-container {
+      width: min(1180px, calc(100% - 40px));
+      margin-inline: auto;
     }
 
     /* HEADER */
 
-    .header {
+    .site-header {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: rgba(7,26,34,.88);
+      z-index: 1000;
+      background: rgba(7,26,34,.92);
       backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,255,255,.10);
     }
 
-    .header-inner {
-      min-height: 76px;
+    .site-header .site-header-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 25px;
+      gap: 1rem;
+      min-height: 76px;
+      width: min(1180px, calc(100% - 2rem));
+      margin-inline: auto;
     }
 
-    .brand {
+    .site-header .brand {
       display: flex;
       align-items: center;
       gap: 11px;
       flex-shrink: 0;
+      text-decoration: none;
+      color: inherit;
     }
 
-    .brand-mark {
+    .site-header .brand-mark {
       width: 39px;
       height: 39px;
       display: grid;
       place-items: center;
       border: 1px solid rgba(33,198,183,.5);
       border-radius: 12px;
-      color: var(--primary);
+      color: #21c6b7;
       background: rgba(33,198,183,.08);
-      font-family: 'Outfit', sans-serif;
-      font-size: 21px;
-      font-weight: 800;
-      position: relative;
-      overflow: hidden;
+      font: 800 21px 'Outfit', sans-serif;
     }
 
-    .brand-mark::after {
-      content: "";
-      position: absolute;
-      inset: -50%;
-      background: conic-gradient(
-        transparent,
-        rgba(103,232,249,.45),
-        transparent 35%
-      );
-      animation: logoSpin 5s linear infinite;
-    }
-
-    @keyframes logoSpin {
-      to { transform: rotate(360deg); }
-    }
-
-    .brand-name {
-      font-family: 'Outfit', sans-serif;
-      font-size: 21px;
-      font-weight: 800;
+    .site-header .brand-name {
+      font: 800 21px/1.2 'Outfit', sans-serif;
       letter-spacing: 1px;
-      line-height: 1;
-      white-space: nowrap;
     }
 
-    .brand-sub {
+    .site-header .brand-sub {
       display: block;
-      color: var(--muted);
+      color: #9bb1b8;
       font-size: 9px;
       letter-spacing: 2px;
       text-transform: uppercase;
-      margin-top: 5px;
-      white-space: nowrap;
+      margin-top: -3px;
     }
 
-    .nav {
+    .site-header .site-menu-toggle {
+      display: none;
+      margin-left: auto;
+      min-width: 44px;
+      min-height: 44px;
+      background: none;
+      border: 1px solid rgba(255,255,255,.12);
+      color: #f3f8f8;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      place-items: center;
+    }
+
+    .site-header .site-nav {
       display: flex;
       align-items: center;
-      gap: 25px;
+      margin-left: auto;
     }
 
-    .nav a {
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      transition: color .2s;
+    .site-header .site-nav > a[aria-current="page"] {
+      color: #21c6b7;
     }
 
-    .nav a:hover,
-    .nav a.active {
-      color: var(--primary);
+    .site-header .site-menu-toggle:focus-visible,
+    .site-header .site-nav a:focus-visible,
+    .site-header .site-nav button:focus-visible {
+      outline: 2px solid #67e8f9;
+      outline-offset: 4px;
     }
 
-    .tech-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 11px 18px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--cyan));
-      color: #06252b;
-      font-size: 12px;
-      font-weight: 800;
-      transition: .25s;
-      white-space: nowrap;
+    @media (max-width: 1180px) {
+      .site-header .site-menu-toggle {
+        display: inline-grid;
+      }
+
+      .site-header .site-nav {
+        display: none;
+        position: absolute;
+        top: 76px;
+        left: 0;
+        right: 0;
+        margin: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background: #071a22;
+        border-bottom: 1px solid rgba(255,255,255,.10);
+        padding: .75rem 1rem 1.25rem;
+        max-height: calc(100vh - 76px);
+        overflow-y: auto;
+      }
+
+      .site-header .site-nav.open {
+        display: flex;
+      }
     }
 
-    .tech-button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(33,198,183,.2);
-    }
-
-    .button-icon {
-      width: 21px;
-      height: 21px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: rgba(0,0,0,.12);
-    }
-
-    .menu-toggle {
-      display: none;
-      width: 42px;
-      height: 42px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      color: var(--white);
-      font-size: 20px;
-      cursor: pointer;
+    @media (min-width: 1181px) {
+      .site-header .nav-drop > .drop-menu:not(.eco-menu) {
+        left: 0;
+        right: auto;
+      }
     }
 
     /* HERO */
 
-    .hero {
+    .contact-hero {
       position: relative;
-      min-height: 420px;
+      min-height: 460px;
       display: flex;
       align-items: center;
       overflow: hidden;
+      isolation: isolate;
       background:
-        linear-gradient(90deg, rgba(4,17,24,.94), rgba(4,17,24,.75)),
-        url('https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp') center/cover no-repeat;
+        linear-gradient(
+          90deg,
+          rgba(4,17,24,.96) 0%,
+          rgba(4,17,24,.84) 52%,
+          rgba(4,17,24,.62) 100%
+        ),
+        url("https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp")
+        center 48% / cover no-repeat;
     }
 
-    .hero::before,
-    .hero::after {
+    .contact-hero::before {
       content: "";
       position: absolute;
-      border: 1px solid rgba(33,198,183,.13);
+      width: 520px;
+      height: 520px;
+      right: -150px;
+      top: -210px;
+      border: 1px solid rgba(33,198,183,.16);
       border-radius: 50%;
+      z-index: -1;
       pointer-events: none;
     }
 
-    .hero::before {
-      width: 480px;
-      height: 480px;
-      right: -100px;
-      top: -170px;
+    .contact-hero::after {
+      content: "";
+      position: absolute;
+      width: 370px;
+      height: 370px;
+      right: -70px;
+      top: -135px;
+      border: 1px solid rgba(103,232,249,.12);
+      border-radius: 50%;
+      z-index: -1;
+      pointer-events: none;
     }
 
-    .hero::after {
-      width: 330px;
-      height: 330px;
-      right: -25px;
-      top: -95px;
-    }
-
-    .hero-content {
+    .contact-hero-content {
+      max-width: 760px;
+      padding: 90px 0 100px;
       position: relative;
       z-index: 2;
-      max-width: 720px;
-      padding: 85px 0 100px;
     }
 
-    .eyebrow {
+    .contact-eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 9px;
       padding: 8px 14px;
-      border: 1px solid rgba(33,198,183,.3);
+      border: 1px solid rgba(33,198,183,.30);
       border-radius: 50px;
-      background: rgba(11,36,45,.65);
-      color: var(--cyan);
+      background: rgba(11,36,45,.72);
+      color: var(--cp-cyan);
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
       text-transform: uppercase;
     }
 
-    .eyebrow::before {
+    .contact-eyebrow::before {
       content: "";
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--primary);
+      background: var(--cp-primary);
+      box-shadow: 0 0 12px rgba(33,198,183,.7);
     }
 
-    .hero h1 {
+    .contact-hero h1 {
       font: 800 clamp(2.8rem, 7vw, 5rem)/1.05 'Outfit', sans-serif;
       letter-spacing: -2.5px;
       margin: 25px 0 20px;
+      color: var(--cp-white);
     }
 
-    .hero h1 span {
-      color: var(--primary);
+    .contact-hero h1 span {
+      color: var(--cp-primary);
     }
 
-    .hero p {
-      max-width: 570px;
+    .contact-hero p {
+      max-width: 590px;
       color: #c3d6dc;
-      font-size: 1.02rem;
+      font-size: 1rem;
+      line-height: 1.85;
     }
 
-    .hero-actions {
+    .contact-hero-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 13px;
       margin-top: 30px;
     }
 
-    .btn {
+    .contact-btn {
       display: inline-flex;
       justify-content: center;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
+      min-height: 47px;
       padding: 13px 21px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 800;
-      transition: .25s;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
       cursor: pointer;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--cyan));
+    .contact-btn-primary {
+      background: linear-gradient(135deg, var(--cp-primary), var(--cp-cyan));
       color: #06252b;
+      border: 1px solid transparent;
     }
 
-    .btn-primary:hover {
+    .contact-btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(33,198,183,.2);
+      box-shadow: 0 9px 25px rgba(33,198,183,.2);
     }
 
-    .btn-outline {
+    .contact-btn-outline {
       border: 1px solid rgba(255,255,255,.25);
-      color: var(--white);
+      color: var(--cp-white);
       background: rgba(255,255,255,.05);
     }
 
-    .btn-outline:hover {
-      border-color: var(--primary);
-      color: var(--primary);
+    .contact-btn-outline:hover {
+      border-color: var(--cp-primary);
+      color: var(--cp-cyan);
+      transform: translateY(-2px);
     }
 
-    /* GENERAL SECTION */
-
-    .section {
-      padding: 80px 0;
+    .contact-btn:focus-visible {
+      outline: 2px solid var(--cp-cyan);
+      outline-offset: 4px;
     }
 
-    .section-heading {
-      margin-bottom: 30px;
+    /* SECTION */
+
+    .contact-section {
+      padding: 82px 0;
+      background: var(--cp-bg);
     }
 
-    .section-label {
-      color: var(--primary);
+    .contact-section-heading {
+      margin-bottom: 32px;
+    }
+
+    .contact-section-label {
+      color: var(--cp-primary);
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 2px;
@@ -363,23 +344,21 @@
       margin-bottom: 10px;
     }
 
-    .section-heading h2 {
-      font: 700 clamp(1.8rem, 4vw, 2.7rem)/1.15 'Outfit', sans-serif;
+    .contact-section-heading h2 {
+      font: 700 clamp(1.8rem, 4vw, 2.7rem)/1.2 'Outfit', sans-serif;
       letter-spacing: -1px;
+      color: var(--cp-white);
     }
 
-    .section-heading p {
-      max-width: 650px;
-      color: var(--muted);
+    .contact-section-heading p {
+      max-width: 680px;
+      color: var(--cp-muted);
       font-size: .94rem;
+      line-height: 1.8;
       margin-top: 12px;
     }
 
     /* CONTACT GRID */
-
-    .contact-section {
-      background: var(--bg);
-    }
 
     .contact-grid {
       display: grid;
@@ -389,96 +368,124 @@
     }
 
     .contact-card {
-      padding: 32px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface);
+      min-width: 0;
+      padding: 34px;
+      border: 1px solid var(--cp-border);
+      border-radius: 22px;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.025), transparent 45%),
+        var(--cp-surface);
     }
 
     .contact-card h3,
     .contact-info h3 {
-      font: 700 1.45rem 'Outfit', sans-serif;
-      margin-bottom: 8px;
+      font: 700 1.5rem 'Outfit', sans-serif;
+      color: var(--cp-white);
+      margin-bottom: 9px;
     }
 
     .contact-card > p {
-      color: var(--muted);
+      color: var(--cp-muted);
       font-size: .88rem;
-      margin-bottom: 25px;
+      line-height: 1.8;
+      margin-bottom: 27px;
     }
 
     /* FORM */
 
-    .form-group {
-      margin-bottom: 19px;
+    .contact-form-group {
+      margin-bottom: 20px;
     }
 
-    .form-group label {
+    .contact-form-group label {
       display: block;
       color: #dce9ed;
       font-size: .85rem;
-      font-weight: 600;
-      margin-bottom: 8px;
+      font-weight: 700;
+      margin-bottom: 9px;
     }
 
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
+    .contact-form-group input,
+    .contact-form-group select,
+    .contact-form-group textarea {
+      display: block;
       width: 100%;
+      min-height: 48px;
       padding: 13px 15px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255,255,255,.12);
       border-radius: 11px;
       background: #0b242d;
-      color: var(--white);
+      color: var(--cp-white);
       outline: none;
-      font-size: .9rem;
-      transition: border-color .2s, box-shadow .2s;
+      font: 400 .9rem 'DM Sans', sans-serif;
+      transition: border-color .2s, box-shadow .2s, background .2s;
     }
 
-    .form-group input::placeholder,
-    .form-group textarea::placeholder {
+    .contact-form-group input::placeholder,
+    .contact-form-group textarea::placeholder {
       color: #718c95;
     }
 
-    .form-group select {
-      color: var(--muted);
+    .contact-form-group select {
+      color: #dce9ed;
+      cursor: pointer;
     }
 
-    .form-group select option {
-      background: var(--surface);
-      color: var(--white);
+    .contact-form-group select option {
+      background: var(--cp-surface);
+      color: var(--cp-white);
     }
 
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(33,198,183,.1);
+    .contact-form-group input:focus,
+    .contact-form-group select:focus,
+    .contact-form-group textarea:focus {
+      border-color: var(--cp-primary);
+      box-shadow: 0 0 0 3px rgba(33,198,183,.11);
+      background: #0c2832;
     }
 
-    .form-group textarea {
-      min-height: 145px;
+    .contact-form-group textarea {
+      min-height: 155px;
       resize: vertical;
+      line-height: 1.7;
     }
 
-    .form-submit {
+    .contact-form-submit {
       width: 100%;
       border: 0;
-      margin-top: 5px;
+      margin-top: 3px;
     }
 
-    .form-note {
+    .contact-form-note {
       color: #8ca5ad;
-      font-size: .75rem;
-      margin-top: 13px;
+      font-size: .76rem;
+      line-height: 1.7;
+      margin-top: 14px;
+    }
+
+    .contact-form-status {
+      display: none;
+      margin-top: 15px;
+      padding: 12px 14px;
+      border: 1px solid rgba(33,198,183,.25);
+      border-radius: 10px;
+      background: rgba(33,198,183,.08);
+      color: #b8f5eb;
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+
+    .contact-form-status.show {
+      display: block;
     }
 
     /* CONTACT INFORMATION */
 
     .contact-info {
-      padding: 32px;
-      border: 1px solid rgba(33,198,183,.2);
-      border-radius: var(--radius);
+      min-width: 0;
+      padding: 34px;
+      border: 1px solid rgba(33,198,183,.20);
+      border-radius: 22px;
       background:
         radial-gradient(circle at 95% 5%, rgba(33,198,183,.13), transparent 32%),
         linear-gradient(145deg, #123440, #0d2731);
@@ -487,314 +494,341 @@
     .contact-info > p {
       color: #b4cbd2;
       font-size: .88rem;
-      margin-bottom: 28px;
+      line-height: 1.8;
+      margin-bottom: 25px;
     }
 
-    .info-item {
+    .contact-info-item {
       display: flex;
       align-items: flex-start;
       gap: 15px;
-      padding: 18px 0;
-      border-bottom: 1px solid var(--border);
+      padding: 19px 0;
+      border-bottom: 1px solid rgba(255,255,255,.09);
     }
 
-    .info-item:last-child {
+    .contact-info-item:last-of-type {
       border-bottom: 0;
     }
 
-    .info-icon {
-      flex: 0 0 42px;
-      width: 42px;
-      height: 42px;
+    .contact-info-icon {
+      flex: 0 0 43px;
+      width: 43px;
+      height: 43px;
       display: grid;
       place-items: center;
-      border-radius: 12px;
+      border-radius: 13px;
       background: rgba(33,198,183,.12);
-      color: var(--cyan);
+      border: 1px solid rgba(33,198,183,.12);
+      color: var(--cp-cyan);
       font-size: 1.2rem;
     }
 
-    .info-content {
+    .contact-info-content {
       min-width: 0;
+      padding-top: 1px;
     }
 
-    .info-content strong {
+    .contact-info-content strong {
       display: block;
       font: 600 1rem 'Outfit', sans-serif;
-      margin-bottom: 4px;
+      color: var(--cp-white);
+      margin-bottom: 5px;
     }
 
-    .info-content span,
-    .info-content a {
+    .contact-info-content span,
+    .contact-info-content a {
       color: #b4cbd2;
       font-size: .85rem;
+      line-height: 1.7;
       overflow-wrap: anywhere;
     }
 
-    .info-content a:hover {
-      color: var(--cyan);
+    .contact-info-content a:hover {
+      color: var(--cp-cyan);
     }
 
     .contact-disclaimer {
-      margin-top: 22px;
-      padding: 15px;
-      border: 1px solid var(--border);
+      margin-top: 24px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.10);
       border-radius: 12px;
-      background: rgba(0,0,0,.12);
+      background: rgba(0,0,0,.13);
       color: #a9c1c8;
       font-size: .77rem;
+      line-height: 1.75;
+    }
+
+    .contact-disclaimer strong {
+      color: var(--cp-gold);
     }
 
     /* MAP */
 
-    .map-section {
-      padding-top: 65px;
-      background: var(--bg-soft);
-      border-top: 1px solid var(--border);
+    .contact-map-section {
+      padding: 75px 0 85px;
+      background: var(--cp-bg-soft);
+      border-top: 1px solid var(--cp-border);
     }
 
-    .map-frame {
+    .contact-map-frame {
+      position: relative;
       width: 100%;
-      height: 390px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      height: 410px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px;
       overflow: hidden;
-      background: var(--surface);
+      background: var(--cp-surface);
+      box-shadow: 0 18px 50px rgba(0,0,0,.16);
     }
 
-    .map-frame iframe {
+    .contact-map-frame iframe {
+      display: block;
       width: 100%;
       height: 100%;
       border: 0;
-      filter: saturate(.85);
     }
 
-    .map-note {
-      color: var(--muted);
+    .contact-map-note {
+      color: var(--cp-muted);
       font-size: .8rem;
-      margin-top: 13px;
+      line-height: 1.7;
+      margin-top: 15px;
     }
 
-    .map-link {
+    .contact-map-link {
       display: inline-flex;
+      align-items: center;
+      gap: 8px;
       margin-top: 17px;
-      color: var(--primary);
+      color: var(--cp-primary);
       font-size: .87rem;
       font-weight: 700;
+      transition: color .2s;
     }
 
-    .map-link:hover {
-      color: var(--cyan);
+    .contact-map-link:hover {
+      color: var(--cp-cyan);
+    }
+
+    .contact-map-link:focus-visible {
+      outline: 2px solid var(--cp-cyan);
+      outline-offset: 4px;
     }
 
     /* FOOTER */
 
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 65px 0 25px;
+    .site-footer {
+      border-top: 1px solid rgba(255,255,255,.10);
+      padding: 62px 0 24px;
       background: #041219;
     }
 
-    .footer-grid {
+    .site-footer .sf-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr;
-      gap: 55px;
-      margin-bottom: 45px;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 35px;
+      margin-bottom: 42px;
     }
 
-    .footer-description {
+    .site-footer .sf-about p {
       max-width: 350px;
-      color: var(--muted);
+      color: #9bb1b8;
       font-size: 13px;
-      margin-top: 18px;
+      line-height: 1.8;
+      margin-top: 17px;
     }
 
-    .footer-column h4 {
+    .site-footer .sf-grid > div:not(.sf-about) h4 {
       font: 700 14px 'Outfit', sans-serif;
-      margin-bottom: 18px;
+      color: #f3f8f8;
+      margin-bottom: 17px;
     }
 
-    .footer-column a {
+    .site-footer .sf-grid > div:not(.sf-about) > a {
       display: block;
       width: fit-content;
-      color: var(--muted);
+      color: #9bb1b8;
       font-size: 13px;
       margin-bottom: 11px;
       transition: color .2s;
     }
 
-    .footer-column a:hover {
-      color: var(--primary);
+    .site-footer .sf-grid > div:not(.sf-about) > a:hover {
+      color: #21c6b7;
     }
 
-    .footer-bottom {
+    .site-footer .sf-bottom {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 20px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
+      gap: 18px;
+      padding-top: 21px;
+      border-top: 1px solid rgba(255,255,255,.09);
+      color: #849da5;
       font-size: 11px;
+      line-height: 1.7;
     }
 
-    .back-top {
+    .site-footer .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .site-footer .brand-mark {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(33,198,183,.5);
+      border-radius: 12px;
+      color: #21c6b7;
+      background: rgba(33,198,183,.08);
+      font: 800 21px 'Outfit', sans-serif;
+    }
+
+    .site-footer .brand-name {
+      font: 800 21px 'Outfit', sans-serif;
+      letter-spacing: 1px;
+    }
+
+    /* BACK TO TOP */
+
+    .contact-back-top {
       position: fixed;
       right: 20px;
       bottom: 20px;
-      width: 43px;
-      height: 43px;
+      width: 44px;
+      height: 44px;
       display: grid;
       place-items: center;
       border: 1px solid rgba(33,198,183,.35);
       border-radius: 13px;
-      background: var(--surface);
-      color: var(--primary);
-      font-size: 1.2rem;
+      background: #102c36;
+      color: #21c6b7;
+      font-size: 1.25rem;
       font-weight: 800;
       z-index: 50;
-      transition: .2s;
+      box-shadow: 0 8px 25px rgba(0,0,0,.20);
+      transition: background .2s, color .2s, transform .2s;
     }
 
-    .back-top:hover {
-      background: var(--primary);
+    .contact-back-top:hover {
+      background: #21c6b7;
       color: #06252b;
+      transform: translateY(-3px);
+    }
+
+    .contact-back-top:focus-visible {
+      outline: 2px solid var(--cp-cyan);
+      outline-offset: 4px;
     }
 
     /* RESPONSIVE */
 
     @media (max-width: 900px) {
-      .nav {
-        gap: 15px;
-      }
-
-      .nav a {
-        font-size: 12px;
-      }
-
       .contact-grid {
         grid-template-columns: 1fr 1fr;
+      }
+
+      .site-footer .sf-grid {
+        grid-template-columns: 1.3fr 1fr 1fr;
+      }
+
+      .site-footer .sf-about {
+        grid-column: 1 / -1;
       }
     }
 
     @media (max-width: 720px) {
-      .container {
-        width: min(100% - 30px, var(--container));
+      .contact-container {
+        width: min(100% - 30px, 1180px);
       }
 
-      .header-inner {
-        min-height: 68px;
-      }
-
-      .menu-toggle {
-        display: block;
-      }
-
-      .header-action {
-        display: none;
-      }
-
-      .nav {
-        display: none;
-        position: absolute;
-        top: 68px;
-        left: 0;
-        right: 0;
-        padding: 20px 22px;
-        background: #081d25;
-        border-bottom: 1px solid var(--border);
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-      }
-
-      .nav.open {
-        display: flex;
-      }
-
-      .nav a {
-        padding: 12px 5px;
-        border-bottom: 1px solid var(--border);
-        font-size: 13px;
-      }
-
-      .hero {
-        min-height: 390px;
+      .contact-hero {
+        min-height: 400px;
         background-position: 58% center;
       }
 
-      .hero-content {
-        padding: 70px 0 85px;
+      .contact-hero-content {
+        padding: 72px 0 82px;
       }
 
-      .hero h1 {
+      .contact-hero h1 {
         letter-spacing: -1.5px;
       }
 
-      .section {
-        padding: 60px 0;
+      .contact-section {
+        padding: 62px 0;
       }
 
       .contact-grid {
         grid-template-columns: 1fr;
+        gap: 18px;
       }
 
       .contact-card,
       .contact-info {
-        padding: 24px 20px;
+        padding: 25px 21px;
       }
 
-      .map-frame {
-        height: 300px;
+      .contact-map-section {
+        padding: 60px 0 68px;
       }
 
-      .footer-grid {
+      .contact-map-frame {
+        height: 320px;
+        border-radius: 15px;
+      }
+
+      .site-footer .sf-grid {
         grid-template-columns: 1fr 1fr;
-        gap: 35px 25px;
+        gap: 32px 22px;
       }
 
-      .footer-brand-column {
+      .site-footer .sf-about {
         grid-column: 1 / -1;
       }
 
-      .footer-bottom {
+      .site-footer .sf-bottom {
         flex-direction: column;
         align-items: flex-start;
       }
     }
 
     @media (max-width: 420px) {
-      .brand-mark {
-        width: 36px;
-        height: 36px;
+      .contact-hero h1 {
+        font-size: 2.65rem;
       }
 
-      .brand-name {
-        font-size: 19px;
+      .contact-hero-actions {
+        flex-direction: column;
+        align-items: stretch;
       }
 
-      .brand-sub {
-        font-size: 8px;
-        letter-spacing: 1.6px;
+      .contact-btn {
+        width: 100%;
       }
 
-      .hero h1 {
-        font-size: 2.7rem;
-      }
-
-      .footer-grid {
+      .site-footer .sf-grid {
         grid-template-columns: 1fr;
       }
 
-      .footer-brand-column {
+      .site-footer .sf-about {
         grid-column: auto;
+      }
+
+      .contact-map-frame {
+        height: 285px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
+      .contact-page *,
+      .contact-page *::before,
+      .contact-page *::after {
         scroll-behavior: auto !important;
         transition-duration: .01ms !important;
         animation-duration: .01ms !important;
@@ -805,300 +839,424 @@
 
 <body id="top">
 
-<header class="site-header">
+  <!-- HEADER -->
+  <header class="site-header">
     <div class="container site-header-inner">
+
       <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
         <div class="brand-mark">N</div>
-        <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
+        <div>
+          <div class="brand-name">NGEBEL</div>
+          <span class="brand-sub">Digital Tourism &amp; Local Business</span>
+        </div>
       </a>
-      <button class="site-menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
+
+      <button
+        class="site-menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Buka navigasi"
+        aria-expanded="false"
+        aria-controls="siteNav">
+        &#9776;
+      </button>
+
       <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
         <a href="index.html">Beranda</a>
         <a href="explore.html">Destinasi</a>
         <a href="map.html">Peta Wisata</a>
         <a href="panduan.html">Panduan</a>
+
         <div class="nav-drop">
-          <button type="button" aria-expanded="false" aria-haspopup="true">Bisnis</button>
+          <button type="button" aria-expanded="false" aria-haspopup="true">
+            Bisnis
+          </button>
           <div class="drop-menu">
-            <a href="bisnis.html">Direktori Usaha<small>Temukan penginapan, kuliner, dan jasa lokal</small></a>
-            <a href="pasang-iklan.html">Pasang Iklan<small>Promosikan usaha Anda ke pengunjung Ngebel</small></a>
-            <a href="portal-mitra.html">Portal Mitra<small>Kelola bisnis, iklan, dan pembayaran</small></a>
+            <a href="bisnis.html">
+              Direktori Usaha
+              <small>Temukan penginapan, kuliner, dan jasa lokal</small>
+            </a>
+            <a href="pasang-iklan.html">
+              Pasang Iklan
+              <small>Promosikan usaha Anda kepada pengunjung Ngebel</small>
+            </a>
+            <a href="portal-mitra.html">
+              Portal Mitra
+              <small>Kelola bisnis, iklan, dan pembayaran</small>
+            </a>
           </div>
         </div>
+
         <div class="nav-drop">
-          <button type="button" aria-expanded="false" aria-haspopup="true">Digital Ekosistem</button>
+          <button type="button" aria-expanded="false" aria-haspopup="true">
+            Digital Ekosistem
+          </button>
           <div class="drop-menu eco-menu">
             <p class="eco-title">Platform digital NGEBEL</p>
             <div class="eco-grid" id="ecoGrid"></div>
           </div>
         </div>
+
         <a href="about.html">Tentang</a>
         <a href="contact.html" aria-current="page">Kontak</a>
-        <a href="https://app.ngebel.com" class="nav-cta">Portal Sistem</a>
       </nav>
     </div>
   </header>
 
-<main>
+  <main class="contact-page">
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="container">
-      <div class="hero-content">
+    <!-- HERO -->
+    <section class="contact-hero">
+      <div class="contact-container">
+        <div class="contact-hero-content">
 
-        <span class="eyebrow">Contact Ngebel</span>
+          <span class="contact-eyebrow">Contact NGEBEL</span>
 
-        <h1>Mari Terhubung <span>Bersama.</span></h1>
+          <h1>
+            Mari Terhubung
+            <span>Bersama.</span>
+          </h1>
 
-        <p>
-          Punya pertanyaan, masukan, atau ingin menjajaki kerja sama?
-          Kami membuka ruang komunikasi untuk mendukung pengembangan
-          informasi dan ekosistem digital kawasan Ngebel.
-        </p>
-
-        <div class="hero-actions">
-          <a href="#form-kontak" class="btn btn-primary">
-            Kirim Pesan <span>↗</span>
-          </a>
-
-          <a href="#lokasi" class="btn btn-outline">
-            Lihat Lokasi
-          </a>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section class="section contact-section" id="form-kontak">
-    <div class="container">
-
-      <div class="section-heading">
-        <div class="section-label">Hubungi Kami</div>
-        <h2>Bagaimana kami bisa membantu?</h2>
-        <p>
-          Sampaikan pertanyaan, saran, informasi, atau peluang kerja sama
-          melalui formulir berikut. Pesan akan disiapkan untuk dikirim
-          melalui aplikasi email Anda.
-        </p>
-      </div>
-
-      <div class="contact-grid">
-
-        <!-- FORM -->
-        <div class="contact-card">
-          <h3>Kirim Pesan</h3>
           <p>
-            Isi informasi berikut dengan benar agar pesan dapat dipahami
-            dan ditindaklanjuti.
+            Punya pertanyaan, masukan, atau ingin menjajaki kerja sama?
+            Kami membuka ruang komunikasi untuk mendukung pengembangan
+            informasi dan ekosistem digital kawasan Ngebel.
           </p>
 
-          <form id="contactForm">
+          <div class="contact-hero-actions">
+            <a href="#form-kontak" class="contact-btn contact-btn-primary">
+              Kirim Pesan <span aria-hidden="true">↗</span>
+            </a>
 
-            <div class="form-group">
-              <label for="inputName">Nama Lengkap</label>
-              <input
-                type="text"
-                id="inputName"
-                name="name"
-                placeholder="Masukkan nama Anda"
-                autocomplete="name"
-                required>
-            </div>
+            <a href="#lokasi" class="contact-btn contact-btn-outline">
+              Lihat Lokasi
+            </a>
+          </div>
 
-            <div class="form-group">
-              <label for="inputEmail">Alamat Email</label>
-              <input
-                type="email"
-                id="inputEmail"
-                name="email"
-                placeholder="nama@email.com"
-                autocomplete="email"
-                required>
-            </div>
+        </div>
+      </div>
+    </section>
 
-            <div class="form-group">
-              <label for="inputSubject">Topik Pesan</label>
-              <select id="inputSubject" name="subject" required>
-                <option value="" disabled selected>Pilih topik pesan</option>
-                <option value="Pertanyaan Umum">Pertanyaan Umum</option>
-                <option value="Informasi Wisata">Informasi Wisata</option>
-                <option value="Kerja Sama">Kerja Sama</option>
-                <option value="Kemitraan Usaha Lokal">Kemitraan Usaha Lokal</option>
-                <option value="Saran dan Masukan">Saran dan Masukan</option>
-                <option value="Laporan Kesalahan Website">Laporan Kesalahan Website</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-            </div>
+    <!-- CONTACT FORM -->
+    <section class="contact-section" id="form-kontak">
+      <div class="contact-container">
 
-            <div class="form-group">
-              <label for="inputMessage">Isi Pesan</label>
-              <textarea
-                id="inputMessage"
-                name="message"
-                placeholder="Tuliskan pesan atau pertanyaan Anda..."
-                required></textarea>
-            </div>
+        <div class="contact-section-heading">
+          <div class="contact-section-label">Hubungi Kami</div>
+          <h2>Bagaimana kami bisa membantu?</h2>
+          <p>
+            Sampaikan pertanyaan, saran, informasi, atau peluang kerja sama
+            melalui formulir berikut. Setelah formulir diisi, aplikasi email
+            pada perangkat Anda akan dibuka dengan pesan yang telah disiapkan.
+          </p>
+        </div>
 
-            <button type="submit" class="btn btn-primary form-submit">
-              Lanjutkan ke Email <span>↗</span>
-            </button>
+        <div class="contact-grid">
 
-            <p class="form-note">
-              Tombol akan membuka aplikasi email pada perangkat Anda.
-              Periksa kembali pesan, lalu tekan Kirim di aplikasi email.
+          <!-- FORM -->
+          <section class="contact-card" aria-labelledby="contact-form-title">
+
+            <h3 id="contact-form-title">Kirim Pesan</h3>
+
+            <p>
+              Isi informasi berikut dengan benar agar pesan Anda
+              dapat dipahami dan ditindaklanjuti.
             </p>
 
-          </form>
+            <form id="contactForm">
+
+              <div class="contact-form-group">
+                <label for="inputName">Nama Lengkap</label>
+                <input
+                  type="text"
+                  id="inputName"
+                  name="name"
+                  placeholder="Masukkan nama Anda"
+                  autocomplete="name"
+                  maxlength="100"
+                  required>
+              </div>
+
+              <div class="contact-form-group">
+                <label for="inputEmail">Alamat Email</label>
+                <input
+                  type="email"
+                  id="inputEmail"
+                  name="email"
+                  placeholder="nama@email.com"
+                  autocomplete="email"
+                  maxlength="150"
+                  required>
+              </div>
+
+              <div class="contact-form-group">
+                <label for="inputSubject">Topik Pesan</label>
+                <select id="inputSubject" name="subject" required>
+                  <option value="" disabled selected>
+                    Pilih topik pesan
+                  </option>
+                  <option value="Pertanyaan Umum">Pertanyaan Umum</option>
+                  <option value="Informasi Wisata">Informasi Wisata</option>
+                  <option value="Kerja Sama">Kerja Sama</option>
+                  <option value="Kemitraan Usaha Lokal">Kemitraan Usaha Lokal</option>
+                  <option value="Saran dan Masukan">Saran dan Masukan</option>
+                  <option value="Laporan Kesalahan Website">Laporan Kesalahan Website</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+
+              <div class="contact-form-group">
+                <label for="inputMessage">Isi Pesan</label>
+                <textarea
+                  id="inputMessage"
+                  name="message"
+                  placeholder="Tuliskan pesan atau pertanyaan Anda..."
+                  maxlength="5000"
+                  required></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="contact-btn contact-btn-primary contact-form-submit">
+                Lanjutkan ke Email
+                <span aria-hidden="true">↗</span>
+              </button>
+
+              <p class="contact-form-note">
+                Pesan tidak dikirim otomatis oleh website. Aplikasi email
+                akan terbuka agar Anda dapat memeriksa dan mengirim pesan
+                secara langsung.
+              </p>
+
+              <div
+                class="contact-form-status"
+                id="contactStatus"
+                role="status"
+                aria-live="polite">
+              </div>
+
+            </form>
+          </section>
+
+          <!-- CONTACT INFORMATION -->
+          <aside class="contact-info" aria-labelledby="contact-info-title">
+
+            <h3 id="contact-info-title">Informasi Kontak</h3>
+
+            <p>
+              Gunakan informasi berikut untuk menghubungi NGEBEL
+              atau menemukan kawasan wisata Telaga Ngebel.
+            </p>
+
+            <div class="contact-info-item">
+              <div class="contact-info-icon" aria-hidden="true">✉</div>
+              <div class="contact-info-content">
+                <strong>Email</strong>
+                <a href="mailto:ngebelwebapp@gmail.com">
+                  ngebelwebapp@gmail.com
+                </a>
+              </div>
+            </div>
+
+            <div class="contact-info-item">
+              <div class="contact-info-icon" aria-hidden="true">☎</div>
+              <div class="contact-info-content">
+                <strong>Telepon</strong>
+                <a href="tel:0816253606">0816-253-606</a>
+              </div>
+            </div>
+
+            <div class="contact-info-item">
+              <div class="contact-info-icon" aria-hidden="true">⌖</div>
+              <div class="contact-info-content">
+                <strong>Kawasan Ngebel</strong>
+                <span>
+                  Telaga Ngebel, Kabupaten Ponorogo,
+                  Jawa Timur, Indonesia.
+                </span>
+              </div>
+            </div>
+
+            <div class="contact-disclaimer">
+              <strong>Informasi:</strong>
+              NGEBEL merupakan gerbang informasi digital kawasan wisata.
+              Alamat kawasan wisata yang tercantum bukan pernyataan
+              alamat kantor atau pusat operasional.
+            </div>
+
+          </aside>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- LOCATION -->
+    <section class="contact-map-section" id="lokasi">
+      <div class="contact-container">
+
+        <div class="contact-section-heading">
+          <div class="contact-section-label">Lokasi Kawasan</div>
+          <h2>Temukan Telaga Ngebel</h2>
+          <p>
+            Telaga Ngebel berada di Kabupaten Ponorogo, Jawa Timur.
+            Gunakan peta berikut untuk melihat lokasi kawasan dan
+            merencanakan perjalanan Anda.
+          </p>
         </div>
 
-        <!-- CONTACT INFORMATION -->
-        <aside class="contact-info">
-          <h3>Informasi Kontak</h3>
+        <div class="contact-map-frame">
+          <iframe
+            title="Peta lokasi Telaga Ngebel Ponorogo"
+            src="https://www.google.com/maps?q=Telaga+Ngebel+Ponorogo&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <p class="contact-map-note">
+          Peta ditampilkan melalui Google Maps. Periksa kembali rute,
+          cuaca, dan kondisi perjalanan sebelum berangkat.
+        </p>
+
+        <a
+          class="contact-map-link"
+          href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo"
+          target="_blank"
+          rel="noopener noreferrer">
+          Buka petunjuk lokasi di Google Maps
+          <span aria-hidden="true">↗</span>
+        </a>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+
+      <div class="sf-grid">
+
+        <div class="sf-about">
+          <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
+            <div class="brand-mark">N</div>
+            <div>
+              <div class="brand-name">NGEBEL</div>
+            </div>
+          </a>
 
           <p>
-            Gunakan informasi berikut untuk menghubungi Ngebel
-            atau menemukan kawasan Telaga Ngebel.
+            Platform digital untuk mengenal destinasi, usaha lokal,
+            dan peluang di kawasan Telaga Ngebel, Ponorogo.
           </p>
-
-          <div class="info-item">
-            <div class="info-icon">✉</div>
-            <div class="info-content">
-              <strong>Email</strong>
-              <a href="mailto:ngebelwebapp@gmail.com">
-                ngebelwebapp@gmail.com
-              </a>
-            </div>
-          </div>
-
-          <div class="info-item">
-            <div class="info-icon">☎</div>
-            <div class="info-content">
-              <strong>Telepon</strong>
-              <a href="tel:0816253606">0816-253-606</a>
-            </div>
-          </div>
-
-          <div class="info-item">
-            <div class="info-icon">⌖</div>
-            <div class="info-content">
-              <strong>Kawasan Ngebel</strong>
-              <span>
-                Telaga Ngebel, Kabupaten Ponorogo,
-                Jawa Timur, Indonesia.
-              </span>
-            </div>
-          </div>
-
-          <div class="contact-disclaimer">
-            <strong>Informasi:</strong>
-            Ngebel merupakan gerbang informasi digital kawasan wisata.
-            Alamat kawasan wisata yang tercantum bukan pernyataan
-            alamat kantor atau pusat operasional.
-          </div>
-        </aside>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- LOCATION -->
-  <section class="section map-section" id="lokasi">
-    <div class="container">
-
-      <div class="section-heading">
-        <div class="section-label">Lokasi Kawasan</div>
-        <h2>Temukan Telaga Ngebel</h2>
-        <p>
-          Telaga Ngebel berada di Kabupaten Ponorogo, Jawa Timur.
-          Gunakan peta berikut untuk melihat lokasi kawasan dan
-          merencanakan perjalanan.
-        </p>
-      </div>
-
-      <div class="map-frame">
-        <iframe
-          title="Peta lokasi Telaga Ngebel Ponorogo"
-          src="https://www.google.com/maps?q=Telaga+Ngebel+Ponorogo&output=embed"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          allowfullscreen>
-        </iframe>
-      </div>
-
-      <p class="map-note">
-        Peta ditampilkan melalui Google Maps. Periksa kembali rute
-        dan kondisi perjalanan sebelum berangkat.
-      </p>
-
-      <a
-        class="map-link"
-        href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo"
-        target="_blank"
-        rel="noopener">
-        Buka petunjuk lokasi di Google Maps ↗
-      </a>
-
-    </div>
-  </section>
-
-</main>
-
-<!-- FOOTER -->
-<footer class="site-footer">
-    <div class="container">
-      <div class="sf-grid">
-        <div class="sf-about">
-          <a href="index.html" class="brand"><div class="brand-mark">N</div><div><div class="brand-name">NGEBEL</div></div></a>
-          <p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p>
         </div>
-        <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
-        <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
-        <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="https://app.ngebel.com">Portal Sistem</a></div>
+
+        <div>
+          <h4>Jelajahi</h4>
+          <a href="explore.html">Destinasi</a>
+          <a href="map.html">Peta Wisata</a>
+          <a href="panduan.html">Panduan</a>
+        </div>
+
+        <div>
+          <h4>Bisnis</h4>
+          <a href="bisnis.html">Direktori Usaha</a>
+          <a href="pasang-iklan.html">Pasang Iklan</a>
+          <a href="portal-mitra.html">Portal Mitra</a>
+        </div>
+
+        <div>
+          <h4>Informasi</h4>
+          <a href="about.html">Tentang Ngebel</a>
+          <a href="contact.html" aria-current="page">Kontak</a>
+        </div>
+
       </div>
-      <div class="sf-bottom"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Konten berlabel Promosi adalah iklan berbayar.</span></div>
+
+      <div class="sf-bottom">
+        <span>
+          &copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.
+        </span>
+
+        <span>
+          Konten berlabel Promosi adalah iklan berbayar.
+        </span>
+      </div>
+
     </div>
   </footer>
 
-<a href="#top" class="back-top" aria-label="Kembali ke atas">↑</a>
+  <a href="#top" class="contact-back-top" aria-label="Kembali ke atas">
+    ↑
+  </a>
 
-<script>
-  // Navigasi mobile
-  // Form kontak melalui aplikasi email
-  const contactForm = document.getElementById('contactForm');
+  <!-- CONTACT FORM SCRIPT -->
+  <script>
+    (() => {
+      const form = document.getElementById('contactForm');
+      const status = document.getElementById('contactStatus');
 
-  contactForm.addEventListener('submit', function(event) {
-    event.preventDefault();
+      if (!form) return;
 
-    if (!contactForm.reportValidity()) return;
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
 
-    const name = document.getElementById('inputName').value.trim();
-    const email = document.getElementById('inputEmail').value.trim();
-    const subject = document.getElementById('inputSubject').value;
-    const message = document.getElementById('inputMessage').value.trim();
+        if (!form.reportValidity()) return;
 
-    const recipient = 'ngebelwebapp@gmail.com';
+        const name = document.getElementById('inputName').value.trim();
+        const email = document.getElementById('inputEmail').value.trim();
+        const subject = document.getElementById('inputSubject').value;
+        const message = document.getElementById('inputMessage').value.trim();
 
-    const emailSubject = encodeURIComponent(
-      '[Ngebel] ' + subject
-    );
+        if (!name || !email || !subject || !message) {
+          status.textContent = 'Mohon lengkapi seluruh kolom sebelum melanjutkan.';
+          status.classList.add('show');
+          return;
+        }
 
-    const emailBody = encodeURIComponent(
-      'Nama: ' + name + '\n' +
-      'Email: ' + email + '\n' +
-      'Topik: ' + subject + '\n\n' +
-      'Pesan:\n' + message
-    );
+        const recipient = 'ngebelwebapp@gmail.com';
 
-    window.location.href =
-      'mailto:' + recipient +
-      '?subject=' + emailSubject +
-      '&body=' + emailBody;
-  });
-</script>
+        const emailSubject = encodeURIComponent(
+          '[NGEBEL] ' + subject
+        );
 
-<script src="assets/js/ngebel.js?v=20261219"></script>
-<script src="assets/js/ecosystem.js?v=20261219"></script>
+        const emailBody = encodeURIComponent(
+          'Nama: ' + name + '\n' +
+          'Email: ' + email + '\n' +
+          'Topik: ' + subject + '\n\n' +
+          'Pesan:\n' + message
+        );
+
+        const mailtoUrl =
+          'mailto:' + recipient +
+          '?subject=' + emailSubject +
+          '&body=' + emailBody;
+
+        status.textContent =
+          'Aplikasi email sedang dibuka. Periksa kembali isi pesan, lalu tekan Kirim.';
+
+        status.classList.add('show');
+
+        window.location.href = mailtoUrl;
+      });
+    })();
+  </script>
+
+  <!-- SHARED NGEBEL SCRIPTS -->
+  <script src="assets/js/ngebel.js?v=20261219"></script>
+  <script src="assets/js/ecosystem.js?v=20261219"></script>
+
+  <!-- YEAR FALLBACK -->
+  <script>
+    (() => {
+      const year = document.getElementById('year');
+      if (year && !year.textContent.trim()) {
+        year.textContent = new Date().getFullYear();
+      }
+    })();
+  </script>
+
 </body>
 </html>
