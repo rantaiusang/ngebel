@@ -4,14 +4,15 @@
   <div class="discussion-container">
 
     <div class="discussion-heading">
-      <div>
+      <div class="discussion-heading-text">
         <span class="discussion-label">KOMUNITAS NGEBEL</span>
         <h2>Diskusi &amp; Komentar</h2>
         <p>
-          Ruang untuk berbagi pendapat, bertanya, dan menceritakan
-          pengalaman seputar Telaga Ngebel.
+          Punya pengalaman atau pertanyaan tentang Telaga Ngebel?
+          Bagikan cerita dan pendapatmu bersama komunitas.
         </p>
       </div>
+
       <div class="discussion-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-3.6A8.5 8.5 0 1 1 21 11.5Z"/>
@@ -23,9 +24,19 @@
     <div class="discussion-divider"></div>
 
     <div class="discussion-content">
+      <div class="discussion-community">
+        <div class="community-indicator"></div>
+        <span>Forum komunitas</span>
+        <span class="community-separator">·</span>
+        <span>Terbuka untuk semua</span>
+      </div>
+
       <div id="disqus_thread"></div>
+
       <noscript>
-        Aktifkan JavaScript untuk melihat komentar.
+        <p class="discussion-noscript">
+          Aktifkan JavaScript di browser untuk melihat dan menulis komentar.
+        </p>
       </noscript>
     </div>
 
@@ -38,6 +49,11 @@
 </section>
 
 <style>
+/* =========================================
+   NGEBEL COMMUNITY DISCUSSION
+   Responsive Desktop, Tablet & Mobile
+========================================= */
+
 .ngebel-discussion {
   --discussion-bg: #071a22;
   --discussion-surface: #102c36;
@@ -47,8 +63,10 @@
   --discussion-border: rgba(255,255,255,.10);
 
   width: 100%;
-  padding: clamp(3rem, 7vw, 5rem) 0;
+  max-width: 100%;
+  padding: clamp(2.5rem, 6vw, 5rem) 0;
   margin: 0;
+  overflow: hidden;
   color: var(--discussion-text);
   background: var(--discussion-bg);
   font-family: 'DM Sans', sans-serif;
@@ -61,82 +79,102 @@
   box-sizing: border-box;
 }
 
-.discussion-container {
-  width: min(1180px, calc(100% - 2rem));
+/* CONTAINER */
+
+.ngebel-discussion .discussion-container {
+  width: min(1120px, calc(100% - 40px));
+  max-width: 100%;
   margin: 0 auto;
-  padding: clamp(1.25rem, 3vw, 2.5rem);
+  padding: clamp(20px, 4vw, 38px);
+
   background:
     radial-gradient(
       circle at 100% 0%,
-      rgba(33,198,183,.09),
+      rgba(33,198,183,.10),
       transparent 35%
     ),
-    var(--discussion-surface);
+    linear-gradient(145deg, #102c36, #0c2530);
+
   border: 1px solid var(--discussion-border);
   border-radius: 22px;
-  box-shadow: 0 24px 60px rgba(0,0,0,.20);
+  box-shadow: 0 20px 55px rgba(0,0,0,.20);
 }
 
-.discussion-heading {
+/* HEADING */
+
+.ngebel-discussion .discussion-heading {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 24px;
 }
 
-.discussion-label {
+.ngebel-discussion .discussion-heading-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.ngebel-discussion .discussion-label {
   display: inline-flex;
   align-items: center;
-  gap: .55rem;
+  gap: 9px;
+
   color: var(--discussion-accent);
   font-family: 'Outfit', sans-serif;
-  font-size: .74rem;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .16em;
+  letter-spacing: 2px;
   text-transform: uppercase;
 }
 
-.discussion-label::before {
+.ngebel-discussion .discussion-label::before {
   content: "";
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--discussion-accent);
-  box-shadow: 0 0 0 4px rgba(33,198,183,.15);
+  box-shadow: 0 0 0 4px rgba(33,198,183,.13);
 }
 
-.discussion-heading h2 {
-  margin: .65rem 0 .5rem;
+.ngebel-discussion .discussion-heading h2 {
+  margin: 12px 0 9px;
   color: var(--discussion-text);
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  font-size: clamp(25px, 4vw, 38px);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -.02em;
+  line-height: 1.18;
+  letter-spacing: -.8px;
+  overflow-wrap: anywhere;
 }
 
-.discussion-heading p {
-  max-width: 600px;
+.ngebel-discussion .discussion-heading p {
+  max-width: 580px;
   margin: 0;
   color: var(--discussion-muted);
-  font-size: .98rem;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.75;
 }
 
-.discussion-icon {
-  flex-shrink: 0;
+/* ICON */
+
+.ngebel-discussion .discussion-icon {
   width: 58px;
   height: 58px;
+  flex: 0 0 58px;
+
   display: grid;
   place-items: center;
-  border: 1px solid rgba(33,198,183,.3);
+
+  border: 1px solid rgba(33,198,183,.30);
   border-radius: 17px;
   color: var(--discussion-accent);
-  background: rgba(33,198,183,.10);
+  background: rgba(33,198,183,.09);
 }
 
-.discussion-icon svg {
+.ngebel-discussion .discussion-icon svg {
   width: 27px;
   height: 27px;
   fill: none;
@@ -146,93 +184,275 @@
   stroke-linejoin: round;
 }
 
-.discussion-divider {
+/* DIVIDER */
+
+.ngebel-discussion .discussion-divider {
+  width: 100%;
   height: 1px;
-  margin: 1.5rem 0;
+  margin: 22px 0;
   background: var(--discussion-border);
 }
 
-.discussion-content {
-  min-height: 220px;
-  padding: clamp(.5rem, 2vw, 1rem);
-  background: rgba(7,26,34,.45);
+/* COMMENT AREA */
+
+.ngebel-discussion .discussion-content {
+  width: 100%;
+  min-width: 0;
+  padding: 18px;
+
+  background: rgba(5,20,27,.48);
   border: 1px solid var(--discussion-border);
   border-radius: 16px;
 }
 
-#disqus_thread {
-  min-height: 200px;
-  color-scheme: light;
-}
+/* COMMUNITY STATUS */
 
-.discussion-footer {
+.ngebel-discussion .discussion-community {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
-  gap: .6rem;
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--discussion-border);
+  gap: 8px;
+
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+
   color: var(--discussion-muted);
-  font-family: 'Outfit', sans-serif;
-  font-size: .68rem;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: .12em;
 }
 
-.discussion-footer span:first-child {
+.ngebel-discussion .community-indicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #21c6b7;
+  box-shadow: 0 0 0 3px rgba(33,198,183,.12);
+}
+
+.ngebel-discussion .community-separator {
   color: var(--discussion-accent);
 }
 
-@media(max-width:600px) {
+/* DISQUS */
+
+.ngebel-discussion #disqus_thread {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 220px;
+  color-scheme: light;
+  overflow-wrap: anywhere;
+}
+
+/* Disqus iframe responsiveness */
+
+.ngebel-discussion #disqus_thread iframe {
+  max-width: 100% !important;
+}
+
+.ngebel-discussion .discussion-noscript {
+  margin: 15px 0;
+  color: var(--discussion-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* FOOTER */
+
+.ngebel-discussion .discussion-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--discussion-border);
+
+  color: var(--discussion-muted);
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+}
+
+.ngebel-discussion .discussion-footer span:first-child {
+  color: var(--discussion-accent);
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+
   .ngebel-discussion {
-    padding: 2.5rem 0;
+    padding: 42px 0;
   }
 
-  .discussion-container {
-    width: calc(100% - 1.2rem);
-    padding: 1.2rem;
-    border-radius: 18px;
+  .ngebel-discussion .discussion-container {
+    width: calc(100% - 28px);
+    padding: 24px;
+    border-radius: 19px;
   }
 
-  .discussion-heading {
+  .ngebel-discussion .discussion-heading h2 {
+    font-size: 29px;
+  }
+
+  .ngebel-discussion .discussion-heading p {
+    font-size: 13px;
+  }
+
+  .ngebel-discussion .discussion-content {
+    padding: 14px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+  .ngebel-discussion {
+    padding: 32px 0;
+  }
+
+  .ngebel-discussion .discussion-container {
+    width: calc(100% - 24px);
+    padding: 18px 14px;
+    border-radius: 16px;
+  }
+
+  .ngebel-discussion .discussion-heading {
     align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
   }
 
-  .discussion-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 13px;
+  .ngebel-discussion .discussion-label {
+    font-size: 9px;
+    letter-spacing: 1.5px;
   }
 
-  .discussion-icon svg {
-    width: 22px;
-    height: 22px;
+  .ngebel-discussion .discussion-heading h2 {
+    margin-top: 10px;
+    margin-bottom: 8px;
+    font-size: clamp(23px, 7vw, 28px);
+    line-height: 1.2;
+    letter-spacing: -.5px;
   }
 
-  .discussion-content {
-    padding: .5rem;
+  .ngebel-discussion .discussion-heading p {
+    font-size: 12px;
+    line-height: 1.65;
   }
 
-  .discussion-footer {
-    font-size: .6rem;
+  .ngebel-discussion .discussion-icon {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+    border-radius: 12px;
+  }
+
+  .ngebel-discussion .discussion-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .ngebel-discussion .discussion-divider {
+    margin: 17px 0;
+  }
+
+  .ngebel-discussion .discussion-content {
+    padding: 11px 9px;
+    border-radius: 12px;
+  }
+
+  .ngebel-discussion .discussion-community {
+    gap: 6px;
+    margin-bottom: 12px;
+    padding-bottom: 11px;
+    font-size: 10px;
+  }
+
+  .ngebel-discussion #disqus_thread {
+    min-height: 180px;
+  }
+
+  .ngebel-discussion .discussion-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    margin-top: 17px;
+    padding-top: 13px;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+}
+
+/* VERY SMALL MOBILE */
+
+@media (max-width: 360px) {
+
+  .ngebel-discussion .discussion-container {
+    width: calc(100% - 18px);
+    padding: 15px 11px;
+  }
+
+  .ngebel-discussion .discussion-heading {
+    gap: 7px;
+  }
+
+  .ngebel-discussion .discussion-heading h2 {
+    font-size: 22px;
+  }
+
+  .ngebel-discussion .discussion-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .ngebel-discussion .discussion-content {
+    padding: 9px 6px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .ngebel-discussion *,
+  .ngebel-discussion *::before,
+  .ngebel-discussion *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
   }
 }
 </style>
 
 <script>
 (function () {
+  "use strict";
+
   var shortname = "ngebel-com";
 
+  // Gunakan URL canonical agar komentar tidak terpecah
+  // akibat variasi URL atau parameter tracking.
   var canonical = document.querySelector(
     'link[rel="canonical"]'
   );
 
-  var pageUrl = canonical
+  var pageUrl = canonical && canonical.href
     ? canonical.href
     : window.location.origin + window.location.pathname;
 
-  // Identifier tetap agar komentar halaman ini tidak terpecah.
+  // Identifier konsisten untuk diskusi komunitas NGEBEL.
   var pageIdentifier = "ngebel:disqus";
 
   window.disqus_config = function () {
@@ -241,15 +461,19 @@
     this.page.title = "Diskusi & Komentar | NGEBEL";
   };
 
-  if (!document.getElementById("dsq-embed-script")) {
-    var script = document.createElement("script");
-    script.id = "dsq-embed-script";
-    script.src =
-      "https://" + shortname + ".disqus.com/embed.js";
-    script.async = true;
-    script.setAttribute("data-timestamp", Date.now());
-
-    document.body.appendChild(script);
+  // Hindari memasang embed Disqus dua kali.
+  if (document.getElementById("dsq-embed-script")) {
+    return;
   }
+
+  var script = document.createElement("script");
+
+  script.id = "dsq-embed-script";
+  script.src = "https://" + shortname + ".disqus.com/embed.js";
+  script.async = true;
+  script.setAttribute("data-timestamp", String(Date.now()));
+
+  document.body.appendChild(script);
+
 })();
 </script>
