@@ -5,12 +5,12 @@ def header(current=""):
     def cur(k): return ' aria-current="page"' if current == k else ''
     biz_active = ' has-current' if current in ('direktori','pasang-iklan','portal-mitra') else ''
     return f'''<header class="site-header">
-    <div class="container header-inner">
+    <div class="container site-header-inner">
       <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
         <div class="brand-mark">N</div>
         <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
       </a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
+      <button class="site-menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
       <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
         <a href="index.html"{cur('home')}>Beranda</a>
         <a href="explore.html"{cur('explore')}>Destinasi</a>
@@ -22,6 +22,13 @@ def header(current=""):
             <a href="bisnis.html"{cur('direktori')}>Direktori Usaha<small>Temukan penginapan, kuliner, dan jasa lokal</small></a>
             <a href="pasang-iklan.html"{cur('pasang-iklan')}>Pasang Iklan<small>Promosikan usaha Anda ke pengunjung Ngebel</small></a>
             <a href="portal-mitra.html"{cur('portal-mitra')}>Portal Mitra<small>Kelola bisnis, iklan, dan pembayaran</small></a>
+          </div>
+        </div>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Digital Ekosistem</button>
+          <div class="drop-menu eco-menu">
+            <p class="eco-title">Platform digital NGEBEL</p>
+            <div class="eco-grid" id="ecoGrid"></div>
           </div>
         </div>
         <a href="about.html"{cur('about')}>Tentang</a>
@@ -56,6 +63,8 @@ def patch(html, current):
     if 'assets/css/ngebel.css' not in html:
         html = html.replace('<style>', HEAD_LINKS + '<style>', 1)
     html = OLD_NAV_JS.sub('', html, count=1)
+    if 'assets/js/ecosystem.js' not in html:
+        html = html.replace('<script src="assets/js/ngebel.js"></script>','<script src="assets/js/ngebel.js"></script>\n<script src="assets/js/ecosystem.js"></script>',1)
     if 'assets/js/ngebel.js' not in html:
         html = html.replace('</body>', '<script src="assets/js/ngebel.js"></script>\n</body>', 1)
     return html
