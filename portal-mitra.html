@@ -3,136 +3,474 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Portal Mitra | NGEBEL</title>
   <meta name="description" content="Kelola profil usaha, iklan, pembayaran, dan statistik di Portal Mitra NGEBEL.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#071a22">
+
   <link rel="canonical" href="https://ngebel.vercel.app/portal-mitra.html">
+
   <meta property="og:title" content="Portal Mitra | NGEBEL">
   <meta property="og:description" content="Kelola profil usaha, iklan, pembayaran, dan statistik di Portal Mitra NGEBEL.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ngebel.vercel.app/portal-mitra.html">
   <meta property="og:image" content="https://ngebel.vercel.app/assets/images/telaga-ngebel.webp">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="assets/css/ngebel.css?v=20261219b">
-  <style id="hdr-fix">
-    .site-header{position:sticky;top:0;z-index:1000;background:rgba(7,26,34,.90);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.10)}
-    .site-header .site-header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px;width:min(1180px,calc(100% - 2rem));margin-inline:auto}
-    .site-header .brand{display:flex;align-items:center;gap:11px;flex-shrink:0;text-decoration:none;color:inherit}
-    .site-header .brand-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(33,198,183,.5);border-radius:12px;color:#21c6b7;background:rgba(33,198,183,.08);font:800 21px 'Outfit',sans-serif;position:relative;overflow:hidden}
-    .site-header .brand-name{font:800 21px/1.2 'Outfit',sans-serif;letter-spacing:1px}
-    .site-header .brand-sub{display:block;color:#9bb1b8;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-top:-3px}
-    .site-header .site-menu-toggle{display:none;margin-left:auto;min-width:44px;min-height:44px;background:none;border:1px solid rgba(255,255,255,.10);color:#f3f8f8;border-radius:12px;font-size:1.2rem;cursor:pointer;place-items:center}
-    .site-header .site-nav{display:flex;align-items:center;margin-left:auto}
-    @media(max-width:1180px){.site-header .site-menu-toggle{display:inline-grid}.site-header .site-nav{display:none;position:absolute;top:76px;left:0;right:0;margin:0;flex-direction:column;align-items:stretch;background:#071a22;border-bottom:1px solid rgba(255,255,255,.10);padding:.75rem 1rem 1.25rem;max-height:calc(100vh - 76px);overflow-y:auto}.site-header .site-nav.open{display:flex}}
-    @media(min-width:1181px){.nav-drop>.drop-menu:not(.eco-menu){left:0;right:auto}}
-    .portal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1rem 0}
-    .portal-toolbar small,.muted{color:var(--muted)}
-    .portal-empty{padding:1.5rem;text-align:center}
-    .portal-actions{display:flex;gap:.5rem;flex-wrap:wrap}
-    .portal-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}
-    @media(max-width:640px){.portal-form-grid{grid-template-columns:1fr}.app-side{overflow-x:auto}.app-side button{white-space:nowrap}}
-    .portal-file{display:block;width:100%}
-    .portal-table-note{font-size:.85rem;color:var(--muted);margin:.5rem 0 1rem}
+  <link rel="stylesheet" href="assets/css/ngebel.css?v=20261219c">
+
+  <style>
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(7,26,34,.90);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+
+    .site-header .site-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 76px;
+      width: min(1180px,calc(100% - 2rem));
+      margin-inline: auto;
+    }
+
+    .site-header .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .site-header .brand-mark {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(33,198,183,.5);
+      border-radius: 12px;
+      color: #21c6b7;
+      background: rgba(33,198,183,.08);
+      font: 800 21px 'Outfit',sans-serif;
+    }
+
+    .site-header .brand-name {
+      font: 800 21px/1.2 'Outfit',sans-serif;
+      letter-spacing: 1px;
+    }
+
+    .site-header .brand-sub {
+      display: block;
+      color: #9bb1b8;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: -3px;
+    }
+
+    .site-header .site-menu-toggle {
+      display: none;
+      margin-left: auto;
+      min-width: 44px;
+      min-height: 44px;
+      background: none;
+      border: 1px solid rgba(255,255,255,.10);
+      color: #f3f8f8;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      place-items: center;
+    }
+
+    .site-header .site-nav {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+    }
+
+    @media(max-width:1180px) {
+      .site-header .site-menu-toggle {
+        display: inline-grid;
+      }
+
+      .site-header .site-nav {
+        display: none;
+        position: absolute;
+        top: 76px;
+        left: 0;
+        right: 0;
+        margin: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background: #071a22;
+        border-bottom: 1px solid rgba(255,255,255,.10);
+        padding: .75rem 1rem 1.25rem;
+        max-height: calc(100vh - 76px);
+        overflow-y: auto;
+      }
+
+      .site-header .site-nav.open {
+        display: flex;
+      }
+    }
+
+    @media(min-width:1181px) {
+      .nav-drop>.drop-menu:not(.eco-menu) {
+        left: 0;
+        right: auto;
+      }
+    }
+
+    .portal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 1rem 0;
+    }
+
+    .portal-toolbar small,
+    .muted {
+      color: var(--muted);
+    }
+
+    .portal-empty {
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .portal-actions {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+
+    .portal-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 0 1rem;
+    }
+
+    @media(max-width:640px) {
+      .portal-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .app-side {
+        overflow-x: auto;
+      }
+
+      .app-side button {
+        white-space: nowrap;
+      }
+    }
+
+    .portal-file {
+      display: block;
+      width: 100%;
+    }
+
+    .portal-table-note {
+      font-size: .85rem;
+      color: var(--muted);
+      margin: .5rem 0 1rem;
+    }
+
+    .portal-account-email {
+      overflow-wrap: anywhere;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
   </style>
 </head>
+
 <body class="ngebel">
+
   <a href="#main" class="sr-only">Lewati ke konten</a>
+
+  <!-- HEADER -->
   <header class="site-header">
     <div class="container site-header-inner">
-      <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
+
+      <a href="https://ngebel.vercel.app/" class="brand" aria-label="NGEBEL Beranda">
         <div class="brand-mark">N</div>
-        <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
+        <div>
+          <div class="brand-name">NGEBEL</div>
+          <span class="brand-sub">Digital Tourism &amp; Local Business</span>
+        </div>
       </a>
-      <button class="site-menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
+
+      <button
+        class="site-menu-toggle"
+        id="menuToggle"
+        aria-label="Buka navigasi"
+        aria-expanded="false"
+        aria-controls="siteNav"
+        type="button"
+      >&#9776;</button>
+
       <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
-        <a href="index.html">Beranda</a>
+
+        <a href="https://ngebel.vercel.app/">Beranda</a>
         <a href="explore.html">Destinasi</a>
         <a href="map.html">Peta Wisata</a>
         <a href="panduan.html">Panduan</a>
+
         <div class="nav-drop has-current">
-          <button type="button" aria-expanded="false" aria-haspopup="true">Bisnis</button>
+          <button type="button" aria-expanded="false" aria-haspopup="true">
+            Bisnis
+          </button>
+
           <div class="drop-menu">
-            <a href="bisnis.html">Direktori Usaha<small>Temukan penginapan, kuliner, dan jasa lokal</small></a>
-            <a href="pasang-iklan.html">Pasang Iklan<small>Promosikan usaha Anda ke pengunjung Ngebel</small></a>
-            <a href="portal-mitra.html" aria-current="page">Portal Mitra<small>Kelola bisnis, iklan, dan pembayaran</small></a>
+            <a href="bisnis.html">
+              Direktori Usaha
+              <small>Temukan penginapan, kuliner, dan jasa lokal</small>
+            </a>
+
+            <a href="pasang-iklan.html">
+              Pasang Iklan
+              <small>Promosikan usaha Anda ke pengunjung Ngebel</small>
+            </a>
+
+            <a href="portal-mitra.html" aria-current="page">
+              Portal Mitra
+              <small>Kelola bisnis, iklan, dan pembayaran</small>
+            </a>
           </div>
         </div>
+
         <div class="nav-drop">
-          <button type="button" aria-expanded="false" aria-haspopup="true">Digital Ekosistem</button>
+          <button type="button" aria-expanded="false" aria-haspopup="true">
+            Digital Ekosistem
+          </button>
+
           <div class="drop-menu eco-menu">
             <p class="eco-title">Platform digital NGEBEL</p>
             <div class="eco-grid" id="ecoGrid"></div>
           </div>
         </div>
+
         <a href="about.html">Tentang</a>
         <a href="contact.html">Kontak</a>
-        <a href="https://app.ngebel.com" class="nav-cta">Portal Sistem</a>
+
+        <!-- Gunakan domain Vercel sementara -->
+        <a href="https://ngebel.vercel.app/" class="nav-cta">
+          Portal Sistem
+        </a>
+
       </nav>
     </div>
   </header>
 
+
+  <!-- MAIN -->
   <main id="main">
-    <section class="page-hero"><div class="container">
-      <h1 class="page-title">Portal Mitra</h1>
-      <p class="section-desc">Kelola profil usaha, ajukan iklan, bayar, dan pantau hasilnya.</p>
-    </div></section>
+
+    <section class="page-hero">
+      <div class="container">
+        <h1 class="page-title">Portal Mitra</h1>
+        <p class="section-desc">
+          Kelola profil usaha, ajukan iklan, bayar, dan pantau hasilnya.
+        </p>
+      </div>
+    </section>
+
     <div class="container">
-      <div id="gate" class="state" style="margin-top:2rem"><strong>Memeriksa sesi</strong>Mohon tunggu.</div>
+
+      <div id="gate" class="state" style="margin-top:2rem">
+        <strong>Memeriksa sesi</strong>
+        Mohon tunggu.
+      </div>
+
       <div id="app" class="app" hidden>
-        <section id="accountBar" class="card card-body" style="margin:1.25rem 0;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap" aria-label="Akun mitra">
+
+        <!-- IDENTITAS AKUN -->
+        <section
+          id="accountBar"
+          class="card card-body"
+          style="margin:1.25rem 0;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap"
+          aria-label="Akun mitra"
+        >
+
           <div style="display:flex;align-items:center;gap:.8rem;min-width:0">
-            <div id="accountAvatar" aria-hidden="true" style="width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:rgba(33,198,183,.14);color:#21c6b7;font-weight:800">N</div>
-            <div style="min-width:0"><strong id="accountName">Memuat akun...</strong><div id="accountEmail" class="muted" style="overflow-wrap:anywhere"></div><small id="accountRole" class="muted">Mitra</small></div>
+
+            <div
+              id="accountAvatar"
+              aria-hidden="true"
+              style="width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:rgba(33,198,183,.14);color:#21c6b7;font-weight:800"
+            >N</div>
+
+            <div style="min-width:0">
+              <strong id="accountName">Memuat akun...</strong>
+
+              <div
+                id="accountEmail"
+                class="muted portal-account-email"
+              ></div>
+
+              <small id="accountRole" class="muted">Mitra</small>
+            </div>
+
           </div>
-          <div class="portal-actions"><button class="btn btn-outline btn-sm" id="refreshPortal" type="button">Muat ulang</button><button class="btn btn-outline btn-sm" id="logoutPortal" type="button">Keluar</button></div>
+
+          <div class="portal-actions">
+            <button
+              class="btn btn-outline btn-sm"
+              id="refreshPortal"
+              type="button"
+            >Muat ulang</button>
+
+            <button
+              class="btn btn-outline btn-sm"
+              id="logoutPortal"
+              type="button"
+            >Keluar</button>
+          </div>
+
         </section>
-        <div class="app-side" role="tablist" aria-label="Menu portal" id="tabs">
-          <button role="tab" data-tab="ringkasan" aria-selected="true">Ringkasan</button>
-          <button role="tab" data-tab="bisnis" aria-selected="false">Usaha saya</button>
-          <button role="tab" data-tab="iklan" aria-selected="false">Iklan</button>
-          <button role="tab" data-tab="bayar" aria-selected="false">Pembayaran</button>
-          <button role="tab" data-tab="statistik" aria-selected="false">Statistik</button>
+
+
+        <!-- MENU PORTAL -->
+        <div
+          class="app-side"
+          role="tablist"
+          aria-label="Menu portal"
+          id="tabs"
+        >
+          <button role="tab" data-tab="ringkasan" aria-selected="true">
+            Ringkasan
+          </button>
+
+          <button role="tab" data-tab="bisnis" aria-selected="false">
+            Usaha saya
+          </button>
+
+          <button role="tab" data-tab="iklan" aria-selected="false">
+            Iklan
+          </button>
+
+          <button role="tab" data-tab="bayar" aria-selected="false">
+            Pembayaran
+          </button>
+
+          <button role="tab" data-tab="statistik" aria-selected="false">
+            Statistik
+          </button>
         </div>
+
         <section id="view" aria-live="polite"></section>
+
       </div>
     </div>
   </main>
 
+
+  <!-- FOOTER -->
   <footer class="site-footer">
     <div class="container">
+
       <div class="sf-grid">
+
         <div class="sf-about">
-          <a href="index.html" class="brand"><div class="brand-mark">N</div><div><div class="brand-name">NGEBEL</div></div></a>
-          <p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p>
+          <a href="https://ngebel.vercel.app/" class="brand">
+            <div class="brand-mark">N</div>
+            <div>
+              <div class="brand-name">NGEBEL</div>
+            </div>
+          </a>
+
+          <p>
+            Platform digital untuk mengenal destinasi, usaha lokal,
+            dan peluang di kawasan Telaga Ngebel, Ponorogo.
+          </p>
         </div>
-        <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
-        <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
-        <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="https://app.ngebel.com">Portal Sistem</a></div>
+
+        <div>
+          <h4>Jelajahi</h4>
+          <a href="explore.html">Destinasi</a>
+          <a href="map.html">Peta Wisata</a>
+          <a href="panduan.html">Panduan</a>
+        </div>
+
+        <div>
+          <h4>Bisnis</h4>
+          <a href="bisnis.html">Direktori Usaha</a>
+          <a href="pasang-iklan.html">Pasang Iklan</a>
+          <a href="portal-mitra.html">Portal Mitra</a>
+        </div>
+
+        <div>
+          <h4>Informasi</h4>
+          <a href="about.html">Tentang Ngebel</a>
+          <a href="contact.html">Kontak</a>
+          <a href="https://ngebel.vercel.app/">Portal Sistem</a>
+        </div>
+
       </div>
-      <div class="sf-bottom"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Konten berlabel Promosi adalah iklan berbayar.</span></div>
+
+      <div class="sf-bottom">
+        <span>
+          &copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.
+        </span>
+
+        <span>Konten berlabel Promosi adalah iklan berbayar.</span>
+      </div>
+
     </div>
   </footer>
 
+
+  <!-- LIBRARY -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261219"></script>
-  <script src="assets/js/ecosystem.js?v=20261219"></script>
+  <script src="assets/js/ngebel.js?v=20261219c"></script>
+  <script src="assets/js/ecosystem.js?v=20261219c"></script>
+
+
+  <!-- PORTAL MITRA APPLICATION -->
   <script>
   (function () {
     'use strict';
 
+    var BASE_URL = 'https://ngebel.vercel.app';
+
     var N = window.NGEBEL;
+
     var gate = document.getElementById('gate');
     var app = document.getElementById('app');
     var view = document.getElementById('view');
     var tabs = document.getElementById('tabs');
-    var sb, user = null, currentTab = 'ringkasan';
-    var data = { biz: [], camp: [], pay: [], stats: [], packages: [], slots: [] };
+
+    var sb = null;
+    var user = null;
+    var currentTab = 'ringkasan';
+
+    var data = {
+      biz: [],
+      camp: [],
+      pay: [],
+      stats: [],
+      packages: [],
+      slots: []
+    };
+
     var warnings = [];
     var accountProfile = null;
+    var initialized = false;
 
     var STATUS = {
       pending_review: ['Menunggu review', 'badge-warn'],
@@ -143,11 +481,13 @@
       paused: ['Dijeda', 'badge-warn'],
       expired: ['Berakhir', '']
     };
+
     var BUSINESS_STATUS = {
       pending: 'Menunggu persetujuan admin',
       published: 'Terbit',
       suspended: 'Ditangguhkan'
     };
+
     var PAYMENT_STATUS = {
       pending: ['Menunggu pembayaran', 'badge-warn'],
       paid: ['Lunas', 'badge-ok'],
@@ -155,28 +495,66 @@
       refunded: ['Dikembalikan', '']
     };
 
+
+    /* =========================================
+       UTILITIES
+    ========================================= */
+
     function esc(value) {
-      return N.esc(value == null ? '' : String(value));
+      if (N && typeof N.esc === 'function') {
+        return N.esc(value == null ? '' : String(value));
+      }
+
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[char];
+      });
     }
 
     function money(value) {
-      return N.rupiah(Number(value || 0));
+      if (N && typeof N.rupiah === 'function') {
+        return N.rupiah(Number(value || 0));
+      }
+
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0
+      }).format(Number(value || 0));
     }
 
     function date(value) {
       if (!value) return '-';
-      var d = new Date(value + (String(value).length === 10 ? 'T00:00:00' : ''));
-      return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('id-ID', {
-        day: 'numeric', month: 'short', year: 'numeric'
+
+      var d = new Date(
+        String(value).length === 10
+          ? value + 'T00:00:00'
+          : value
+      );
+
+      if (isNaN(d.getTime())) return '-';
+
+      return d.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
       });
     }
 
     function notify(message, success) {
       var el = document.createElement('div');
+
       el.className = 'notice ' + (success ? 'ok' : 'err');
       el.setAttribute('role', 'alert');
       el.textContent = message;
+
       view.prepend(el);
+
       window.setTimeout(function () {
         if (el.parentNode) el.remove();
       }, 6500);
@@ -184,136 +562,381 @@
 
     function showError(error) {
       console.error('[NGEBEL Portal Mitra]', error);
-      notify(error && error.message ? error.message : 'Terjadi kesalahan. Silakan coba lagi.', false);
+
+      var message = error && error.message
+        ? error.message
+        : 'Terjadi kesalahan. Silakan coba lagi.';
+
+      notify(message, false);
     }
 
     function badge(map, key) {
-      var item = map[key] || [key || 'Tidak diketahui', ''];
-      return '<span class="badge ' + esc(item[1]) + '">' + esc(item[0]) + '</span>';
+      var item = map[key] || [
+        key || 'Tidak diketahui',
+        ''
+      ];
+
+      return '<span class="badge ' + esc(item[1]) + '">' +
+        esc(item[0]) +
+      '</span>';
     }
 
     function failGate(message) {
       gate.hidden = false;
       gate.className = 'state state-error';
-      gate.innerHTML = '<strong>Data belum dapat dimuat</strong>' + esc(message);
+
+      gate.innerHTML =
+        '<strong>Data belum dapat dimuat</strong>' +
+        esc(message);
+
       app.hidden = true;
     }
 
-    function uploadImage(file) {
-      if (!file) return Promise.resolve(null);
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        return Promise.reject(new Error('Foto harus JPG, PNG, atau WebP.'));
-      }
-      if (file.size > 2 * 1024 * 1024) {
-        return Promise.reject(new Error('Ukuran foto maksimal 2 MB.'));
-      }
-      var ext = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
-      var path = user.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-      return sb.storage.from('business-media').upload(path, file, {
-        contentType: file.type,
-        upsert: false
-      }).then(function (result) {
-        if (result.error) throw result.error;
-        var publicResult = sb.storage.from('business-media').getPublicUrl(path);
-        return publicResult.data.publicUrl;
-      });
+    function setAccountName(name, email, role) {
+      var safeName = name || 'Pengguna';
+
+      document.getElementById('accountName').textContent = safeName;
+      document.getElementById('accountEmail').textContent = email || '';
+      document.getElementById('accountRole').textContent = role || 'Mitra';
+
+      document.getElementById('accountAvatar').textContent =
+        safeName.trim().charAt(0).toUpperCase() || 'N';
     }
 
+    function getValue(id) {
+      var element = document.getElementById(id);
+
+      if (!element) return null;
+
+      return element.value.trim() || null;
+    }
+
+
+    /* =========================================
+       IMAGE UPLOAD
+    ========================================= */
+
+    function uploadImage(file) {
+      if (!file) return Promise.resolve(null);
+
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        return Promise.reject(
+          new Error('Foto harus JPG, PNG, atau WebP.')
+        );
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        return Promise.reject(
+          new Error('Ukuran foto maksimal 2 MB.')
+        );
+      }
+
+      var ext = file.type === 'image/jpeg'
+        ? 'jpg'
+        : file.type.split('/')[1];
+
+      var path =
+        user.id + '/' +
+        Date.now() + '-' +
+        Math.random().toString(36).slice(2, 8) +
+        '.' + ext;
+
+      return sb.storage
+        .from('business-media')
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        })
+        .then(function (result) {
+          if (result.error) throw result.error;
+
+          var publicResult = sb.storage
+            .from('business-media')
+            .getPublicUrl(path);
+
+          if (!publicResult.data || !publicResult.data.publicUrl) {
+            throw new Error('URL foto gagal dibuat.');
+          }
+
+          return publicResult.data.publicUrl;
+        });
+    }
+
+
+    /* =========================================
+       LOAD DATA
+       Data dibatasi berdasarkan owner_id akun.
+    ========================================= */
+
     function loadData() {
-      var businessQuery = sb.from('business_profiles')
-        .select('id,owner_id,business_name,slug,category,description,address,phone,whatsapp,image_url,status,is_verified,created_at,updated_at')
+      var businessQuery = sb
+        .from('business_profiles')
+        .select(
+          'id,owner_id,business_name,slug,category,description,address,phone,whatsapp,image_url,status,is_verified,created_at,updated_at'
+        )
         .eq('owner_id', user.id)
         .order('created_at', { ascending: false });
 
       return businessQuery.then(function (bizResult) {
+
         if (bizResult.error) {
           data.biz = [];
-          warnings.push('Profil usaha: ' + bizResult.error.message);
+
+          warnings.push(
+            'Profil usaha: ' + bizResult.error.message
+          );
         } else {
           data.biz = bizResult.data || [];
         }
 
-        // Semua permintaan turunan dibatasi ke ID usaha milik akun aktif.
-        var businessIds = data.biz.map(function (b) { return b.id; });
-        var packageQuery = sb.from('ad_packages').select('id,name,description,duration_days,price,is_active').eq('is_active', true).order('price');
-        var slotQuery = sb.from('ad_slots').select('id,name,placement,description,is_active').eq('is_active', true).order('name');
-        var campaignQuery = businessIds.length
-          ? sb.from('ad_campaigns').select('id,business_id,package_id,slot_id,title,description,image_url,target_url,status,start_date,end_date,created_at,updated_at,ad_packages(name,price,duration_days),ad_slots(name,placement),business_profiles(business_name)').in('business_id', businessIds).order('created_at', { ascending: false })
-          : Promise.resolve({ data: [], error: null });
+        var businessIds = data.biz.map(function (business) {
+          return business.id;
+        });
 
-        return Promise.all([campaignQuery, packageQuery, slotQuery]).then(function (results) {
+        var packageQuery = sb
+          .from('ad_packages')
+          .select('id,name,description,duration_days,price,is_active')
+          .eq('is_active', true)
+          .order('price');
+
+        var slotQuery = sb
+          .from('ad_slots')
+          .select('id,name,placement,description,is_active')
+          .eq('is_active', true)
+          .order('name');
+
+        /*
+          Jangan query kampanye jika akun belum mempunyai usaha.
+          Ini menghindari .in('business_id', []).
+        */
+        var campaignQuery = businessIds.length
+          ? sb
+              .from('ad_campaigns')
+              .select(
+                'id,business_id,package_id,slot_id,title,description,image_url,target_url,status,start_date,end_date,created_at,updated_at,ad_packages(name,price,duration_days),ad_slots(name,placement),business_profiles(business_name)'
+              )
+              .in('business_id', businessIds)
+              .order('created_at', { ascending: false })
+          : Promise.resolve({
+              data: [],
+              error: null
+            });
+
+        return Promise.all([
+          campaignQuery,
+          packageQuery,
+          slotQuery
+        ]).then(function (results) {
+
           var campResult = results[0];
-          if (campResult.error) {
-            // Fallback tanpa relasi nested bila FK relation belum terdeteksi PostgREST.
-            return sb.from('ad_campaigns')
-              .select('id,business_id,package_id,slot_id,title,description,image_url,target_url,status,start_date,end_date,created_at,updated_at')
+
+          if (campResult.error && businessIds.length) {
+
+            /*
+              Fallback apabila relasi nested belum dikenali
+              oleh PostgREST.
+            */
+            return sb
+              .from('ad_campaigns')
+              .select(
+                'id,business_id,package_id,slot_id,title,description,image_url,target_url,status,start_date,end_date,created_at,updated_at'
+              )
               .in('business_id', businessIds)
               .order('created_at', { ascending: false })
               .then(function (fallback) {
+
                 if (fallback.error) {
-                  warnings.push('Iklan: ' + fallback.error.message);
+                  warnings.push(
+                    'Iklan: ' + fallback.error.message
+                  );
+
                   data.camp = [];
-                } else data.camp = fallback.data || [];
-                return finishCatalog(results);
+                } else {
+                  data.camp = fallback.data || [];
+                }
+
+                finishCatalog(results);
               });
           }
+
           data.camp = campResult.data || [];
-          return finishCatalog(results);
+
+          finishCatalog(results);
         });
+
       }).then(function () {
-        var campaignIds = data.camp.map(function (c) { return c.id; });
-        if (!campaignIds.length) { data.pay = []; data.stats = []; return; }
+
+        var campaignIds = data.camp.map(function (campaign) {
+          return campaign.id;
+        });
+
+        if (!campaignIds.length) {
+          data.pay = [];
+          data.stats = [];
+          return;
+        }
+
         return Promise.all([
-          sb.from('ad_payments').select('id,campaign_id,amount,payment_method,proof_url,status,paid_at,created_at,ad_campaigns(title)').in('campaign_id', campaignIds).order('created_at', { ascending: false }),
-          sb.from('ad_daily_stats').select('id,campaign_id,stat_date,impressions,clicks,created_at').in('campaign_id', campaignIds).order('stat_date', { ascending: false }).limit(500)
+
+          sb
+            .from('ad_payments')
+            .select(
+              'id,campaign_id,amount,payment_method,proof_url,status,paid_at,created_at,ad_campaigns(title)'
+            )
+            .in('campaign_id', campaignIds)
+            .order('created_at', { ascending: false }),
+
+          sb
+            .from('ad_daily_stats')
+            .select(
+              'id,campaign_id,stat_date,impressions,clicks,created_at'
+            )
+            .in('campaign_id', campaignIds)
+            .order('stat_date', { ascending: false })
+            .limit(500)
+
         ]).then(function (extra) {
-          if (extra[0].error) { data.pay = []; warnings.push('Pembayaran: ' + extra[0].error.message); }
-          else data.pay = extra[0].data || [];
-          if (extra[1].error) { data.stats = []; warnings.push('Statistik: ' + extra[1].error.message); }
-          else data.stats = extra[1].data || [];
+
+          if (extra[0].error) {
+            data.pay = [];
+
+            warnings.push(
+              'Pembayaran: ' + extra[0].error.message
+            );
+          } else {
+            data.pay = extra[0].data || [];
+          }
+
+          if (extra[1].error) {
+            data.stats = [];
+
+            warnings.push(
+              'Statistik: ' + extra[1].error.message
+            );
+          } else {
+            data.stats = extra[1].data || [];
+          }
+
         });
       });
 
       function finishCatalog(results) {
-        if (results[1].error) { data.packages = []; warnings.push('Paket iklan: ' + results[1].error.message); }
-        else data.packages = results[1].data || [];
-        if (results[2].error) { data.slots = []; warnings.push('Slot iklan: ' + results[2].error.message); }
-        else data.slots = results[2].data || [];
+
+        if (results[1].error) {
+          data.packages = [];
+
+          warnings.push(
+            'Paket iklan: ' + results[1].error.message
+          );
+        } else {
+          data.packages = results[1].data || [];
+        }
+
+        if (results[2].error) {
+          data.slots = [];
+
+          warnings.push(
+            'Slot iklan: ' + results[2].error.message
+          );
+        } else {
+          data.slots = results[2].data || [];
+        }
       }
     }
 
+
+    /* =========================================
+       ACCOUNT PROFILE
+    ========================================= */
+
     function loadAccount() {
-      var fallbackName = user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name) || (user.email ? user.email.split('@')[0] : 'Pengguna');
-      document.getElementById('accountName').textContent = fallbackName;
-      document.getElementById('accountEmail').textContent = user.email || '';
-      document.getElementById('accountAvatar').textContent = fallbackName.trim().charAt(0).toUpperCase() || 'N';
-      return sb.from('ngebelusers').select('id,full_name,email,role,created_at').eq('id', user.id).maybeSingle().then(function (result) {
-        if (result.error) {
-          warnings.push('Profil akun: ' + result.error.message);
-          return;
-        }
-        accountProfile = result.data;
-        if (accountProfile) {
-          var name = accountProfile.full_name || fallbackName;
-          document.getElementById('accountName').textContent = name;
-          document.getElementById('accountEmail').textContent = accountProfile.email || user.email || '';
-          document.getElementById('accountRole').textContent = accountProfile.role || 'Pengguna';
-          document.getElementById('accountAvatar').textContent = name.trim().charAt(0).toUpperCase() || 'N';
-        } else {
-          document.getElementById('accountRole').textContent = 'Pengguna';
-        }
-      });
+
+      var metadata = user.user_metadata || {};
+
+      var fallbackName =
+        metadata.full_name ||
+        metadata.name ||
+        (user.email ? user.email.split('@')[0] : 'Pengguna');
+
+      setAccountName(
+        fallbackName,
+        user.email,
+        'Akun NGEBEL'
+      );
+
+      return sb
+        .from('ngebelusers')
+        .select('id,full_name,email,role,created_at')
+        .eq('id', user.id)
+        .maybeSingle()
+        .then(function (result) {
+
+          if (result.error) {
+            warnings.push(
+              'Profil akun: ' + result.error.message
+            );
+
+            return;
+          }
+
+          accountProfile = result.data;
+
+          if (accountProfile) {
+
+            var name =
+              accountProfile.full_name ||
+              fallbackName;
+
+            setAccountName(
+              name,
+              accountProfile.email || user.email,
+              accountProfile.role || 'Pengguna'
+            );
+
+          } else {
+
+            setAccountName(
+              fallbackName,
+              user.email,
+              'Pengguna'
+            );
+
+          }
+        });
     }
+
+
+    /* =========================================
+       RELOAD
+    ========================================= */
 
     function reload() {
       warnings = [];
-      return loadData().then(function () {
-        render();
-        if (warnings.length) notify('Sebagian data belum dapat dimuat: ' + warnings.join(' | '), false);
-      }).catch(showError);
+
+      return loadData()
+        .then(function () {
+
+          render();
+
+          if (warnings.length) {
+            notify(
+              'Sebagian data belum dapat dimuat: ' +
+              warnings.join(' | '),
+              false
+            );
+          }
+
+        })
+        .catch(showError);
     }
 
+
+    /* =========================================
+       TAB NAVIGATION
+    ========================================= */
+
     function render() {
+
       var renderers = {
         ringkasan: renderSummary,
         bisnis: renderBusinesses,
@@ -321,10 +944,22 @@
         bayar: renderPayments,
         statistik: renderStats
       };
+
       (renderers[currentTab] || renderSummary)();
-      Array.prototype.forEach.call(tabs.querySelectorAll('[data-tab]'), function (button) {
-        button.setAttribute('aria-selected', String(button.getAttribute('data-tab') === currentTab));
-      });
+
+      Array.prototype.forEach.call(
+        tabs.querySelectorAll('[data-tab]'),
+        function (button) {
+
+          button.setAttribute(
+            'aria-selected',
+            String(
+              button.getAttribute('data-tab') === currentTab
+            )
+          );
+
+        }
+      );
     }
 
     function go(tabName) {
@@ -333,407 +968,1408 @@
     }
 
     tabs.addEventListener('click', function (event) {
+
       var button = event.target.closest('[data-tab]');
+
       if (!button) return;
+
       go(button.getAttribute('data-tab'));
     });
 
+
+    /* =========================================
+       STATISTICS HELPER
+    ========================================= */
+
     function statsFor(campaignId) {
+
       return data.stats.reduce(function (sum, row) {
+
         if (!campaignId || row.campaign_id === campaignId) {
+
           sum.impressions += Number(row.impressions || 0);
           sum.clicks += Number(row.clicks || 0);
+
         }
+
         return sum;
-      }, { impressions: 0, clicks: 0 });
+
+      }, {
+        impressions: 0,
+        clicks: 0
+      });
     }
 
+
+    /* =========================================
+       SUMMARY
+    ========================================= */
+
     function renderSummary() {
-      var active = data.camp.filter(function (c) { return c.status === 'active'; });
+
+      var active = data.camp.filter(function (campaign) {
+        return campaign.status === 'active';
+      });
+
       var total = statsFor(null);
-      var dates = active.map(function (c) { return c.end_date; }).filter(Boolean).sort();
+
+      var dates = active
+        .map(function (campaign) {
+          return campaign.end_date;
+        })
+        .filter(Boolean)
+        .sort();
+
       var next = dates.length ? dates[0] : null;
 
       view.innerHTML =
+
         '<div class="stat-row">' +
-          '<div class="card stat"><b>' + data.biz.length + '</b><span>Usaha terdaftar</span></div>' +
-          '<div class="card stat"><b>' + active.length + '</b><span>Iklan aktif</span></div>' +
-          '<div class="card stat"><b>' + total.impressions + '</b><span>Tayangan</span></div>' +
-          '<div class="card stat"><b>' + total.clicks + '</b><span>Klik</span></div>' +
+
+          '<div class="card stat">' +
+            '<b>' + data.biz.length + '</b>' +
+            '<span>Usaha terdaftar</span>' +
+          '</div>' +
+
+          '<div class="card stat">' +
+            '<b>' + active.length + '</b>' +
+            '<span>Iklan aktif</span>' +
+          '</div>' +
+
+          '<div class="card stat">' +
+            '<b>' + total.impressions + '</b>' +
+            '<span>Tayangan</span>' +
+          '</div>' +
+
+          '<div class="card stat">' +
+            '<b>' + total.clicks + '</b>' +
+            '<span>Klik</span>' +
+          '</div>' +
+
         '</div>' +
-        (next ? '<p class="notice">Iklan aktif terdekat berakhir pada <b>' + date(next) + '</b>.</p>' : '') +
-        (!data.biz.length
-          ? '<div class="state"><strong>Mulai dengan mendaftarkan usaha</strong>Usaha perlu disetujui admin sebelum dapat memasang iklan.<div style="margin-top:1rem"><button class="btn btn-primary" type="button" data-go-business>Daftarkan usaha</button></div></div>'
-          : '<div class="card card-body"><h3>Aktivitas akun</h3><p class="muted">Anda memiliki ' + data.biz.length + ' usaha dan ' + data.camp.length + ' kampanye iklan.</p><div class="portal-actions"><button class="btn btn-outline" type="button" data-go-business>Kelola usaha</button><button class="btn btn-outline" type="button" data-go-ads>Kelola iklan</button></div></div>');
+
+        (
+          next
+            ? '<p class="notice">Iklan aktif terdekat berakhir pada <b>' +
+                date(next) +
+              '</b>.</p>'
+            : ''
+        ) +
+
+        (
+          !data.biz.length
+
+            ? '<div class="state">' +
+                '<strong>Mulai dengan mendaftarkan usaha</strong>' +
+                'Usaha perlu disetujui admin sebelum dapat memasang iklan.' +
+                '<div style="margin-top:1rem">' +
+                  '<button class="btn btn-primary" type="button" data-go-business>' +
+                    'Daftarkan usaha' +
+                  '</button>' +
+                '</div>' +
+              '</div>'
+
+            : '<div class="card card-body">' +
+                '<h3>Aktivitas akun</h3>' +
+                '<p class="muted">Anda memiliki ' +
+                  data.biz.length +
+                  ' usaha dan ' +
+                  data.camp.length +
+                  ' kampanye iklan.</p>' +
+
+                '<div class="portal-actions">' +
+                  '<button class="btn btn-outline" type="button" data-go-business>' +
+                    'Kelola usaha' +
+                  '</button>' +
+
+                  '<button class="btn btn-outline" type="button" data-go-ads>' +
+                    'Kelola iklan' +
+                  '</button>' +
+                '</div>' +
+              '</div>'
+        );
 
       var businessButton = view.querySelector('[data-go-business]');
-      if (businessButton) businessButton.onclick = function () { go('bisnis'); };
+
+      if (businessButton) {
+        businessButton.onclick = function () {
+          go('bisnis');
+        };
+      }
+
       var adsButton = view.querySelector('[data-go-ads]');
-      if (adsButton) adsButton.onclick = function () { go('iklan'); };
+
+      if (adsButton) {
+        adsButton.onclick = function () {
+          go('iklan');
+        };
+      }
     }
+
+
+    /* =========================================
+       BUSINESS FORM
+    ========================================= */
 
     function businessForm(business) {
+
       var b = business || {};
       var categories = N.categories || {};
+
       var options = Object.keys(categories).map(function (key) {
-        return '<option value="' + esc(key) + '"' + (b.category === key ? ' selected' : '') + '>' + esc(categories[key]) + '</option>';
+
+        return '<option value="' + esc(key) + '"' +
+          (b.category === key ? ' selected' : '') +
+          '>' +
+          esc(categories[key]) +
+        '</option>';
+
       }).join('');
 
-      return '<form id="businessForm" class="card card-body" style="margin-bottom:1.25rem">' +
-        '<h3 style="margin-top:0">' + (b.id ? 'Ubah usaha' : 'Daftarkan usaha') + '</h3>' +
-        '<div class="field"><label for="businessName">Nama usaha</label><input id="businessName" required minlength="3" maxlength="120" value="' + esc(b.business_name) + '"></div>' +
-        '<div class="field"><label for="businessCategory">Kategori</label><select id="businessCategory" required><option value="">Pilih kategori</option>' + options + '</select></div>' +
-        '<div class="field"><label for="businessDescription">Deskripsi usaha</label><textarea id="businessDescription" maxlength="2000">' + esc(b.description) + '</textarea></div>' +
-        '<div class="field"><label for="businessAddress">Alamat</label><input id="businessAddress" maxlength="500" value="' + esc(b.address) + '"></div>' +
-        '<div class="portal-form-grid">' +
-          '<div class="field"><label for="businessPhone">Telepon</label><input id="businessPhone" type="tel" value="' + esc(b.phone) + '"></div>' +
-          '<div class="field"><label for="businessWhatsapp">WhatsApp</label><input id="businessWhatsapp" type="tel" placeholder="628123456789" value="' + esc(b.whatsapp) + '"><span class="hint">Gunakan kode negara, tanpa tanda +.</span></div>' +
-        '</div>' +
-        '<div class="field"><label for="businessImage">Foto utama</label><input class="portal-file" id="businessImage" type="file" accept="image/jpeg,image/png,image/webp"><span class="hint">JPG, PNG, atau WebP maksimal 2 MB.' + (b.image_url ? ' Kosongkan jika tidak ingin mengganti foto.' : '') + '</span></div>' +
-        (b.image_url ? '<p><img src="' + esc(b.image_url) + '" alt="Foto usaha saat ini" style="max-width:180px;border-radius:12px"></p>' : '') +
-        '<div class="portal-actions"><button class="btn btn-primary" type="submit">' + (b.id ? 'Simpan perubahan' : 'Kirim untuk ditinjau') + '</button>' +
-        (b.id ? '<button class="btn btn-outline" type="button" id="cancelBusinessEdit">Batal</button>' : '') + '</div>' +
-        '</form>';
+      return (
+
+        '<form id="businessForm" class="card card-body" style="margin-bottom:1.25rem">' +
+
+          '<h3 style="margin-top:0">' +
+            (b.id ? 'Ubah usaha' : 'Daftarkan usaha') +
+          '</h3>' +
+
+          '<div class="field">' +
+            '<label for="businessName">Nama usaha</label>' +
+            '<input id="businessName" required minlength="3" maxlength="120" value="' +
+              esc(b.business_name) +
+            '">' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="businessCategory">Kategori</label>' +
+            '<select id="businessCategory" required>' +
+              '<option value="">Pilih kategori</option>' +
+              options +
+            '</select>' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="businessDescription">Deskripsi usaha</label>' +
+            '<textarea id="businessDescription" maxlength="2000">' +
+              esc(b.description) +
+            '</textarea>' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="businessAddress">Alamat</label>' +
+            '<input id="businessAddress" maxlength="500" value="' +
+              esc(b.address) +
+            '">' +
+          '</div>' +
+
+          '<div class="portal-form-grid">' +
+
+            '<div class="field">' +
+              '<label for="businessPhone">Telepon</label>' +
+              '<input id="businessPhone" type="tel" value="' +
+                esc(b.phone) +
+              '">' +
+            '</div>' +
+
+            '<div class="field">' +
+              '<label for="businessWhatsapp">WhatsApp</label>' +
+              '<input id="businessWhatsapp" type="tel" placeholder="628123456789" value="' +
+                esc(b.whatsapp) +
+              '">' +
+              '<span class="hint">Gunakan kode negara, tanpa tanda +.</span>' +
+            '</div>' +
+
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="businessImage">Foto utama</label>' +
+            '<input class="portal-file" id="businessImage" type="file" accept="image/jpeg,image/png,image/webp">' +
+            '<span class="hint">JPG, PNG, atau WebP maksimal 2 MB.' +
+              (b.image_url ? ' Kosongkan jika tidak ingin mengganti foto.' : '') +
+            '</span>' +
+          '</div>' +
+
+          (
+            b.image_url
+              ? '<p><img src="' + esc(b.image_url) +
+                  '" alt="Foto usaha saat ini" style="max-width:180px;border-radius:12px"></p>'
+              : ''
+          ) +
+
+          '<div class="portal-actions">' +
+
+            '<button class="btn btn-primary" type="submit">' +
+              (b.id ? 'Simpan perubahan' : 'Kirim untuk ditinjau') +
+            '</button>' +
+
+            (
+              b.id
+                ? '<button class="btn btn-outline" type="button" id="cancelBusinessEdit">Batal</button>'
+                : ''
+            ) +
+
+          '</div>' +
+
+        '</form>'
+      );
     }
+
+
+    /* =========================================
+       BUSINESS PAGE
+    ========================================= */
 
     function renderBusinesses(editId) {
-      var editing = editId ? data.biz.find(function (b) { return b.id === editId; }) : null;
-      var rows = data.biz.map(function (b) {
-        return '<tr><td><strong>' + esc(b.business_name) + '</strong>' +
-          (b.is_verified ? ' <span class="badge badge-verified">Terverifikasi</span>' : '') +
-          '</td><td>' + esc((N.categories || {})[b.category] || b.category) + '</td>' +
-          '<td>' + esc(BUSINESS_STATUS[b.status] || b.status) + '</td>' +
-          '<td><button class="btn btn-outline btn-sm" type="button" data-edit-business="' + esc(b.id) + '">Ubah</button></td></tr>';
-      }).join('');
 
-      view.innerHTML = businessForm(editing) +
-        (data.biz.length
-          ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>Usaha</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-          : '<div class="state"><strong>Belum ada usaha</strong>Daftarkan usaha untuk mulai menggunakan layanan iklan NGEBEL.</div>');
-
-      view.querySelectorAll('[data-edit-business]').forEach(function (button) {
-        button.onclick = function () {
-          renderBusinesses(button.getAttribute('data-edit-business'));
-          window.scrollTo(0, 0);
-        };
-      });
-
-      var cancel = document.getElementById('cancelBusinessEdit');
-      if (cancel) cancel.onclick = function () { renderBusinesses(); };
-
-      document.getElementById('businessForm').onsubmit = function (event) {
-        event.preventDefault();
-        var form = event.currentTarget;
-        var submit = form.querySelector('[type="submit"]');
-        submit.disabled = true;
-
-        var value = function (id) {
-          return document.getElementById(id).value.trim() || null;
-        };
-
-        uploadImage(document.getElementById('businessImage').files[0])
-          .then(function (imageUrl) {
-            var row = {
-              business_name: value('businessName'),
-              category: value('businessCategory'),
-              description: value('businessDescription'),
-              address: value('businessAddress'),
-              phone: value('businessPhone'),
-              whatsapp: value('businessWhatsapp')
-            };
-            if (imageUrl) row.image_url = imageUrl;
-
-            if (editing) {
-              return sb.from('business_profiles')
-                .update(row)
-                .eq('id', editing.id)
-                .eq('owner_id', user.id);
-            }
-
-            row.owner_id = user.id;
-            row.slug = (N.slugify ? N.slugify(row.business_name) : row.business_name.toLowerCase().replace(/[^a-z0-9]+/g, '-')) +
-              '-' + Math.random().toString(36).slice(2, 7);
-            // The database trigger enforces status=pending and is_verified=false.
-            return sb.from('business_profiles').insert(row);
+      var editing = editId
+        ? data.biz.find(function (business) {
+            return business.id === editId;
           })
-          .then(function (result) {
-            if (result && result.error) throw result.error;
-            return loadData();
-          })
-          .then(function () {
-            renderBusinesses();
-            notify(editing ? 'Perubahan profil usaha berhasil disimpan.' : 'Usaha berhasil dikirim. Menunggu persetujuan admin.', true);
-          })
-          .catch(showError)
-          .then(function () { submit.disabled = false; });
-      };
-    }
+        : null;
 
-    function campaignForm() {
-      var published = data.biz.filter(function (b) { return b.status === 'published'; });
-      if (!published.length) {
-        return '<div class="state" style="margin-bottom:1.25rem"><strong>Belum ada usaha yang terbit</strong>Iklan dapat diajukan setelah usaha disetujui admin.</div>';
-      }
-      if (!data.packages.length || !data.slots.length) {
-        return '<div class="state"><strong>Paket atau slot belum tersedia</strong>Admin perlu mengaktifkan paket iklan dan lokasi penayangan terlebih dahulu.</div>';
-      }
+      var rows = data.biz.map(function (business) {
 
-      var wanted = new URLSearchParams(location.search).get('paket');
-      var packageOptions = data.packages.map(function (p) {
-        return '<option value="' + esc(p.id) + '">' +
-          esc(p.name) + ' — ' + money(p.price) + ' / ' + Number(p.duration_days) + ' hari</option>';
-      }).join('');
-      var slotOptions = data.slots.map(function (s) {
-        return '<option value="' + esc(s.id) + '">' + esc(s.name) + (s.placement ? ' (' + esc(s.placement) + ')' : '') + '</option>';
-      }).join('');
+        return (
 
-      return '<form id="campaignForm" class="card card-body" style="margin-bottom:1.25rem">' +
-        '<h3 style="margin-top:0">Ajukan iklan baru</h3>' +
-        '<div class="field"><label for="campaignBusiness">Usaha</label><select id="campaignBusiness" required>' +
-          published.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.business_name) + '</option>'; }).join('') +
-        '</select></div>' +
-        '<div class="field"><label for="campaignPackage">Paket iklan</label><select id="campaignPackage" required>' + packageOptions + '</select></div>' +
-        '<div class="field"><label for="campaignSlot">Lokasi tayang</label><select id="campaignSlot" required>' + slotOptions + '</select></div>' +
-        '<div class="field"><label for="campaignTitle">Judul iklan</label><input id="campaignTitle" required minlength="3" maxlength="80"></div>' +
-        '<div class="field"><label for="campaignDescription">Deskripsi iklan</label><textarea id="campaignDescription" maxlength="2000" placeholder="Jelaskan promosi atau keunggulan usaha"></textarea></div>' +
-        '<div class="field"><label for="campaignUrl">Tautan tujuan (opsional)</label><input id="campaignUrl" type="url" placeholder="https://"></div>' +
-        '<div class="field"><label for="campaignImage">Foto iklan</label><input class="portal-file" id="campaignImage" type="file" accept="image/jpeg,image/png,image/webp" required><span class="hint">JPG, PNG, atau WebP maksimal 2 MB.</span></div>' +
-        '<button class="btn btn-primary" type="submit">Kirim untuk ditinjau</button></form>';
-    }
+          '<tr>' +
 
-    function renderAds() {
-      var rows = data.camp.map(function (c) {
-        var action = '';
-        if (c.status === 'approved' || c.status === 'awaiting_payment') {
-          action = '<button class="btn btn-primary btn-sm" type="button" data-create-payment="' + esc(c.id) + '">Buat tagihan</button>';
-        } else if (c.status === 'active' || c.status === 'expired') {
-          action = '<button class="btn btn-outline btn-sm" type="button" data-renew-campaign="' + esc(c.id) + '">Perpanjang</button>';
-        }
+            '<td>' +
+              '<strong>' + esc(business.business_name) + '</strong>' +
+              (
+                business.is_verified
+                  ? ' <span class="badge badge-verified">Terverifikasi</span>'
+                  : ''
+              ) +
+            '</td>' +
 
-        var businessName = c.business_profiles && c.business_profiles.business_name;
-        var slotName = c.ad_slots && c.ad_slots.name;
-        var packageName = c.ad_packages && c.ad_packages.name;
+            '<td>' +
+              esc(
+                (N.categories || {})[business.category] ||
+                business.category
+              ) +
+            '</td>' +
 
-        return '<tr><td><strong>' + esc(c.title) + '</strong><br><small class="muted">' +
-          esc(businessName) + (slotName ? ' / ' + esc(slotName) : '') + '</small></td>' +
-          '<td>' + esc(packageName) + '</td>' +
-          '<td>' + badge(STATUS, c.status) + '</td>' +
-          '<td>' + (c.start_date ? date(c.start_date) + ' – ' + date(c.end_date) : '-') + '</td>' +
-          '<td>' + action + '</td></tr>';
-      }).join('');
+            '<td>' +
+              esc(
+                BUSINESS_STATUS[business.status] ||
+                business.status
+              ) +
+            '</td>' +
 
-      view.innerHTML = campaignForm() +
-        (data.camp.length
-          ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>Kampanye</th><th>Paket</th><th>Status</th><th>Masa tayang</th><th>Aksi</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-          : '<div class="state"><strong>Belum ada kampanye</strong>Ajukan iklan pertama Anda melalui formulir di atas.</div>');
+            '<td>' +
+              '<button class="btn btn-outline btn-sm" type="button" data-edit-business="' +
+                esc(business.id) +
+              '">Ubah</button>' +
+            '</td>' +
 
-      var form = document.getElementById('campaignForm');
-      if (form) {
-        form.onsubmit = function (event) {
-          event.preventDefault();
-          var submit = form.querySelector('[type="submit"]');
-          submit.disabled = true;
+          '</tr>'
+        );
 
-          var targetUrl = document.getElementById('campaignUrl').value.trim() || null;
-          if (targetUrl && !/^https:\/\//i.test(targetUrl)) {
-            notify('Tautan tujuan harus menggunakan HTTPS.', false);
-            submit.disabled = false;
-            return;
-          }
-
-          uploadImage(document.getElementById('campaignImage').files[0])
-            .then(function (imageUrl) {
-              return sb.from('ad_campaigns').insert({
-                business_id: document.getElementById('campaignBusiness').value,
-                package_id: document.getElementById('campaignPackage').value,
-                slot_id: document.getElementById('campaignSlot').value,
-                title: document.getElementById('campaignTitle').value.trim(),
-                description: document.getElementById('campaignDescription').value.trim() || null,
-                target_url: targetUrl,
-                image_url: imageUrl
-                // Trigger database enforces pending_review.
-              });
-            })
-            .then(function (result) {
-              if (result.error) throw result.error;
-              return loadData();
-            })
-            .then(function () {
-              renderAds();
-              notify('Iklan berhasil diajukan dan menunggu review admin.', true);
-            })
-            .catch(showError)
-            .then(function () { submit.disabled = false; });
-        };
-      }
-
-      view.querySelectorAll('[data-create-payment]').forEach(function (button) {
-        button.onclick = function () {
-          button.disabled = true;
-          sb.rpc('create_payment_for_campaign', {
-            p_campaign: button.getAttribute('data-create-payment')
-          }).then(function (result) {
-            if (result.error) throw result.error;
-            return loadData();
-          }).then(function () {
-            go('bayar');
-            notify('Tagihan berhasil dibuat. Silakan unggah bukti pembayaran.', true);
-          }).catch(showError).then(function () { button.disabled = false; });
-        };
-      });
-
-      view.querySelectorAll('[data-renew-campaign]').forEach(function (button) {
-        button.onclick = function () {
-          button.disabled = true;
-          sb.rpc('renew_campaign', {
-            p_campaign: button.getAttribute('data-renew-campaign')
-          }).then(function (result) {
-            if (result.error) throw result.error;
-            return loadData();
-          }).then(function () {
-            renderAds();
-            notify('Pengajuan perpanjangan dibuat. Tunggu persetujuan admin.', true);
-          }).catch(showError).then(function () { button.disabled = false; });
-        };
-      });
-    }
-
-    function renderPayments() {
-      var instructions = window.NGEBEL_PAYMENT_INSTRUCTIONS || '';
-      var rows = data.pay.map(function (p) {
-        var action = '';
-        if (p.status === 'pending') {
-          action = '<input type="file" class="portal-file" accept="image/jpeg,image/png,image/webp" data-payment-proof="' + esc(p.id) + '" aria-label="Unggah bukti transfer">';
-        } else if (p.proof_url) {
-          action = '<a class="text-link" target="_blank" rel="noopener noreferrer" href="' + esc(p.proof_url) + '">Lihat bukti</a>';
-        }
-        return '<tr><td>' + esc(p.ad_campaigns && p.ad_campaigns.title) + '</td>' +
-          '<td>' + money(p.amount) + '</td>' +
-          '<td>' + badge(PAYMENT_STATUS, p.status) + '</td>' +
-          '<td>' + action + '</td></tr>';
       }).join('');
 
       view.innerHTML =
+
+        businessForm(editing) +
+
+        (
+          data.biz.length
+
+            ? '<div class="table-wrap">' +
+                '<table class="tbl">' +
+                  '<thead>' +
+                    '<tr>' +
+                      '<th>Usaha</th>' +
+                      '<th>Kategori</th>' +
+                      '<th>Status</th>' +
+                      '<th>Aksi</th>' +
+                    '</tr>' +
+                  '</thead>' +
+                  '<tbody>' + rows + '</tbody>' +
+                '</table>' +
+              '</div>'
+
+            : '<div class="state">' +
+                '<strong>Belum ada usaha</strong>' +
+                'Daftarkan usaha untuk mulai menggunakan layanan iklan NGEBEL.' +
+              '</div>'
+        );
+
+      view.querySelectorAll('[data-edit-business]').forEach(function (button) {
+
+        button.onclick = function () {
+
+          renderBusinesses(
+            button.getAttribute('data-edit-business')
+          );
+
+          window.scrollTo(0, 0);
+        };
+
+      });
+
+      var cancel = document.getElementById('cancelBusinessEdit');
+
+      if (cancel) {
+        cancel.onclick = function () {
+          renderBusinesses();
+        };
+      }
+
+      var form = document.getElementById('businessForm');
+
+      form.onsubmit = function (event) {
+
+        event.preventDefault();
+
+        var submit = form.querySelector('[type="submit"]');
+
+        submit.disabled = true;
+
+        uploadImage(
+          document.getElementById('businessImage').files[0]
+        )
+
+        .then(function (imageUrl) {
+
+          var row = {
+            business_name: getValue('businessName'),
+            category: getValue('businessCategory'),
+            description: getValue('businessDescription'),
+            address: getValue('businessAddress'),
+            phone: getValue('businessPhone'),
+            whatsapp: getValue('businessWhatsapp')
+          };
+
+          if (imageUrl) {
+            row.image_url = imageUrl;
+          }
+
+          if (editing) {
+
+            return sb
+              .from('business_profiles')
+              .update(row)
+              .eq('id', editing.id)
+              .eq('owner_id', user.id);
+
+          }
+
+          row.owner_id = user.id;
+
+          row.slug = (
+            N.slugify
+              ? N.slugify(row.business_name)
+              : row.business_name
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, '-')
+          ) + '-' + Math.random().toString(36).slice(2, 7);
+
+          /*
+            Trigger database harus tetap mengatur:
+            status = pending
+            is_verified = false
+          */
+
+          return sb
+            .from('business_profiles')
+            .insert(row);
+        })
+
+        .then(function (result) {
+
+          if (result && result.error) {
+            throw result.error;
+          }
+
+          return loadData();
+        })
+
+        .then(function () {
+
+          renderBusinesses();
+
+          notify(
+            editing
+              ? 'Perubahan profil usaha berhasil disimpan.'
+              : 'Usaha berhasil dikirim. Menunggu persetujuan admin.',
+            true
+          );
+
+        })
+
+        .catch(showError)
+
+        .then(function () {
+          submit.disabled = false;
+        });
+
+      };
+    }
+
+
+    /* =========================================
+       CAMPAIGN FORM
+    ========================================= */
+
+    function campaignForm() {
+
+      var published = data.biz.filter(function (business) {
+        return business.status === 'published';
+      });
+
+      if (!published.length) {
+
+        return '<div class="state" style="margin-bottom:1.25rem">' +
+          '<strong>Belum ada usaha yang terbit</strong>' +
+          'Iklan dapat diajukan setelah usaha disetujui admin.' +
+        '</div>';
+      }
+
+      if (!data.packages.length || !data.slots.length) {
+
+        return '<div class="state">' +
+          '<strong>Paket atau slot belum tersedia</strong>' +
+          'Admin perlu mengaktifkan paket iklan dan lokasi penayangan terlebih dahulu.' +
+        '</div>';
+      }
+
+      var packageOptions = data.packages.map(function (p) {
+
+        return '<option value="' + esc(p.id) + '">' +
+          esc(p.name) +
+          ' — ' +
+          money(p.price) +
+          ' / ' +
+          Number(p.duration_days) +
+          ' hari' +
+        '</option>';
+
+      }).join('');
+
+      var slotOptions = data.slots.map(function (s) {
+
+        return '<option value="' + esc(s.id) + '">' +
+          esc(s.name) +
+          (s.placement ? ' (' + esc(s.placement) + ')' : '') +
+        '</option>';
+
+      }).join('');
+
+      return (
+
+        '<form id="campaignForm" class="card card-body" style="margin-bottom:1.25rem">' +
+
+          '<h3 style="margin-top:0">Ajukan iklan baru</h3>' +
+
+          '<div class="field">' +
+            '<label for="campaignBusiness">Usaha</label>' +
+            '<select id="campaignBusiness" required>' +
+              published.map(function (b) {
+                return '<option value="' + esc(b.id) + '">' +
+                  esc(b.business_name) +
+                '</option>';
+              }).join('') +
+            '</select>' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="campaignPackage">Paket iklan</label>' +
+            '<select id="campaignPackage" required>' +
+              packageOptions +
+            '</select>' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="campaignSlot">Lokasi tayang</label>' +
+            '<select id="campaignSlot" required>' +
+              slotOptions +
+            '</select>' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="campaignTitle">Judul iklan</label>' +
+            '<input id="campaignTitle" required minlength="3" maxlength="80">' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="campaignDescription">Deskripsi iklan</label>' +
+            '<textarea id="campaignDescription" maxlength="2000" placeholder="Jelaskan promosi atau keunggulan usaha"></textarea>' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="campaignUrl">Tautan tujuan (opsional)</label>' +
+            '<input id="campaignUrl" type="url" placeholder="https://">' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="campaignImage">Foto iklan</label>' +
+            '<input class="portal-file" id="campaignImage" type="file" accept="image/jpeg,image/png,image/webp" required>' +
+            '<span class="hint">JPG, PNG, atau WebP maksimal 2 MB.</span>' +
+          '</div>' +
+
+          '<button class="btn btn-primary" type="submit">' +
+            'Kirim untuk ditinjau' +
+          '</button>' +
+
+        '</form>'
+      );
+    }
+
+
+    /* =========================================
+       ADVERTISEMENTS
+    ========================================= */
+
+    function renderAds() {
+
+      var rows = data.camp.map(function (c) {
+
+        var action = '';
+
+        if (
+          c.status === 'approved' ||
+          c.status === 'awaiting_payment'
+        ) {
+
+          action =
+            '<button class="btn btn-primary btn-sm" type="button" data-create-payment="' +
+              esc(c.id) +
+            '">Buat tagihan</button>';
+
+        } else if (
+          c.status === 'active' ||
+          c.status === 'expired'
+        ) {
+
+          action =
+            '<button class="btn btn-outline btn-sm" type="button" data-renew-campaign="' +
+              esc(c.id) +
+            '">Perpanjang</button>';
+        }
+
+        var businessName =
+          c.business_profiles &&
+          c.business_profiles.business_name;
+
+        var slotName =
+          c.ad_slots &&
+          c.ad_slots.name;
+
+        var packageName =
+          c.ad_packages &&
+          c.ad_packages.name;
+
+        return (
+
+          '<tr>' +
+
+            '<td>' +
+              '<strong>' + esc(c.title) + '</strong>' +
+              '<br>' +
+              '<small class="muted">' +
+                esc(businessName || '') +
+                (slotName ? ' / ' + esc(slotName) : '') +
+              '</small>' +
+            '</td>' +
+
+            '<td>' +
+              esc(packageName || '-') +
+            '</td>' +
+
+            '<td>' +
+              badge(STATUS, c.status) +
+            '</td>' +
+
+            '<td>' +
+              (
+                c.start_date
+                  ? date(c.start_date) + ' – ' + date(c.end_date)
+                  : '-'
+              ) +
+            '</td>' +
+
+            '<td>' +
+              action +
+            '</td>' +
+
+          '</tr>'
+        );
+
+      }).join('');
+
+      view.innerHTML =
+
+        campaignForm() +
+
+        (
+          data.camp.length
+
+            ? '<div class="table-wrap">' +
+                '<table class="tbl">' +
+                  '<thead>' +
+                    '<tr>' +
+                      '<th>Kampanye</th>' +
+                      '<th>Paket</th>' +
+                      '<th>Status</th>' +
+                      '<th>Masa tayang</th>' +
+                      '<th>Aksi</th>' +
+                    '</tr>' +
+                  '</thead>' +
+                  '<tbody>' + rows + '</tbody>' +
+                '</table>' +
+              '</div>'
+
+            : '<div class="state">' +
+                '<strong>Belum ada kampanye</strong>' +
+                'Ajukan iklan pertama Anda melalui formulir di atas.' +
+              '</div>'
+        );
+
+
+      /* Submit campaign */
+
+      var form = document.getElementById('campaignForm');
+
+      if (form) {
+
+        form.onsubmit = function (event) {
+
+          event.preventDefault();
+
+          var submit = form.querySelector('[type="submit"]');
+
+          submit.disabled = true;
+
+          var targetUrl = getValue('campaignUrl');
+
+          if (targetUrl) {
+
+            try {
+
+              var parsedUrl = new URL(targetUrl);
+
+              if (parsedUrl.protocol !== 'https:') {
+                throw new Error('invalid');
+              }
+
+            } catch (error) {
+
+              notify(
+                'Tautan tujuan harus menggunakan URL HTTPS yang valid.',
+                false
+              );
+
+              submit.disabled = false;
+              return;
+            }
+          }
+
+          uploadImage(
+            document.getElementById('campaignImage').files[0]
+          )
+
+          .then(function (imageUrl) {
+
+            if (!imageUrl) {
+              throw new Error('Foto iklan wajib diunggah.');
+            }
+
+            return sb
+              .from('ad_campaigns')
+              .insert({
+
+                business_id:
+                  document.getElementById('campaignBusiness').value,
+
+                package_id:
+                  document.getElementById('campaignPackage').value,
+
+                slot_id:
+                  document.getElementById('campaignSlot').value,
+
+                title:
+                  getValue('campaignTitle'),
+
+                description:
+                  getValue('campaignDescription'),
+
+                target_url:
+                  targetUrl,
+
+                image_url:
+                  imageUrl
+
+                /*
+                  Trigger database mengatur status awal:
+                  pending_review
+                */
+              });
+
+          })
+
+          .then(function (result) {
+
+            if (result.error) {
+              throw result.error;
+            }
+
+            return loadData();
+          })
+
+          .then(function () {
+
+            renderAds();
+
+            notify(
+              'Iklan berhasil diajukan dan menunggu review admin.',
+              true
+            );
+
+          })
+
+          .catch(showError)
+
+          .then(function () {
+            submit.disabled = false;
+          });
+
+        };
+      }
+
+
+      /* Create payment */
+
+      view.querySelectorAll('[data-create-payment]').forEach(function (button) {
+
+        button.onclick = function () {
+
+          button.disabled = true;
+
+          sb.rpc('create_payment_for_campaign', {
+            p_campaign: button.getAttribute('data-create-payment')
+          })
+
+          .then(function (result) {
+
+            if (result.error) {
+              throw result.error;
+            }
+
+            return loadData();
+          })
+
+          .then(function () {
+
+            go('bayar');
+
+            notify(
+              'Tagihan berhasil dibuat. Silakan unggah bukti pembayaran.',
+              true
+            );
+
+          })
+
+          .catch(showError)
+
+          .then(function () {
+            button.disabled = false;
+          });
+
+        };
+
+      });
+
+
+      /* Renew campaign */
+
+      view.querySelectorAll('[data-renew-campaign]').forEach(function (button) {
+
+        button.onclick = function () {
+
+          button.disabled = true;
+
+          sb.rpc('renew_campaign', {
+            p_campaign: button.getAttribute('data-renew-campaign')
+          })
+
+          .then(function (result) {
+
+            if (result.error) {
+              throw result.error;
+            }
+
+            return loadData();
+          })
+
+          .then(function () {
+
+            renderAds();
+
+            notify(
+              'Pengajuan perpanjangan dibuat. Tunggu persetujuan admin.',
+              true
+            );
+
+          })
+
+          .catch(showError)
+
+          .then(function () {
+            button.disabled = false;
+          });
+
+        };
+
+      });
+
+    }
+
+
+    /* =========================================
+       PAYMENTS
+    ========================================= */
+
+    function renderPayments() {
+
+      var instructions =
+        window.NGEBEL_PAYMENT_INSTRUCTIONS || '';
+
+      var rows = data.pay.map(function (p) {
+
+        var action = '';
+
+        if (p.status === 'pending') {
+
+          action =
+            '<input type="file" class="portal-file" ' +
+            'accept="image/jpeg,image/png,image/webp" ' +
+            'data-payment-proof="' + esc(p.id) + '" ' +
+            'aria-label="Unggah bukti transfer">';
+
+        } else if (p.proof_url) {
+
+          action =
+            '<a class="text-link" target="_blank" rel="noopener noreferrer" href="' +
+              esc(p.proof_url) +
+            '">Lihat bukti</a>';
+
+        }
+
+        return (
+
+          '<tr>' +
+
+            '<td>' +
+              esc(
+                p.ad_campaigns &&
+                p.ad_campaigns.title
+              ) +
+            '</td>' +
+
+            '<td>' +
+              money(p.amount) +
+            '</td>' +
+
+            '<td>' +
+              badge(PAYMENT_STATUS, p.status) +
+            '</td>' +
+
+            '<td>' +
+              action +
+            '</td>' +
+
+          '</tr>'
+        );
+
+      }).join('');
+
+
+      view.innerHTML =
+
         '<div class="notice" style="margin-bottom:1rem">' +
-          (instructions ? esc(instructions) : 'Instruksi pembayaran belum dikonfigurasi. Hubungi admin melalui halaman Kontak untuk mendapatkan rekening tujuan. Iklan aktif setelah pembayaran dikonfirmasi admin.') +
+
+          (
+            instructions
+              ? esc(instructions)
+              : 'Instruksi pembayaran belum dikonfigurasi. Hubungi admin melalui halaman Kontak untuk mendapatkan rekening tujuan. Iklan aktif setelah pembayaran dikonfirmasi admin.'
+          ) +
+
         '</div>' +
-        (data.pay.length
-          ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>Kampanye</th><th>Jumlah</th><th>Status</th><th>Bukti transfer</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-          : '<div class="state"><strong>Belum ada tagihan</strong>Tagihan akan muncul setelah kampanye disetujui dan mitra membuat tagihan.</div>');
+
+        (
+          data.pay.length
+
+            ? '<div class="table-wrap">' +
+                '<table class="tbl">' +
+                  '<thead>' +
+                    '<tr>' +
+                      '<th>Kampanye</th>' +
+                      '<th>Jumlah</th>' +
+                      '<th>Status</th>' +
+                      '<th>Bukti transfer</th>' +
+                    '</tr>' +
+                  '</thead>' +
+                  '<tbody>' + rows + '</tbody>' +
+                '</table>' +
+              '</div>'
+
+            : '<div class="state">' +
+                '<strong>Belum ada tagihan</strong>' +
+                'Tagihan akan muncul setelah kampanye disetujui dan mitra membuat tagihan.' +
+              '</div>'
+        );
+
+
+      /* Upload payment proof */
 
       view.querySelectorAll('[data-payment-proof]').forEach(function (input) {
+
         input.onchange = function () {
+
           var file = input.files && input.files[0];
+
           if (!file) return;
+
           input.disabled = true;
 
           uploadImage(file)
-            .then(function (url) {
-              return sb.rpc('submit_payment_proof', {
-                p_payment: input.getAttribute('data-payment-proof'),
-                p_proof_url: url
-              });
-            })
-            .then(function (result) {
-              if (result.error) throw result.error;
-              return loadData();
-            })
-            .then(function () {
-              renderPayments();
-              notify('Bukti pembayaran berhasil dikirim. Menunggu verifikasi admin.', true);
-            })
-            .catch(showError)
-            .then(function () { input.disabled = false; });
+
+          .then(function (url) {
+
+            return sb.rpc('submit_payment_proof', {
+
+              p_payment:
+                input.getAttribute('data-payment-proof'),
+
+              p_proof_url:
+                url
+
+            });
+
+          })
+
+          .then(function (result) {
+
+            if (result.error) {
+              throw result.error;
+            }
+
+            return loadData();
+          })
+
+          .then(function () {
+
+            renderPayments();
+
+            notify(
+              'Bukti pembayaran berhasil dikirim. Menunggu verifikasi admin.',
+              true
+            );
+
+          })
+
+          .catch(showError)
+
+          .then(function () {
+            input.disabled = false;
+          });
+
         };
+
       });
+
     }
 
+
+    /* =========================================
+       STATISTICS
+    ========================================= */
+
     function renderStats() {
+
       if (!data.camp.length) {
-        view.innerHTML = '<div class="state"><strong>Belum ada data</strong>Statistik akan muncul setelah Anda memiliki kampanye iklan.</div>';
+
+        view.innerHTML =
+          '<div class="state">' +
+            '<strong>Belum ada data</strong>' +
+            'Statistik akan muncul setelah Anda memiliki kampanye iklan.' +
+          '</div>';
+
         return;
       }
 
       var campaignRows = data.camp.map(function (c) {
+
         var stats = statsFor(c.id);
-        var ctr = stats.impressions ? (stats.clicks / stats.impressions * 100).toFixed(2) + '%' : '-';
-        return '<tr><td>' + esc(c.title) + '</td><td>' + stats.impressions + '</td><td>' + stats.clicks + '</td><td>' + ctr + '</td></tr>';
+
+        var ctr = stats.impressions
+          ? (
+              stats.clicks /
+              stats.impressions *
+              100
+            ).toFixed(2) + '%'
+          : '-';
+
+        return (
+
+          '<tr>' +
+
+            '<td>' +
+              esc(c.title) +
+            '</td>' +
+
+            '<td>' +
+              stats.impressions +
+            '</td>' +
+
+            '<td>' +
+              stats.clicks +
+            '</td>' +
+
+            '<td>' +
+              ctr +
+            '</td>' +
+
+          '</tr>'
+        );
+
       }).join('');
 
-      var dailyRows = data.stats.slice(0, 14).map(function (s) {
-        return '<tr><td>' + date(s.stat_date) + '</td><td>' + Number(s.impressions || 0) + '</td><td>' + Number(s.clicks || 0) + '</td></tr>';
-      }).join('');
+
+      var dailyRows = data.stats
+        .slice(0, 14)
+        .map(function (s) {
+
+          return (
+
+            '<tr>' +
+
+              '<td>' +
+                date(s.stat_date) +
+              '</td>' +
+
+              '<td>' +
+                Number(s.impressions || 0) +
+              '</td>' +
+
+              '<td>' +
+                Number(s.clicks || 0) +
+              '</td>' +
+
+            '</tr>'
+          );
+
+        }).join('');
+
 
       view.innerHTML =
+
         '<h3>Performa kampanye</h3>' +
-        '<div class="table-wrap" style="margin-bottom:1.25rem"><table class="tbl"><thead><tr><th>Kampanye</th><th>Tayangan</th><th>Klik</th><th>Rasio klik</th></tr></thead><tbody>' + campaignRows + '</tbody></table></div>' +
-        (dailyRows
-          ? '<h3>Statistik harian</h3><div class="table-wrap"><table class="tbl"><thead><tr><th>Tanggal</th><th>Tayangan</th><th>Klik</th></tr></thead><tbody>' + dailyRows + '</tbody></table></div>'
-          : '<p class="muted">Belum ada catatan statistik harian.</p>');
+
+        '<div class="table-wrap" style="margin-bottom:1.25rem">' +
+
+          '<table class="tbl">' +
+
+            '<thead>' +
+              '<tr>' +
+                '<th>Kampanye</th>' +
+                '<th>Tayangan</th>' +
+                '<th>Klik</th>' +
+                '<th>Rasio klik</th>' +
+              '</tr>' +
+            '</thead>' +
+
+            '<tbody>' +
+              campaignRows +
+            '</tbody>' +
+
+          '</table>' +
+
+        '</div>' +
+
+        (
+          dailyRows
+
+            ? '<h3>Statistik harian</h3>' +
+              '<div class="table-wrap">' +
+                '<table class="tbl">' +
+                  '<thead>' +
+                    '<tr>' +
+                      '<th>Tanggal</th>' +
+                      '<th>Tayangan</th>' +
+                      '<th>Klik</th>' +
+                    '</tr>' +
+                  '</thead>' +
+                  '<tbody>' +
+                    dailyRows +
+                  '</tbody>' +
+                '</table>' +
+              '</div>'
+
+            : '<p class="muted">Belum ada catatan statistik harian.</p>'
+        );
+
     }
 
+
+    /* =========================================
+       LOGOUT
+    ========================================= */
+
+    function logout() {
+
+      var button = document.getElementById('logoutPortal');
+
+      if (button.disabled) return;
+
+      button.disabled = true;
+      button.textContent = 'Keluar...';
+
+      /*
+        Bersihkan tujuan login lama.
+        Logout selalu kembali ke domain Vercel.
+      */
+
+      try {
+        sessionStorage.removeItem('ngebel_next');
+      } catch (error) {
+        console.warn('Session storage tidak tersedia:', error);
+      }
+
+      sb.auth.signOut()
+
+      .then(function (result) {
+
+        if (result.error) {
+          throw result.error;
+        }
+
+        /*
+          Gunakan URL absolut agar browser tidak diarahkan
+          ke domain custom yang belum aktif.
+        */
+
+        window.location.replace(BASE_URL + '/');
+
+      })
+
+      .catch(function (error) {
+
+        console.error('[NGEBEL Logout]', error);
+
+        button.disabled = false;
+        button.textContent = 'Keluar';
+
+        showError(error);
+
+      });
+
+    }
+
+
+    /* =========================================
+       INITIALIZATION
+    ========================================= */
+
     function init() {
+
+      if (initialized) return;
+
+      initialized = true;
+
       if (!N || typeof N.sb !== 'function') {
-        failGate('Konfigurasi NGEBEL tidak ditemukan. Periksa assets/js/ngebel.js.');
+
+        failGate(
+          'Konfigurasi NGEBEL tidak ditemukan. Periksa assets/js/ngebel.js.'
+        );
+
         return;
       }
-      sb = N.sb();
 
-      sb.auth.getSession().then(function (result) {
-        if (result.error) throw result.error;
+      try {
+
+        sb = N.sb();
+
+      } catch (error) {
+
+        failGate(
+          error && error.message
+            ? error.message
+            : 'Supabase gagal diinisialisasi.'
+        );
+
+        return;
+      }
+
+      if (!sb || !sb.auth) {
+
+        failGate(
+          'Koneksi Supabase tidak tersedia.'
+        );
+
+        return;
+      }
+
+
+      /* Check session */
+
+      sb.auth.getSession()
+
+      .then(function (result) {
+
+        if (result.error) {
+          throw result.error;
+        }
+
         if (!result.data.session) {
-          sessionStorage.setItem('ngebel_next', 'portal-mitra.html' + location.search);
+
+          try {
+
+            sessionStorage.setItem(
+              'ngebel_next',
+              'portal-mitra.html' + location.search
+            );
+
+          } catch (error) {
+            console.warn('Session storage tidak tersedia:', error);
+          }
+
           gate.innerHTML =
-            '<strong>Masuk untuk membuka Portal Mitra</strong>Gunakan akun NGEBEL Anda.' +
+
+            '<strong>Masuk untuk membuka Portal Mitra</strong>' +
+            'Gunakan akun NGEBEL Anda.' +
+
             '<div style="margin-top:1rem;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">' +
-            '<a class="btn btn-primary" href="login.html">Masuk</a>' +
-            '<a class="btn btn-outline" href="signup.html">Buat akun</a></div>';
+
+              '<a class="btn btn-primary" href="' +
+                BASE_URL +
+                '/login.html">' +
+                'Masuk' +
+              '</a>' +
+
+              '<a class="btn btn-outline" href="' +
+                BASE_URL +
+                '/signup.html">' +
+                'Buat akun' +
+              '</a>' +
+
+            '</div>';
+
           return;
         }
 
+
+        /* User session ditemukan */
+
         user = result.data.session.user;
-        // Tampilkan kerangka portal dan identitas akun sebelum memuat tabel lain.
+
+        if (!user || !user.id) {
+          throw new Error('Identitas akun tidak ditemukan.');
+        }
+
+
+        /* Tampilkan kerangka portal */
+
         gate.hidden = true;
         app.hidden = false;
-        document.getElementById('accountRole').textContent = 'Akun NGEBEL';
-        document.getElementById('refreshPortal').addEventListener('click', function () { reload(); });
-        
-document.getElementById('logoutPortal').addEventListener('click', function () {
-  var button = document.getElementById('logoutPortal');
-  button.disabled = true;
 
-  sb.auth.signOut().then(function (r) {
-    if (r.error) throw r.error;
+        setAccountName(
+          (
+            user.user_metadata &&
+            (
+              user.user_metadata.full_name ||
+              user.user_metadata.name
+            )
+          ) ||
+          (user.email ? user.email.split('@')[0] : 'Pengguna'),
 
-    // Bersihkan tujuan login sebelumnya.
-    sessionStorage.removeItem('ngebel_next');
+          user.email,
 
-    // Kembali ke halaman utama NGEBEL.
-    window.location.replace('https://ngebel.vercel.app');
-  }).catch(function (error) {
-    button.disabled = false;
-    showError(error);
-  });
-});
+          'Akun NGEBEL'
+        );
+
+
+        /* Pasang event tombol satu kali */
+
+        document
+          .getElementById('refreshPortal')
+          .addEventListener('click', function () {
+            reload();
+          });
+
+        document
+          .getElementById('logoutPortal')
+          .addEventListener('click', logout);
+
+
+        /* Load data akun dan portal */
 
         warnings = [];
-        return loadAccount().then(loadData).then(function () {
-          render();
-          if (warnings.length) notify('Sebagian data belum dapat dimuat: ' + warnings.join(' | '), false);
-        });
-      }).catch(function (error) {
-        console.error(error);
+
+        return loadAccount()
+
+          .then(function () {
+            return loadData();
+          })
+
+          .then(function () {
+
+            render();
+
+            if (warnings.length) {
+
+              notify(
+                'Sebagian data belum dapat dimuat: ' +
+                warnings.join(' | '),
+                false
+              );
+
+            }
+
+          });
+
+      })
+
+      .catch(function (error) {
+
+        console.error('[NGEBEL Portal Init]', error);
+
         if (user) {
+
           gate.hidden = true;
           app.hidden = false;
-          notify(error && error.message ? error.message : 'Sebagian data akun belum dapat dimuat.', false);
+
+          notify(
+            error && error.message
+              ? error.message
+              : 'Sebagian data akun belum dapat dimuat.',
+            false
+          );
+
           render();
-        } else failGate(error && error.message ? error.message : 'Gagal memeriksa sesi.');
+
+        } else {
+
+          failGate(
+            error && error.message
+              ? error.message
+              : 'Gagal memeriksa sesi.'
+          );
+
+        }
+
       });
+
     }
 
+
+    /* Jalankan portal */
+
     init();
+
   })();
   </script>
+
 </body>
 </html>
