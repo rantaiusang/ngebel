@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -324,13 +325,13 @@
     const SIGNUP_URL =
       BASE_URL + "/signup.html";
 
-    // Tujuan dashboard berdasarkan role.
-    const DASHBOARDS = {
-      master_admin: BASE_URL + "/master-admin.html",
-      admin: BASE_URL + "/admin.html",
-      partner: BASE_URL + "/portal-mitra.html",
-      customer: BASE_URL + "/dashboard.html"
-    };
+    // Tujuan khusus Master Admin.
+    const MASTER_ADMIN_URL =
+      BASE_URL + "/master-admin.html";
+
+    // Semua akun terdaftar selain Master Admin.
+    const PORTAL_URL =
+      BASE_URL + "/portal-mitra.html";
 
     const { createClient } = window.supabase;
 
@@ -351,8 +352,6 @@
     // 2. IDENTITAS MASTER ADMIN
     // ==========================================
 
-    // UUID ini merupakan identitas akun Master Admin
-    // yang telah didaftarkan di public.admin_roles.
     const MASTER_ADMIN_ID =
       "657b1400-bc4f-4589-a035-42e2ffec6403";
 
@@ -451,8 +450,7 @@
             .trim()
             .toLowerCase();
 
-        // Master Admin harus cocok dengan UUID
-        // yang sudah ditetapkan.
+        // Master Admin harus cocok dengan UUID resmi.
         if (adminRole === "master_admin") {
 
           if (userId !== MASTER_ADMIN_ID) {
@@ -516,6 +514,12 @@
         return "partner";
       }
 
+      // Role admin yang tercatat di ngebelusers
+      // juga diarahkan ke Portal Mitra.
+      if (role === "admin") {
+        return "admin";
+      }
+
       throw new Error(
         "Role akun tidak dikenali. Hubungi pengelola NGEBEL."
       );
@@ -556,61 +560,42 @@
         if (role === "master_admin") {
 
           showMessage(
-            "Master Admin terverifikasi. Membuka dashboard utama...",
+            "Master Admin terverifikasi. Membuka dashboard Master Admin...",
             "success"
           );
 
-          redirectTo(DASHBOARDS.master_admin);
+          redirectTo(MASTER_ADMIN_URL);
           return;
         }
 
         // --------------------------------------
-        // B. ADMIN
+        // B. ADMIN, PARTNER, CUSTOMER
         // --------------------------------------
 
-        if (role === "admin") {
+        if (
+          role === "admin" ||
+          role === "partner" ||
+          role === "customer"
+        ) {
+
+          const roleNames = {
+            admin: "Administrator",
+            partner: "Mitra",
+            customer: "Pelanggan"
+          };
 
           showMessage(
-            "Administrator terverifikasi. Membuka dashboard...",
+            "Akun " + roleNames[role] +
+            " terverifikasi. Membuka Portal Mitra...",
             "success"
           );
 
-          redirectTo(DASHBOARDS.admin);
+          redirectTo(PORTAL_URL);
           return;
         }
 
         // --------------------------------------
-        // C. PARTNER
-        // --------------------------------------
-
-        if (role === "partner") {
-
-          showMessage(
-            "Akun mitra terverifikasi. Membuka Portal Mitra...",
-            "success"
-          );
-
-          redirectTo(DASHBOARDS.partner);
-          return;
-        }
-
-        // --------------------------------------
-        // D. CUSTOMER
-        // --------------------------------------
-
-        if (role === "customer") {
-
-          showMessage(
-            "Akun pelanggan terverifikasi. Membuka dashboard...",
-            "success"
-          );
-
-          redirectTo(DASHBOARDS.customer);
-          return;
-        }
-
-        // --------------------------------------
-        // E. BELUM TERDAFTAR
+        // C. BELUM TERDAFTAR
         // --------------------------------------
 
         if (role === "unregistered") {
