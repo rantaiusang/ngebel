@@ -306,15 +306,26 @@
     "use strict";
 
     // ==========================================
-    // 1. KONFIGURASI SUPABASE
+    // 1. KONFIGURASI
     // ==========================================
 
     const SUPABASE_URL =
       "https://renfwkjadjokdsruwrgo.supabase.co";
 
-    // Gunakan Publishable Key dari project Supabase NGEBEL.
     const SUPABASE_ANON_KEY =
       "sb_publishable_2sCeF_pYZTIV_RO0lFOzOQ_3J89t7NM";
+
+    const BASE_URL =
+      "https://ngebel.vercel.app";
+
+    const LOGIN_URL =
+      BASE_URL + "/login.html";
+
+    const SIGNUP_URL =
+      BASE_URL + "/signup.html";
+
+    const PORTAL_URL =
+      BASE_URL + "/portal-mitra.html";
 
     const { createClient } = window.supabase;
 
@@ -325,19 +336,27 @@
         auth: {
           persistSession: true,
           autoRefreshToken: true,
-          detectSessionInUrl: true,
+
+          // Callback diproses manual di bawah.
+          detectSessionInUrl: false,
+
           flowType: "pkce"
         }
       }
     );
 
     // ==========================================
-    // 2. ELEMEN
+    // 2. ELEMEN HALAMAN
     // ==========================================
 
-    const loginButton = document.getElementById("googleLogin");
-    const buttonText = document.getElementById("buttonText");
-    const messageBox = document.getElementById("message");
+    const loginButton =
+      document.getElementById("googleLogin");
+
+    const buttonText =
+      document.getElementById("buttonText");
+
+    const messageBox =
+      document.getElementById("message");
 
     document.getElementById("year").textContent =
       new Date().getFullYear();
@@ -345,7 +364,7 @@
     let processing = false;
 
     // ==========================================
-    // 3. TAMPILAN
+    // 3. FUNGSI TAMPILAN
     // ==========================================
 
     function showMessage(message, type = "info") {
@@ -366,76 +385,93 @@
           '<span class="loading-dot"></span>' +
           text;
       } else {
-        buttonText.textContent = "Lanjutkan dengan Google";
+        buttonText.textContent =
+          "Lanjutkan dengan Google";
       }
     }
 
     // ==========================================
-    // 4. HALAMAN TUJUAN
+    // 4. ARAHKAN KE HALAMAN TUJUAN
     // ==========================================
 
-    const SIGNUP_PAGE = "signup.html";
-    const PORTAL_PAGE = "portal-mitra.html";
+    function goToSignup() {
+      window.location.replace(SIGNUP_URL);
+    }
+
+    function goToPortal() {
+      window.location.replace(PORTAL_URL);
+    }
 
     // ==========================================
-    // 5. PERIKSA PROFIL DI DATABASE
+    // 5. PERIKSA PROFIL DATABASE
     // ==========================================
 
     async function handleAuthenticatedUser(user) {
+      if (!user || !user.id) {
+        throw new Error(
+          "Identitas pengguna tidak ditemukan."
+        );
+      }
+
       if (processing) return;
 
       processing = true;
+
       setLoading(true, "Memeriksa akun...");
 
       showMessage(
-        "Sedang memeriksa data akun Anda...",
+        "Login berhasil. Memeriksa data akun NGEBEL...",
         "info"
       );
 
       try {
-        if (!user || !user.id) {
-          throw new Error("Sesi pengguna tidak ditemukan.");
-        }
 
-        // Cari profil berdasarkan ID akun Supabase Auth.
         const { data: profile, error } = await db
           .from("ngebelusers")
           .select("id")
           .eq("id", user.id)
           .maybeSingle();
 
-        // Jika query gagal, jangan dianggap sebagai akun baru.
         if (error) {
-          console.error("Database profile error:", error);
+          console.error(
+            "Database profile error:",
+            error
+          );
+
           throw new Error(
-            "Tidak dapat memeriksa database akun. " +
+            "Gagal membaca data akun di database: " +
             error.message
           );
         }
 
-        // PROFIL BELUM ADA: arahkan ke halaman pendaftaran.
+        // Belum terdaftar di tabel ngebelusers.
         if (!profile) {
           showMessage(
-            "Akun Google ditemukan. Silakan lengkapi pendaftaran NGEBEL.",
+            "Akun Google belum terdaftar. Membuka halaman pendaftaran...",
             "info"
           );
 
-          window.location.replace(SIGNUP_PAGE);
+          goToSignup();
           return;
         }
 
-        // PROFIL SUDAH ADA: arahkan ke Portal Mitra.
+        // Sudah terdaftar.
         showMessage(
-          "Login berhasil. Membuka Portal Mitra...",
+          "Akun terverifikasi. Membuka Portal Mitra...",
           "success"
         );
 
-        window.location.replace(PORTAL_PAGE);
+        goToPortal();
 
       } catch (error) {
-        console.error("Account verification error:", error);
+
+        console.error(
+          "Account verification error:",
+          error
+        );
 
         processing = false;
+
         setLoading(false);
 
         showMessage(
@@ -454,95 +490,178 @@
       if (processing) return;
 
       processing = true;
+
       hideMessage();
-      setLoading(true, "Menghubungkan ke Google...");
+
+      setLoading(
+        true,
+        "Menghubungkan ke Google..."
+      );
 
       try {
-        // OAuth kembali ke halaman login pada domain yang sama.
-        const callbackUrl =
-          new URL(
-            window.location.pathname,
-            window.location.origin
-          ).toString();
 
-        const { error } = await db.auth.signInWithOAuth({
-          provider: "google",
-          options: {
-            redirectTo: callbackUrl,
-            queryParams: {
-              prompt: "select_account"
+        const { error } =
+          await db.auth.signInWithOAuth({
+            provider: "google",
+
+            options: {
+              redirectTo: LOGIN_URL,
+
+              queryParams: {
+                prompt: "select_account"
+              }
             }
-          }
-        });
+          });
 
-        if (error) throw error;
+        if (error) {
+          throw error;
+        }
 
       } catch (error) {
-        console.error("Google OAuth error:", error);
+
+        console.error(
+          "Google OAuth error:",
+          error
+        );
 
         processing = false;
+
         setLoading(false);
 
         showMessage(
-          error.message ||
-          "Tidak dapat menghubungkan akun Google.",
+          "Login Google gagal: " + error.message,
           "error"
         );
       }
     }
 
-    loginButton.addEventListener("click", loginWithGoogle);
+    loginButton.addEventListener(
+      "click",
+      loginWithGoogle
+    );
 
     // ==========================================
-    // 7. INISIALISASI LOGIN
+    // 7. PROSES CALLBACK OAUTH
     // ==========================================
 
     async function initializeLogin() {
-      try {
-        // Periksa error dari callback OAuth.
-        const params = new URLSearchParams(
-          window.location.search
-        );
 
+      try {
+
+        const params =
+          new URLSearchParams(
+            window.location.search
+          );
+
+        // Periksa error dari Google atau Supabase.
         const oauthError =
           params.get("error_description") ||
           params.get("error");
 
         if (oauthError) {
+
           showMessage(
             "Login Google gagal: " +
             oauthError.replace(/\+/g, " "),
             "error"
           );
+
+          setLoading(false);
+
           return;
         }
 
-        setLoading(true, "Memeriksa sesi...");
+        setLoading(
+          true,
+          "Memproses autentikasi..."
+        );
 
-        const { data, error } = await db.auth.getSession();
+        // --------------------------------------
+        // A. PROSES KODE CALLBACK PKCE
+        // --------------------------------------
 
-        if (error) throw error;
+        const code = params.get("code");
 
-        if (data.session && data.session.user) {
-          await handleAuthenticatedUser(data.session.user);
-        } else {
-          setLoading(false);
+        if (code) {
+
+          const {
+            data,
+            error
+          } = await db.auth.exchangeCodeForSession(code);
+
+          if (error) {
+            throw new Error(
+              "Gagal memproses callback OAuth: " +
+              error.message
+            );
+          }
+
+          // Hapus kode OAuth dari URL.
+          window.history.replaceState(
+            {},
+            document.title,
+            LOGIN_URL
+          );
+
+          if (data.session?.user) {
+
+            await handleAuthenticatedUser(
+              data.session.user
+            );
+
+            return;
+          }
         }
 
+        // --------------------------------------
+        // B. PERIKSA SESI TERSIMPAN
+        // --------------------------------------
+
+        const {
+          data: sessionData,
+          error: sessionError
+        } = await db.auth.getSession();
+
+        if (sessionError) {
+          throw sessionError;
+        }
+
+        if (sessionData.session?.user) {
+
+          await handleAuthenticatedUser(
+            sessionData.session.user
+          );
+
+          return;
+        }
+
+        // --------------------------------------
+        // C. BELUM LOGIN
+        // --------------------------------------
+
+        setLoading(false);
+
       } catch (error) {
-        console.error("Session initialization error:", error);
+
+        console.error(
+          "Login initialization error:",
+          error
+        );
 
         setLoading(false);
 
         showMessage(
-          "Tidak dapat memeriksa sesi: " +
+          "Tidak dapat menyelesaikan proses login: " +
           error.message,
           "error"
         );
       }
     }
 
-    // Jalankan satu kali setelah halaman dimuat.
+    // ==========================================
+    // 8. JALANKAN INISIALISASI
+    // ==========================================
+
     initializeLogin();
 
   </script>
