@@ -15,12 +15,13 @@
   <meta property="og:title" content="Tentang NGEBEL | Discover · Experience · Connect">
   <meta property="og:description" content="Mengenal lebih dekat NGEBEL, platform digital pariwisata dan potensi lokal Telaga Ngebel, Ponorogo.">
   <meta property="og:url" content="https://ngebel.vercel.app/about.html">
+  <meta property="og:site_name" content="NGEBEL">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/ngebel.css?v=20261219b">
+  <link rel="stylesheet" href="assets/css/ngebel.css?v=20261220">
 
   <style>
     :root {
@@ -38,10 +39,11 @@
     }
 
     .about-page {
-      overflow: hidden;
+      min-height: 100vh;
+      overflow: clip;
       background: var(--about-bg);
       color: var(--about-white);
-      font-family: 'DM Sans', sans-serif;
+      font-family: "DM Sans", sans-serif;
       line-height: 1.7;
     }
 
@@ -57,6 +59,12 @@
 
     .about-page button {
       font: inherit;
+    }
+
+    .about-page a:focus-visible,
+    .about-page button:focus-visible {
+      outline: 2px solid var(--about-cyan);
+      outline-offset: 4px;
     }
 
     .about-container {
@@ -91,12 +99,14 @@
     .about-page h2,
     .about-page h3,
     .about-page h4 {
+      margin-top: 0;
       color: var(--about-white);
-      font-family: 'Outfit', sans-serif;
+      font-family: "Outfit", sans-serif;
       line-height: 1.16;
     }
 
     .about-page h2 {
+      margin-bottom: 0;
       font-size: clamp(30px, 4.5vw, 47px);
       font-weight: 700;
       letter-spacing: -1.5px;
@@ -105,61 +115,63 @@
     .about-section-desc {
       max-width: 680px;
       margin-top: 17px;
+      margin-bottom: 0;
       color: var(--about-muted);
       font-size: 15px;
     }
 
     /* HEADER */
 
-    .site-header {
+    .about-page .site-header {
       position: sticky;
       top: 0;
       z-index: 1000;
       background: rgba(7,26,34,.94);
+      border-bottom: 1px solid var(--about-border);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--about-border);
     }
 
-    .site-header .site-header-inner {
+    .about-page .site-header-inner {
       display: flex;
+      width: min(1180px, calc(100% - 40px));
+      min-height: 76px;
       align-items: center;
       justify-content: space-between;
       gap: 18px;
-      width: min(1180px, calc(100% - 40px));
-      min-height: 76px;
       margin-inline: auto;
     }
 
-    .site-header .brand {
+    .about-page .site-header .brand {
       display: flex;
-      align-items: center;
       flex-shrink: 0;
+      align-items: center;
       gap: 11px;
       color: var(--about-white);
-      text-decoration: none;
     }
 
-    .site-header .brand-mark {
+    .about-page .site-header .brand-mark {
       position: relative;
       display: grid;
       width: 40px;
       height: 40px;
+      flex-shrink: 0;
       place-items: center;
       overflow: hidden;
       border: 1px solid rgba(33,198,183,.5);
       border-radius: 12px;
       background: rgba(33,198,183,.09);
       color: var(--about-primary);
-      font: 800 21px 'Outfit', sans-serif;
+      font: 800 21px "Outfit", sans-serif;
     }
 
-    .site-header .brand-name {
-      font: 800 21px/1.1 'Outfit', sans-serif;
+    .about-page .site-header .brand-name {
+      color: var(--about-white);
+      font: 800 21px/1.1 "Outfit", sans-serif;
       letter-spacing: 1px;
     }
 
-    .site-header .brand-sub {
+    .about-page .site-header .brand-sub {
       display: block;
       margin-top: 3px;
       color: var(--about-muted);
@@ -169,32 +181,33 @@
       white-space: nowrap;
     }
 
-    .site-header .site-menu-toggle {
+    .about-page .site-menu-toggle {
       display: none;
       width: 44px;
       height: 44px;
+      flex-shrink: 0;
       margin-left: auto;
       place-items: center;
       border: 1px solid var(--about-border);
       border-radius: 12px;
-      background: transparent;
+      background: rgba(255,255,255,.04);
       color: white;
-      font-size: 21px;
+      font-size: 22px;
       cursor: pointer;
     }
 
-    .site-header .site-nav {
+    .about-page .site-nav {
       display: flex;
       align-items: center;
       margin-left: auto;
     }
 
     @media (max-width: 1180px) {
-      .site-header .site-menu-toggle {
+      .about-page .site-menu-toggle {
         display: grid;
       }
 
-      .site-header .site-nav {
+      .about-page .site-nav {
         position: absolute;
         top: 76px;
         right: 0;
@@ -210,15 +223,15 @@
         border-bottom: 1px solid var(--about-border);
       }
 
-      .site-header .site-nav.open {
+      .about-page .site-nav.open {
         display: flex;
       }
     }
 
     @media (min-width: 1181px) {
-      .site-header .nav-drop > .drop-menu:not(.eco-menu) {
-        left: 0;
+      .about-page .nav-drop > .drop-menu:not(.eco-menu) {
         right: auto;
+        left: 0;
       }
     }
 
@@ -255,7 +268,7 @@
       top: 50%;
       right: 7%;
       color: rgba(33,198,183,.045);
-      font: 800 clamp(260px, 40vw, 530px)/1 'Outfit', sans-serif;
+      font: 800 clamp(260px, 40vw, 530px)/1 "Outfit", sans-serif;
       content: "N";
       transform: translateY(-50%);
       pointer-events: none;
@@ -287,6 +300,7 @@
     .about-hero-label span {
       width: 7px;
       height: 7px;
+      flex-shrink: 0;
       border-radius: 50%;
       background: var(--about-primary);
       box-shadow: 0 0 12px var(--about-primary);
@@ -294,6 +308,7 @@
     }
 
     .about-hero h1 {
+      margin-bottom: 0;
       font-size: clamp(48px, 7.5vw, 82px);
       font-weight: 800;
       letter-spacing: -3px;
@@ -370,7 +385,7 @@
       right: 22px;
       bottom: -38px;
       color: rgba(255,255,255,.025);
-      font: 800 clamp(60px, 11vw, 125px)/1 'Outfit', sans-serif;
+      font: 800 clamp(60px, 11vw, 125px)/1 "Outfit", sans-serif;
       letter-spacing: 4px;
       content: "NGEBEL";
       pointer-events: none;
@@ -388,6 +403,7 @@
 
     .about-intro-text p {
       margin-top: 19px;
+      margin-bottom: 0;
       color: var(--about-muted);
       font-size: 15px;
       line-height: 1.9;
@@ -446,6 +462,7 @@
     }
 
     .about-card-header h3 {
+      margin-bottom: 0;
       font-size: 22px;
     }
 
@@ -454,6 +471,7 @@
     }
 
     .about-card-body p {
+      margin: 0;
       color: var(--about-muted);
       font-size: 14px;
       line-height: 1.9;
@@ -462,6 +480,7 @@
     .about-mission-list {
       display: grid;
       gap: 15px;
+      margin: 0;
       padding: 0;
       list-style: none;
     }
@@ -535,12 +554,13 @@
     }
 
     .about-value-card p {
+      margin: 0;
       color: var(--about-muted);
       font-size: 13px;
       line-height: 1.85;
     }
 
-    /* ECOSYSTEM */
+    /* DIGITAL ECOSYSTEM */
 
     .about-ecosystem-section {
       border-top: 1px solid var(--about-border);
@@ -590,6 +610,7 @@
     }
 
     .about-ecosystem-card p {
+      margin: 0;
       color: var(--about-muted);
       font-size: 12px;
       line-height: 1.7;
@@ -649,6 +670,7 @@
     }
 
     .about-team-card p {
+      margin: 0;
       color: var(--about-muted);
       font-size: 13px;
       line-height: 1.8;
@@ -676,7 +698,7 @@
       right: 35px;
       bottom: -100px;
       color: rgba(103,232,249,.045);
-      font: 800 300px/1 'Outfit', sans-serif;
+      font: 800 300px/1 "Outfit", sans-serif;
       content: "N";
       pointer-events: none;
     }
@@ -726,12 +748,12 @@
 
     /* FOOTER */
 
-    .site-footer {
+    .about-page .site-footer {
       background: #041219;
       border-top: 1px solid var(--about-border);
     }
 
-    .site-footer .sf-grid {
+    .about-page .site-footer .sf-grid {
       display: grid;
       grid-template-columns: 1.5fr 1fr 1fr 1fr;
       gap: 38px;
@@ -739,7 +761,7 @@
       padding-bottom: 42px;
     }
 
-    .site-footer .sf-about p {
+    .about-page .site-footer .sf-about p {
       max-width: 350px;
       margin-top: 17px;
       color: var(--about-muted);
@@ -747,13 +769,13 @@
       line-height: 1.85;
     }
 
-    .site-footer .sf-grid h4 {
+    .about-page .site-footer .sf-grid h4 {
       margin-bottom: 17px;
       color: var(--about-white);
-      font: 700 15px 'Outfit', sans-serif;
+      font: 700 15px "Outfit", sans-serif;
     }
 
-    .site-footer .sf-grid > div:not(.sf-about) a {
+    .about-page .site-footer .sf-grid > div:not(.sf-about) a {
       display: block;
       margin: 11px 0;
       color: var(--about-muted);
@@ -761,11 +783,11 @@
       transition: .2s;
     }
 
-    .site-footer .sf-grid > div:not(.sf-about) a:hover {
+    .about-page .site-footer .sf-grid > div:not(.sf-about) a:hover {
       color: var(--about-primary);
     }
 
-    .site-footer .sf-bottom {
+    .about-page .site-footer .sf-bottom {
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
@@ -776,15 +798,20 @@
       font-size: 11px;
     }
 
-    /* REVEAL */
+    /* SCROLL REVEAL */
 
     .about-page .reveal-on-scroll {
+      opacity: 1;
+      transform: none;
+    }
+
+    .about-page.motion-ready .reveal-on-scroll {
       opacity: 0;
       transform: translateY(24px);
       transition: opacity .7s ease, transform .7s ease;
     }
 
-    .about-page .reveal-on-scroll.is-visible {
+    .about-page.motion-ready .reveal-on-scroll.is-visible {
       opacity: 1;
       transform: translateY(0);
     }
@@ -823,12 +850,12 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .site-footer .sf-grid {
+      .about-page .site-footer .sf-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 32px;
       }
 
-      .site-footer .sf-about {
+      .about-page .site-footer .sf-about {
         grid-column: 1 / -1;
       }
     }
@@ -895,11 +922,11 @@
         font-size: 220px;
       }
 
-      .site-footer .sf-grid {
+      .about-page .site-footer .sf-grid {
         gap: 28px 20px;
       }
 
-      .site-footer .sf-bottom {
+      .about-page .site-footer .sf-bottom {
         flex-direction: column;
       }
     }
@@ -918,11 +945,11 @@
         width: 100%;
       }
 
-      .site-footer .sf-grid {
+      .about-page .site-footer .sf-grid {
         grid-template-columns: 1fr;
       }
 
-      .site-footer .sf-about {
+      .about-page .site-footer .sf-about {
         grid-column: auto;
       }
     }
@@ -936,7 +963,8 @@
         transition-duration: .01ms !important;
       }
 
-      .about-page .reveal-on-scroll {
+      .about-page .reveal-on-scroll,
+      .about-page.motion-ready .reveal-on-scroll {
         opacity: 1;
         transform: none;
       }
@@ -950,6 +978,7 @@
   <!-- HEADER -->
   <header class="site-header">
     <div class="site-header-inner">
+
       <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
         <div class="brand-mark">N</div>
         <div>
@@ -969,6 +998,7 @@
       </button>
 
       <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
+
         <a href="index.html">Beranda</a>
         <a href="explore.html">Destinasi</a>
         <a href="map.html">Peta Wisata</a>
@@ -978,15 +1008,18 @@
           <button type="button" aria-expanded="false" aria-haspopup="true">
             Bisnis
           </button>
+
           <div class="drop-menu">
             <a href="bisnis.html">
               Direktori Usaha
               <small>Temukan penginapan, kuliner, dan jasa lokal</small>
             </a>
+
             <a href="pasang-iklan.html">
               Pasang Iklan
               <small>Promosikan usaha Anda kepada pengunjung Ngebel</small>
             </a>
+
             <a href="portal-mitra.html">
               Portal Mitra
               <small>Kelola bisnis, iklan, dan pembayaran</small>
@@ -998,6 +1031,7 @@
           <button type="button" aria-expanded="false" aria-haspopup="true">
             Digital Ekosistem
           </button>
+
           <div class="drop-menu eco-menu">
             <p class="eco-title">Platform digital NGEBEL</p>
             <div class="eco-grid" id="ecoGrid"></div>
@@ -1006,6 +1040,7 @@
 
         <a href="about.html" aria-current="page">Tentang</a>
         <a href="contact.html">Kontak</a>
+
       </nav>
     </div>
   </header>
@@ -1015,6 +1050,7 @@
     <!-- HERO -->
     <section class="about-hero">
       <div class="about-container">
+
         <div class="about-hero-content">
 
           <div class="about-hero-label">
@@ -1036,7 +1072,7 @@
 
           <div class="about-hero-actions">
             <a href="explore.html" class="about-btn about-btn-primary">
-              Jelajahi Ngebel <span>→</span>
+              Jelajahi Ngebel <span aria-hidden="true">→</span>
             </a>
 
             <a href="contact.html" class="about-btn about-btn-outline">
@@ -1095,7 +1131,9 @@
 
         <div class="about-section-heading">
           <div class="about-eyebrow">Our Direction</div>
+
           <h2>Visi dan Misi.</h2>
+
           <p class="about-section-desc">
             Landasan pengembangan NGEBEL sebagai platform digital
             pariwisata, informasi, dan potensi ekonomi lokal.
@@ -1105,8 +1143,9 @@
         <div class="about-mission-grid">
 
           <article class="about-info-card reveal-on-scroll">
+
             <div class="about-card-header">
-              <div class="about-card-icon">◎</div>
+              <div class="about-card-icon" aria-hidden="true">◎</div>
               <h3>Visi</h3>
             </div>
 
@@ -1118,11 +1157,13 @@
                 berkelanjutan.
               </p>
             </div>
+
           </article>
 
           <article class="about-info-card reveal-on-scroll">
+
             <div class="about-card-header">
-              <div class="about-card-icon">✧</div>
+              <div class="about-card-icon" aria-hidden="true">✧</div>
               <h3>Misi</h3>
             </div>
 
@@ -1132,24 +1173,29 @@
                   Menyediakan informasi destinasi, lokasi, dan
                   panduan wisata yang mudah diakses.
                 </li>
+
                 <li>
                   Memperkenalkan budaya, aktivitas, serta potensi
                   masyarakat dan usaha lokal.
                 </li>
+
                 <li>
                   Mengembangkan layanan digital yang membantu
                   pengunjung menemukan kebutuhan perjalanan.
                 </li>
+
                 <li>
                   Membuka ruang kolaborasi antara masyarakat,
                   komunitas, pengunjung, dan pelaku usaha.
                 </li>
+
                 <li>
                   Mendukung kesadaran terhadap pelestarian alam
                   dan pariwisata yang bertanggung jawab.
                 </li>
               </ul>
             </div>
+
           </article>
 
         </div>
@@ -1161,6 +1207,7 @@
       <div class="about-container">
 
         <div class="about-eyebrow">Our Values</div>
+
         <h2>Nilai yang kami bawa.</h2>
 
         <p class="about-section-desc">
@@ -1171,8 +1218,10 @@
         <div class="about-values-grid">
 
           <article class="about-value-card reveal-on-scroll">
-            <div class="about-value-icon">🌱</div>
+            <div class="about-value-icon" aria-hidden="true">🌱</div>
+
             <h3>Berkelanjutan</h3>
+
             <p>
               Mendukung pengembangan pariwisata yang memperhatikan
               keseimbangan antara aktivitas manusia, manfaat
@@ -1181,8 +1230,10 @@
           </article>
 
           <article class="about-value-card reveal-on-scroll">
-            <div class="about-value-icon">🤝</div>
+            <div class="about-value-icon" aria-hidden="true">🤝</div>
+
             <h3>Kolaborasi</h3>
+
             <p>
               Membuka peluang sinergi antara masyarakat, komunitas,
               pengunjung, dan pelaku usaha untuk menciptakan
@@ -1191,8 +1242,10 @@
           </article>
 
           <article class="about-value-card reveal-on-scroll">
-            <div class="about-value-icon">💡</div>
+            <div class="about-value-icon" aria-hidden="true">💡</div>
+
             <h3>Inovasi</h3>
+
             <p>
               Memanfaatkan teknologi secara tepat guna untuk
               mempermudah akses informasi dan mendukung
@@ -1209,6 +1262,7 @@
       <div class="about-container">
 
         <div class="about-eyebrow">One Digital Ecosystem</div>
+
         <h2>Satu kawasan, banyak peluang.</h2>
 
         <p class="about-section-desc">
@@ -1220,7 +1274,8 @@
         <div class="about-ecosystem-grid">
 
           <article class="about-ecosystem-card reveal-on-scroll">
-            <div class="about-ecosystem-icon">⌖</div>
+            <div class="about-ecosystem-icon" aria-hidden="true">⌖</div>
+
             <div>
               <h3>Destinasi Wisata</h3>
               <p>
@@ -1231,7 +1286,8 @@
           </article>
 
           <article class="about-ecosystem-card reveal-on-scroll">
-            <div class="about-ecosystem-icon">⌂</div>
+            <div class="about-ecosystem-icon" aria-hidden="true">⌂</div>
+
             <div>
               <h3>Penginapan</h3>
               <p>
@@ -1242,7 +1298,8 @@
           </article>
 
           <article class="about-ecosystem-card reveal-on-scroll">
-            <div class="about-ecosystem-icon">♧</div>
+            <div class="about-ecosystem-icon" aria-hidden="true">♧</div>
+
             <div>
               <h3>Usaha Lokal</h3>
               <p>
@@ -1253,7 +1310,8 @@
           </article>
 
           <article class="about-ecosystem-card reveal-on-scroll">
-            <div class="about-ecosystem-icon">◈</div>
+            <div class="about-ecosystem-icon" aria-hidden="true">◈</div>
+
             <div>
               <h3>Promosi Digital</h3>
               <p>
@@ -1264,7 +1322,8 @@
           </article>
 
           <article class="about-ecosystem-card reveal-on-scroll">
-            <div class="about-ecosystem-icon">◎</div>
+            <div class="about-ecosystem-icon" aria-hidden="true">◎</div>
+
             <div>
               <h3>Informasi Wisata</h3>
               <p>
@@ -1275,7 +1334,8 @@
           </article>
 
           <article class="about-ecosystem-card reveal-on-scroll">
-            <div class="about-ecosystem-icon">⇄</div>
+            <div class="about-ecosystem-icon" aria-hidden="true">⇄</div>
+
             <div>
               <h3>Kolaborasi</h3>
               <p>
@@ -1294,6 +1354,7 @@
       <div class="about-container">
 
         <div class="about-eyebrow">The People Behind</div>
+
         <h2>Tim pengembang.</h2>
 
         <p class="about-section-desc">
@@ -1311,6 +1372,7 @@
               src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJwEbfMkX9v03Dmnjjc-DgLuKjPQrFT0UqWBka5pKLe7UM3FlnYKeqrtGXYZBCtEEPfgoztT15eEDmaJHHqH5rge4gal9DWXR8ZLIoeRbYwfOxXW4rYcceL2Eam6kQXBQ3Fnjhqe1rZh0GREmsk1H7tPfejWcqLYxA-SVHWW4aQ-XSCbUayN3FuVRZavQ/s320/FB_IMG_1779445020823.jpg"
               alt="Foto pengembang portal digital NGEBEL"
               loading="lazy"
+              decoding="async"
               width="320"
               height="320">
 
@@ -1335,6 +1397,7 @@
       <div class="about-container">
 
         <div class="about-cta-box">
+
           <div class="about-cta-content">
 
             <div class="about-eyebrow">Connect With Us</div>
@@ -1353,7 +1416,7 @@
 
             <a href="contact.html" class="about-cta-button">
               Hubungi NGEBEL
-              <span>↗</span>
+              <span aria-hidden="true">↗</span>
             </a>
 
           </div>
@@ -1371,8 +1434,10 @@
       <div class="sf-grid">
 
         <div class="sf-about">
+
           <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
             <div class="brand-mark">N</div>
+
             <div>
               <div class="brand-name">NGEBEL</div>
             </div>
@@ -1383,6 +1448,7 @@
             usaha lokal, dan peluang di kawasan
             Telaga Ngebel, Ponorogo.
           </p>
+
         </div>
 
         <div>
@@ -1408,12 +1474,15 @@
       </div>
 
       <div class="sf-bottom">
+
         <span>
           &copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.
         </span>
+
         <span>
           Konten berlabel Promosi adalah iklan berbayar.
         </span>
+
       </div>
 
     </div>
@@ -1421,40 +1490,50 @@
 
 </div>
 
-<script src="assets/js/ngebel.js?v=20261219"></script>
-<script src="assets/js/ecosystem.js?v=20261219"></script>
+<!-- SHARED NGEBEL SCRIPTS -->
+<script src="assets/js/ngebel.js?v=20261220"></script>
+<script src="assets/js/ecosystem.js?v=20261220"></script>
 
+<!-- PAGE SCRIPT -->
 <script>
 (() => {
   'use strict';
 
-  // TAHUN FOOTER
+  const page = document.querySelector('.about-page');
+
+  if (!page) return;
+
+  /* FOOTER YEAR */
   const yearElement = document.getElementById('year');
 
   if (yearElement) {
     yearElement.textContent = new Date().getFullYear();
   }
 
-  // MOBILE NAVIGATION
+  /* MOBILE NAVIGATION */
   const menuToggle = document.getElementById('menuToggle');
   const siteNav = document.getElementById('siteNav');
 
   if (menuToggle && siteNav) {
     const closeMenu = () => {
       siteNav.classList.remove('open');
+
       menuToggle.setAttribute('aria-expanded', 'false');
       menuToggle.setAttribute('aria-label', 'Buka navigasi');
       menuToggle.innerHTML = '&#9776;';
     };
 
     menuToggle.addEventListener('click', () => {
-      const isOpen = siteNav.classList.toggle('open');
+      const isOpen = !siteNav.classList.contains('open');
+
+      siteNav.classList.toggle('open', isOpen);
 
       menuToggle.setAttribute('aria-expanded', String(isOpen));
       menuToggle.setAttribute(
         'aria-label',
         isOpen ? 'Tutup navigasi' : 'Buka navigasi'
       );
+
       menuToggle.innerHTML = isOpen ? '&times;' : '&#9776;';
     });
 
@@ -1490,10 +1569,8 @@
     });
   }
 
-  // SCROLL REVEAL
-  const revealElements = document.querySelectorAll(
-    '.about-page .reveal-on-scroll'
-  );
+  /* SCROLL REVEAL */
+  const revealElements = page.querySelectorAll('.reveal-on-scroll');
 
   const reducedMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1506,6 +1583,8 @@
       element.classList.add('is-visible');
     });
   } else {
+    page.classList.add('motion-ready');
+
     const revealObserver = new IntersectionObserver(
       (entries, observer) => {
         entries.forEach(entry => {
@@ -1525,6 +1604,7 @@
       revealObserver.observe(element);
     });
   }
+
 })();
 </script>
 
