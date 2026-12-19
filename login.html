@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#071b2e">
 
   <title>Masuk Sistem | NGEBEL</title>
-
   <meta name="description" content="Masuk ke ekosistem digital NGEBEL.">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,13 +13,10 @@
   <style>
     :root {
       --navy: #071b2e;
-      --navy-light: #102d46;
       --green: #12a878;
-      --green-light: #e8f8f1;
       --text: #172b3d;
       --muted: #718096;
       --line: #e5edf2;
-      --white: #ffffff;
     }
 
     * {
@@ -198,6 +194,13 @@
       border: 1px solid #d1eaff;
     }
 
+    .message.success {
+      display: block;
+      background: #e8f8f1;
+      color: #087c61;
+      border: 1px solid #b8ead5;
+    }
+
     .footer {
       text-align: center;
       color: #a9bdcc;
@@ -267,7 +270,6 @@
         type="button"
         class="google-button"
         id="googleLogin"
-        onclick="loginWithGoogle()"
       >
         <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" transform="translate(0 4)"/>
@@ -301,14 +303,15 @@
   </main>
 
   <script>
-    // =====================================================
+    // ==========================================
     // 1. KONFIGURASI SUPABASE
-    // =====================================================
+    // ==========================================
 
-    const SUPABASE_URL = "https://renfwkjadjokdsruwrgo.supabase.co";
+    const SUPABASE_URL =
+      "https://renfwkjadjokdsruwrgo.supabase.co";
 
     const SUPABASE_ANON_KEY =
-      "sb_publishable_2sCeF_pYZTIV_RO0lFOzOQ_3J89t7NM";
+      "sb_publishable_2sCeF_pYZTIV_RO0lFOzO3J89t7NM";
 
     const db = window.supabase.createClient(
       SUPABASE_URL,
@@ -317,15 +320,15 @@
         auth: {
           persistSession: true,
           autoRefreshToken: true,
-          detectSessionInUrl: true
+          detectSessionInUrl: true,
+          flowType: "pkce"
         }
       }
     );
 
-
-    // =====================================================
-    // 2. ELEMEN HALAMAN
-    // =====================================================
+    // ==========================================
+    // 2. ELEMEN DAN STATUS
+    // ==========================================
 
     const loginButton = document.getElementById("googleLogin");
     const buttonText = document.getElementById("buttonText");
@@ -336,10 +339,9 @@
 
     let processing = false;
 
-
-    // =====================================================
+    // ==========================================
     // 3. TAMPILAN PESAN
-    // =====================================================
+    // ==========================================
 
     function showMessage(message, type = "info") {
       messageBox.className = "message " + type;
@@ -362,73 +364,136 @@
       }
     }
 
+    // ==========================================
+    // 4. HALAMAN SESUAI ROLE
+    // ==========================================
 
-    // =====================================================
-    // 4. TUJUAN REDIRECT BERDASARKAN ROLE
-    // =====================================================
+    const ROLE_DESTINATIONS = {
+      admin: "admin.html",
+      mitra: "portal-mitra.html",
+      customer: "dashboard.html"
+    };
 
-    function getDashboardByRole(role) {
-      const destinations = {
-        admin: "admin.html",
-        partner: "portal-mitra.html",
-        customer: "dashboard.html"
-      };
+    // ==========================================
+    // 5. TUJUAN LOGIN SEBELUM OAUTH
+    // ==========================================
 
-      return destinations[String(role || "").toLowerCase()] || null;
+    function getRequestedDestination() {
+      const next = sessionStorage.getItem("ngebel_next");
+
+      if (!next) return null;
+
+      try {
+        const url = new URL(next, window.location.origin);
+
+        // Hanya izinkan halaman di domain NGEBEL sendiri.
+        if (url.origin !== window.location.origin) {
+          return null;
+        }
+
+        const allowedPages = [
+          "/portal-mitra.html",
+          "/dashboard.html",
+          "/admin.html"
+        ];
+
+        if (!allowedPages.includes(url.pathname)) {
+          return null;
+        }
+
+        return url.pathname.substring(1) +
+          url.search + url.hash;
+
+      } catch (error) {
+        return null;
+      }
     }
 
-
-    // =====================================================
-    // 5. PROSES PEMERIKSAAN PROFIL DAN ROLE
-    // =====================================================
+    // ==========================================
+    // 6. PERIKSA PROFIL DATABASE
+    // ==========================================
 
     async function handleAuthenticatedUser(user) {
       if (processing) return;
 
       processing = true;
-      setLoading(true, "Memeriksa akun...");
-      showMessage("Memeriksa data akun Anda...", "info");
+      setLoading(true, "Memeriksa profil...");
+
+      showMessage(
+        "Mengambil profil akun dari database NGEBEL...",
+        "info"
+      );
 
       try {
         if (!user || !user.id) {
           throw new Error("Sesi pengguna tidak ditemukan.");
         }
 
-        // Periksa apakah pengguna sudah memiliki profil.
-        const { data: profile, error: profileError } = await db
+        const { data: profile, error } = await db
           .from("ngebelusers")
-          .select("id, email, full_name, role")
+          .select("id, full_name, email, role")
           .eq("id", user.id)
           .maybeSingle();
 
-        // Kesalahan database tidak boleh dianggap sebagai akun baru.
-        if (profileError) {
-          console.error("Profile lookup error:", profileError);
+        if (error) {
+          console.error("Profile lookup error:", error);
           throw new Error(
-            "Gagal memeriksa profil akun. Silakan coba kembali. " +
-            profileError.message
+            "Gagal membaca profil database: " + error.message
           );
         }
 
-        // Akun Google sudah terautentikasi tetapi profil belum dibuat.
+        // Jika profil belum ada, arahkan ke pendaftaran.
         if (!profile) {
           window.location.replace("signup.html");
           return;
         }
 
-        // Pengguna lama diarahkan sesuai role.
-        const destination = getDashboardByRole(profile.role);
+        const role = String(profile.role || "")
+          .trim()
+          .toLowerCase();
 
-        if (!destination) {
+        const defaultDestination = ROLE_DESTINATIONS[role];
+
+        if (!defaultDestination) {
           throw new Error(
-            "Role akun belum dikenali. Silakan hubungi administrator NGEBEL."
+            "Role akun belum dikenali. Hubungi administrator NGEBEL."
           );
         }
+
+        const requested = getRequestedDestination();
+
+        // Customer tidak boleh membuka Portal Mitra.
+        if (
+          requested === "portal-mitra.html" &&
+          role !== "mitra"
+        ) {
+          sessionStorage.removeItem("ngebel_next");
+
+          processing = false;
+          setLoading(false);
+
+          showMessage(
+            "Akun Anda masih berstatus CUSTOMER. " +
+            "Akses Portal Mitra memerlukan persetujuan sebagai MITRA.",
+            "error"
+          );
+
+          return;
+        }
+
+        // Gunakan tujuan awal hanya jika sesuai dengan role.
+        let destination = defaultDestination;
+
+        if (requested === defaultDestination) {
+          destination = requested;
+        }
+
+        sessionStorage.removeItem("ngebel_next");
 
         window.location.replace(destination);
 
       } catch (error) {
-        console.error("Authentication routing error:", error);
+        console.error("Profile verification error:", error);
 
         processing = false;
         setLoading(false);
@@ -440,24 +505,24 @@
       }
     }
 
-
-    // =====================================================
-    // 6. LOGIN GOOGLE
-    // =====================================================
+    // ==========================================
+    // 7. LOGIN GOOGLE
+    // ==========================================
 
     async function loginWithGoogle() {
       if (processing) return;
 
-      hideMessage();
       processing = true;
+      hideMessage();
       setLoading(true, "Menghubungkan ke Google...");
 
       try {
-        // Callback kembali ke halaman login ini.
+        // Callback selalu kembali ke login NGEBEL.
         const callbackUrl =
-          window.location.origin + window.location.pathname;
+          window.location.origin +
+          window.location.pathname;
 
-        const { data, error } = await db.auth.signInWithOAuth({
+        const { error } = await db.auth.signInWithOAuth({
           provider: "google",
           options: {
             redirectTo: callbackUrl,
@@ -467,17 +532,10 @@
           }
         });
 
-        if (error) {
-          throw error;
-        }
-
-        // Biasanya browser akan diarahkan otomatis ke Google.
-        if (data && data.url) {
-          window.location.assign(data.url);
-        }
+        if (error) throw error;
 
       } catch (error) {
-        console.error("Google login error:", error);
+        console.error("Google OAuth error:", error);
 
         processing = false;
         setLoading(false);
@@ -489,54 +547,55 @@
       }
     }
 
+    loginButton.addEventListener("click", loginWithGoogle);
 
-    // =====================================================
-    // 7. PERIKSA SESI SAAT HALAMAN DIBUKA
-    // =====================================================
+    // ==========================================
+    // 8. INISIALISASI SESI
+    // ==========================================
 
-    async function checkExistingSession() {
-      setLoading(true, "Memeriksa sesi...");
-
+    async function initializeLogin() {
       try {
-        const { data, error } = await db.auth.getSession();
+        const params = new URLSearchParams(window.location.search);
 
-        if (error) {
-          throw error;
+        const oauthError =
+          params.get("error_description") ||
+          params.get("error");
+
+        if (oauthError) {
+          showMessage(
+            "Login Google gagal: " +
+            oauthError.replace(/\+/g, " "),
+            "error"
+          );
+          return;
         }
 
-        const session = data.session;
+        setLoading(true, "Memeriksa sesi...");
 
-        if (session && session.user) {
-          await handleAuthenticatedUser(session.user);
+        const { data, error } = await db.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session && data.session.user) {
+          await handleAuthenticatedUser(data.session.user);
         } else {
           setLoading(false);
         }
 
       } catch (error) {
-        console.error("Session check error:", error);
+        console.error("Session initialization error:", error);
 
         setLoading(false);
 
         showMessage(
-          "Tidak dapat memeriksa sesi login. " + error.message,
+          "Tidak dapat memeriksa sesi: " + error.message,
           "error"
         );
       }
     }
 
-
-    // =====================================================
-    // 8. JALANKAN SAAT HALAMAN SELESAI DIMUAT
-    // =====================================================
-
-    document.addEventListener("DOMContentLoaded", () => {
-      checkExistingSession();
-    });
-
-    // Jika script dijalankan setelah DOMContentLoaded.
-    if (document.readyState !== "loading") {
-      checkExistingSession();
-    }
+    // Jalankan hanya satu kali.
+    initializeLogin();
 
   </script>
 
