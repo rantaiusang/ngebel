@@ -709,7 +709,7 @@ document.getElementById('logoutPortal').addEventListener('click', function () {
     sessionStorage.removeItem('ngebel_next');
 
     // Kembali ke halaman utama NGEBEL.
-    window.location.replace('https://ngebel.com/');
+    window.location.replace('https://ngebel.vercel.app');
   }).catch(function (error) {
     button.disabled = false;
     showError(error);
