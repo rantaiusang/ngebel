@@ -352,7 +352,10 @@
                         console.log("👤 Akses User Biasa. Redirect ke dashboard.html");
                         showToast("Login Berhasil");
                         setTimeout(() => {
-                            window.location.href = 'dashboard.html';
+                            // Kembali ke halaman tujuan (mis. Portal Mitra) bila ada, hanya path internal
+                            const next = sessionStorage.getItem('ngebel_next');
+                            sessionStorage.removeItem('ngebel_next');
+                            window.location.href = (next && /^[a-z0-9-]+\.html(\?[\w=&%-]*)?$/i.test(next)) ? next : 'dashboard.html';
                         }, 1500);
                     }
 

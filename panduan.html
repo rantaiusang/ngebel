@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <link rel="stylesheet" href="assets/css/ngebel.css">
   <style>
     :root {
       --bg: #071a22;
@@ -970,36 +971,30 @@
 <body>
 
   <!-- HEADER -->
-  <header class="header">
+  <header class="site-header">
     <div class="container header-inner">
-
-      <a href="index.html" class="brand" aria-label="Ngebel Beranda">
+      <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
         <div class="brand-mark">N</div>
-        <div>
-          <div class="brand-name">NGEBEL</div>
-          <span class="brand-sub">Discover · Experience · Connect</span>
-        </div>
+        <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
       </a>
-
-      <nav class="nav" id="mainNav">
+      <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
+      <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
         <a href="index.html">Beranda</a>
         <a href="explore.html">Destinasi</a>
         <a href="map.html">Peta Wisata</a>
-        <a href="panduan.html" class="active">Panduan</a>
+        <a href="panduan.html" aria-current="page">Panduan</a>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Bisnis</button>
+          <div class="drop-menu">
+            <a href="bisnis.html">Direktori Usaha<small>Temukan penginapan, kuliner, dan jasa lokal</small></a>
+            <a href="pasang-iklan.html">Pasang Iklan<small>Promosikan usaha Anda ke pengunjung Ngebel</small></a>
+            <a href="portal-mitra.html">Portal Mitra<small>Kelola bisnis, iklan, dan pembayaran</small></a>
+          </div>
+        </div>
         <a href="about.html">Tentang</a>
         <a href="contact.html">Kontak</a>
+        <a href="https://app.ngebel.com" class="nav-cta">Portal Sistem</a>
       </nav>
-
-      <a href="https://app.ngebel.com" class="tech-button header-action">
-        Portal Sistem
-        <span class="button-icon">↗</span>
-      </a>
-
-      <button class="menu-toggle" id="menuToggle"
-        aria-label="Buka navigasi" aria-expanded="false">
-        ☰
-      </button>
-
     </div>
   </header>
 
@@ -1533,82 +1528,22 @@
   </main>
 
   <!-- FOOTER -->
-  <footer>
+  <footer class="site-footer">
     <div class="container">
-
-      <div class="footer-grid">
-
-        <div class="footer-about">
-          <a href="index.html" class="brand" aria-label="Ngebel Beranda">
-            <div class="brand-mark">N</div>
-            <div>
-              <div class="brand-name">NGEBEL</div>
-              <span class="brand-sub">Discover · Experience · Connect</span>
-            </div>
-          </a>
-
-          <p>
-            Portal digital untuk mengenal keindahan alam,
-            destinasi wisata, budaya, dan potensi lokal
-            Telaga Ngebel, Ponorogo.
-          </p>
+      <div class="sf-grid">
+        <div class="sf-about">
+          <a href="index.html" class="brand"><div class="brand-mark">N</div><div><div class="brand-name">NGEBEL</div></div></a>
+          <p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p>
         </div>
-
-        <div class="footer-column">
-          <h4>Explore</h4>
-          <a href="explore.html">Destinasi</a>
-          <a href="map.html">Peta Wisata</a>
-          <a href="panduan.html">Panduan</a>
-        </div>
-
-        <div class="footer-column">
-          <h4>Informasi</h4>
-          <a href="about.html">Tentang Ngebel</a>
-          <a href="contact.html">Kontak</a>
-          <a href="https://app.ngebel.com">Portal Sistem</a>
-        </div>
-
+        <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
+        <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
+        <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="https://app.ngebel.com">Portal Sistem</a></div>
       </div>
-
-      <div class="footer-bottom">
-        <span>© <span id="year"></span> NGEBEL. All rights reserved.</span>
-        <span>Built for the future of local tourism.</span>
-      </div>
-
+      <div class="sf-bottom"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Konten berlabel Promosi adalah iklan berbayar.</span></div>
     </div>
   </footer>
 
   <script>
-    // MOBILE NAVIGATION
-    const menuToggle = document.getElementById('menuToggle');
-    const mainNav = document.getElementById('mainNav');
-
-    menuToggle.addEventListener('click', function () {
-      const isOpen = mainNav.classList.toggle('open');
-
-      menuToggle.setAttribute('aria-expanded', isOpen);
-      menuToggle.setAttribute(
-        'aria-label',
-        isOpen ? 'Tutup navigasi' : 'Buka navigasi'
-      );
-
-      menuToggle.textContent = isOpen ? '✕' : '☰';
-    });
-
-    mainNav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        mainNav.classList.remove('open');
-
-        menuToggle.setAttribute('aria-expanded', 'false');
-        menuToggle.setAttribute('aria-label', 'Buka navigasi');
-        menuToggle.textContent = '☰';
-      });
-    });
-
-    // CURRENT YEAR
-    document.getElementById('year').textContent =
-      new Date().getFullYear();
-
     // SCROLL REVEAL
     const revealElements = document.querySelectorAll('.reveal-on-scroll');
 
@@ -1634,5 +1569,6 @@
     }
   </script>
 
+<script src="assets/js/ngebel.js"></script>
 </body>
 </html>

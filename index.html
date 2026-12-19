@@ -4,16 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>NGEBEL — Discover the Beauty of Ngebel</title>
+  <title>NGEBEL | Digital Tourism &amp; Local Business Ecosystem Telaga Ngebel</title>
   <meta name="description" content="Jelajahi Telaga Ngebel, Ponorogo. Temukan destinasi wisata, keindahan alam, budaya lokal, dan panduan perjalanan melalui portal digital Ngebel">
   <meta name="keywords" content="Wisata Ngebel, Telaga Ngebel, Wisata Ponorogo, Destinasi Ngebel, Pariwisata Jawa Timur">
   <meta name="theme-color" content="#071a22">
   <meta name="robots" content="index, follow">
 
+  <link rel="canonical" href="https://ngebel.vercel.app/">
+  <meta property="og:title" content="NGEBEL | Digital Tourism &amp; Local Business Ecosystem">
+  <meta property="og:description" content="Destinasi wisata, peta, panduan, dan direktori usaha lokal Telaga Ngebel, Ponorogo.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ngebel.vercel.app/">
+  <meta property="og:image" content="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"NGEBEL","url":"https://ngebel.vercel.app/","description":"Digital Tourism & Local Business Ecosystem Telaga Ngebel, Ponorogo"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <link rel="stylesheet" href="assets/css/ngebel.css">
   <style>
     :root {
       --bg: #071a22;
@@ -849,36 +857,30 @@
 <body>
 
   <!-- HEADER -->
-  <header class="header">
+  <header class="site-header">
     <div class="container header-inner">
-
-      <a href="index.html" class="brand" aria-label="Ngebel Beranda">
+      <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
         <div class="brand-mark">N</div>
-        <div>
-          <div class="brand-name">NGEBEL</div>
-          <span class="brand-sub">Discover · Experience · Connect</span>
-        </div>
+        <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
       </a>
-
-      <nav class="nav" id="mainNav">
-        <a href="index.html" class="active">Beranda</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
+      <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
+        <a href="index.html" aria-current="page">Beranda</a>
         <a href="explore.html">Destinasi</a>
         <a href="map.html">Peta Wisata</a>
         <a href="panduan.html">Panduan</a>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Bisnis</button>
+          <div class="drop-menu">
+            <a href="bisnis.html">Direktori Usaha<small>Temukan penginapan, kuliner, dan jasa lokal</small></a>
+            <a href="pasang-iklan.html">Pasang Iklan<small>Promosikan usaha Anda ke pengunjung Ngebel</small></a>
+            <a href="portal-mitra.html">Portal Mitra<small>Kelola bisnis, iklan, dan pembayaran</small></a>
+          </div>
+        </div>
         <a href="about.html">Tentang</a>
         <a href="contact.html">Kontak</a>
+        <a href="https://app.ngebel.com" class="nav-cta">Portal Sistem</a>
       </nav>
-
-      <a href="https://app.ngebel.com" class="tech-button header-action">
-        Portal Sistem
-        <span class="button-icon">↗</span>
-      </a>
-
-      <button class="menu-toggle" id="menuToggle"
-        aria-label="Buka navigasi" aria-expanded="false">
-        ☰
-      </button>
-
     </div>
   </header>
 
@@ -920,10 +922,24 @@
 
           <div class="hero-note">
             <span class="hero-note-line"></span>
-            A DIGITAL GATEWAY TO NGEBEL
+            DIGITAL TOURISM &amp; LOCAL BUSINESS ECOSYSTEM
           </div>
 
         </div>
+      </div>
+    </section>
+
+    <!-- PROMOSI PILIHAN: tersembunyi otomatis bila tidak ada iklan aktif -->
+    <section class="sponsor-strip" id="homeSponsor" aria-label="Promosi pilihan di Ngebel" hidden>
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <h2 style="font-size:var(--fs-xl)">Promosi pilihan di Ngebel</h2>
+            <p class="section-desc">Usaha lokal yang memasang iklan di NGEBEL.</p>
+          </div>
+          <a href="bisnis.html" class="text-link">Lihat direktori usaha</a>
+        </div>
+        <div class="sponsor-grid" id="homeSponsorList"></div>
       </div>
     </section>
 
@@ -1098,77 +1114,48 @@
       </div>
     </section>
 
+    <!-- CTA PEMILIK BISNIS -->
+    <section class="section" aria-labelledby="bizCtaTitle">
+      <div class="container">
+        <div class="card" style="padding:clamp(1.5rem,4vw,2.5rem);display:grid;gap:1rem;justify-items:start;background:linear-gradient(135deg,var(--surface),var(--bg-soft))">
+          <h2 id="bizCtaTitle" class="page-title" style="font-size:var(--fs-xl)">Punya usaha di kawasan Ngebel?</h2>
+          <p class="section-desc">Daftarkan usaha ke direktori, lalu pilih paket promosi mulai dari Rp100.000 per bulan agar ditemukan pengunjung.</p>
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+            <a href="pasang-iklan.html" class="btn btn-primary">Pasang iklan</a>
+            <a href="portal-mitra.html" class="btn btn-outline">Buka Portal Mitra</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- FOOTER -->
-  <footer>
+  <footer class="site-footer">
     <div class="container">
-
-      <div class="footer-grid">
-
-        <div class="footer-about">
-          <a href="index.html" class="brand">
-            <div class="brand-mark">N</div>
-            <div>
-              <div class="brand-name">NGEBEL</div>
-              <span class="brand-sub">Discover · Experience · Connect</span>
-            </div>
-          </a>
-
-          <p>
-            Portal digital untuk mengenal keindahan alam,
-            destinasi wisata, budaya, dan potensi lokal
-            Telaga Ngebel, Ponorogo
-          </p>
+      <div class="sf-grid">
+        <div class="sf-about">
+          <a href="index.html" class="brand"><div class="brand-mark">N</div><div><div class="brand-name">NGEBEL</div></div></a>
+          <p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p>
         </div>
-
-        <div class="footer-column">
-          <h4>Explore</h4>
-          <a href="explore.html">Destinasi</a>
-          <a href="map.html">Peta Wisata</a>
-          <a href="panduan.html">Panduan</a>
-        </div>
-
-        <div class="footer-column">
-          <h4>Informasi</h4>
-          <a href="about.html">Tentang Ngebel</a>
-          <a href="contact.html">Kontak</a>
-          <a href="https://app.ngebel.com">Portal Sistem</a>
-        </div>
-
+        <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
+        <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
+        <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="https://app.ngebel.com">Portal Sistem</a></div>
       </div>
-
-      <div class="footer-bottom">
-        <span>© <span id="year"></span> NGEBEL All rights reserved.</span>
-        <span>Built for the future of local tourism</span>
-      </div>
-
+      <div class="sf-bottom"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Konten berlabel Promosi adalah iklan berbayar.</span></div>
     </div>
   </footer>
 
   <script>
-    // MOBILE NAVIGATION
-    const menuToggle = document.getElementById('menuToggle');
-    const mainNav = document.getElementById('mainNav');
+    </script>
 
-    menuToggle.addEventListener('click', function () {
-      const isOpen = mainNav.classList.toggle('open');
-      menuToggle.setAttribute('aria-expanded', isOpen);
-      menuToggle.textContent = isOpen ? '✕' : '☰';
-    });
-
-    mainNav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        mainNav.classList.remove('open');
-        menuToggle.setAttribute('aria-expanded', 'false');
-        menuToggle.textContent = '☰';
-      });
-    });
-
-    // CURRENT YEAR
-    document.getElementById('year').textContent =
-      new Date().getFullYear();
-  </script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script src="assets/js/ngebel.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var list = document.getElementById('homeSponsorList');
+    if (list && window.supabase) NGEBEL.mountAds(list, 'home_featured', { limit: 3, hideTarget: document.getElementById('homeSponsor') });
+  });
+</script>
 </body>
 </html>

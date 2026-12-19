@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-iklan.html
+Disallow: /portal-mitra.html
+Disallow: /dashboard.html
+
+Sitemap: https://ngebel.vercel.app/sitemap.xml

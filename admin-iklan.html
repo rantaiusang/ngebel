@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin NGEBEL Ads | NGEBEL</title>
+  <meta name="description" content="Panel admin NGEBEL Ads.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#071a22">
+  <link rel="canonical" href="https://ngebel.vercel.app/admin-iklan.html">
+  <meta property="og:title" content="Admin NGEBEL Ads | NGEBEL">
+  <meta property="og:description" content="Panel admin NGEBEL Ads.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ngebel.vercel.app/admin-iklan.html">
+  <meta property="og:image" content="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="assets/css/ngebel.css">
+  
+</head>
+<body class="ngebel">
+  <a href="#main" class="sr-only">Lewati ke konten</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
+        <div class="brand-mark">N</div>
+        <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
+      <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="explore.html">Destinasi</a>
+        <a href="map.html">Peta Wisata</a>
+        <a href="panduan.html">Panduan</a>
+        <div class="nav-drop has-current">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Bisnis</button>
+          <div class="drop-menu">
+            <a href="bisnis.html">Direktori Usaha<small>Temukan penginapan, kuliner, dan jasa lokal</small></a>
+            <a href="pasang-iklan.html">Pasang Iklan<small>Promosikan usaha Anda ke pengunjung Ngebel</small></a>
+            <a href="portal-mitra.html" aria-current="page">Portal Mitra<small>Kelola bisnis, iklan, dan pembayaran</small></a>
+          </div>
+        </div>
+        <a href="about.html">Tentang</a>
+        <a href="contact.html">Kontak</a>
+        <a href="https://app.ngebel.com" class="nav-cta">Portal Sistem</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero"><div class="container">
+      <h1 class="page-title">Admin NGEBEL Ads</h1>
+      <p class="section-desc">Kelola usaha, kampanye, pembayaran, paket, dan laporan iklan.</p>
+    </div></section>
+    <div class="container">
+      <div id="gate" class="state" style="margin-top:2rem"><strong>Memeriksa akses</strong>Mohon tunggu.</div>
+      <div id="app" class="app" hidden>
+        <div class="app-side" role="tablist" aria-label="Menu admin" id="tabs">
+          <button role="tab" data-tab="camp" aria-selected="true">Kampanye</button>
+          <button role="tab" data-tab="pay" aria-selected="false">Pembayaran</button>
+          <button role="tab" data-tab="biz" aria-selected="false">Usaha</button>
+          <button role="tab" data-tab="cfg" aria-selected="false">Paket dan slot</button>
+          <button role="tab" data-tab="rep" aria-selected="false">Laporan</button>
+        </div>
+        <section id="view" aria-live="polite"></section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="sf-grid">
+        <div class="sf-about">
+          <a href="index.html" class="brand"><div class="brand-mark">N</div><div><div class="brand-name">NGEBEL</div></div></a>
+          <p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p>
+        </div>
+        <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
+        <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
+        <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="https://app.ngebel.com">Portal Sistem</a></div>
+      </div>
+      <div class="sf-bottom"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Konten berlabel Promosi adalah iklan berbayar.</span></div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <script src="assets/js/ngebel.js"></script>
+  <script>
+
+(function(){
+  var N=NGEBEL, sb=N.sb(), D={}, tab='camp';
+  var view=document.getElementById('view'), gate=document.getElementById('gate'), app=document.getElementById('app');
+  function msg(t,ok){var d=document.createElement('div');d.className='notice '+(ok?'ok':'err');d.textContent=t;d.setAttribute('role','alert');view.prepend(d);setTimeout(function(){d.remove();},6000);}
+  function bad(e){msg((e&&e.message)||'Terjadi kesalahan.',false);}
+  function fd(d){return d?new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';}
+  function chk(r){if(r.error)throw r.error;return r;}
+
+  sb.auth.getSession().then(function(r){
+    if(!r.data.session){sessionStorage.setItem('ngebel_next','admin-iklan.html');gate.innerHTML='<strong>Masuk diperlukan</strong>Halaman ini khusus admin. <div style="margin-top:1rem"><a class="btn btn-primary" href="login.html">Masuk</a></div>';return;}
+    return sb.from('ngebelusers').select('role').eq('id',r.data.session.user.id).maybeSingle().then(function(u){
+      if(!u.data||u.data.role!=='admin'){gate.className='state state-error';gate.innerHTML='<strong>Akses ditolak</strong>Akun ini bukan admin.';return;}
+      return load().then(function(){gate.hidden=true;app.hidden=false;render();});
+    });
+  });
+  function load(){
+    return Promise.all([
+      sb.from('ad_campaigns').select('*,business_profiles(name),ad_packages(name,price_idr),ad_slots(name)').order('created_at',{ascending:false}),
+      sb.from('ad_payments').select('*,ad_campaigns(title,business_profiles(name))').order('created_at',{ascending:false}),
+      sb.from('business_profiles').select('*').order('created_at',{ascending:false}),
+      sb.from('ad_packages').select('*').order('price_idr'),
+      sb.from('ad_slots').select('*').order('code'),
+      sb.from('ad_daily_stats').select('*')
+    ]).then(function(a){a.forEach(chk);D.camp=a[0].data;D.pay=a[1].data;D.biz=a[2].data;D.pk=a[3].data;D.sl=a[4].data;D.st=a[5].data;})
+    .catch(function(e){gate.hidden=false;gate.className='state state-error';gate.innerHTML='<strong>Data belum dapat dimuat</strong>'+N.esc(e.message||'')+' Pastikan migrasi database sudah dijalankan.';throw e;});
+  }
+  function reload(){return load().then(render).catch(bad);}
+  document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;tab=b.getAttribute('data-tab');document.querySelectorAll('#tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b);});render();});
+  function render(){({camp:rCamp,pay:rPay,biz:rBiz,cfg:rCfg,rep:rRep})[tab]();}
+  function empty(t,m){return '<div class="state"><strong>'+t+'</strong>'+m+'</div>';}
+  function act(sel,fn){view.querySelectorAll(sel).forEach(function(b){b.onclick=function(){b.disabled=true;Promise.resolve(fn(b)).then(reload).catch(function(e){bad(e);b.disabled=false;});};});}
+
+  function rCamp(){
+    if(!D.camp.length){view.innerHTML=empty('Belum ada kampanye','Kampanye dari mitra akan muncul di sini.');return;}
+    var slots=function(c){return D.sl.map(function(s){return '<option value="'+s.id+'"'+(s.id===c.slot_id?' selected':'')+'>'+N.esc(s.name)+'</option>';}).join('');};
+    view.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>Kampanye</th><th>Status</th><th>Masa tayang</th><th>Tindakan</th></tr></thead><tbody>'+D.camp.map(function(c){
+      var a='';
+      if(c.status==='pending_review') a='<button class="btn btn-primary btn-sm" data-ok="'+c.id+'">Setujui</button> <button class="btn btn-danger btn-sm" data-no="'+c.id+'">Tolak</button>';
+      if(c.status==='active') a='<button class="btn btn-outline btn-sm" data-pause="'+c.id+'">Jeda</button>';
+      if(c.status==='paused') a='<button class="btn btn-outline btn-sm" data-resume="'+c.id+'">Aktifkan</button>';
+      return '<tr><td><img src="'+N.esc(N.safeUrl(c.image_url))+'" alt="" width="64" height="48" style="object-fit:cover;border-radius:8px;float:left;margin-right:.6rem" loading="lazy">'+N.esc(c.title)+'<br><small style="color:var(--muted)">'+N.esc(c.business_profiles&&c.business_profiles.name)+' / '+N.esc(c.ad_packages&&c.ad_packages.name)+'</small></td>'+
+        '<td><span class="badge">'+N.esc(c.status)+'</span></td><td>'+fd(c.starts_on)+' - '+fd(c.ends_on)+'</td>'+
+        '<td>'+a+'<div style="margin-top:.4rem"><select data-slot="'+c.id+'" aria-label="Slot" style="min-height:36px;background:var(--bg-soft);color:var(--white);border:1px solid var(--border);border-radius:8px">'+slots(c)+'</select></div></td></tr>';
+    }).join('')+'</tbody></table></div>';
+    act('[data-ok]',function(b){return sb.rpc('admin_review_campaign',{p_campaign:b.getAttribute('data-ok'),p_approve:true,p_note:null}).then(chk);});
+    act('[data-no]',function(b){var n=prompt('Alasan penolakan (dilihat mitra):');if(n===null){b.disabled=false;return Promise.reject(new Error('Dibatalkan'));}return sb.rpc('admin_review_campaign',{p_campaign:b.getAttribute('data-no'),p_approve:false,p_note:n}).then(chk);});
+    act('[data-pause]',function(b){return sb.from('ad_campaigns').update({status:'paused'}).eq('id',b.getAttribute('data-pause')).then(chk);});
+    act('[data-resume]',function(b){return sb.from('ad_campaigns').update({status:'active'}).eq('id',b.getAttribute('data-resume')).then(chk);});
+    view.querySelectorAll('[data-slot]').forEach(function(s){s.onchange=function(){sb.from('ad_campaigns').update({slot_id:s.value}).eq('id',s.getAttribute('data-slot')).then(chk).then(function(){msg('Slot diperbarui.',true);}).catch(bad);};});
+  }
+  function rPay(){
+    if(!D.pay.length){view.innerHTML=empty('Belum ada pembayaran','Tagihan muncul setelah kampanye disetujui dan mitra membuatnya.');return;}
+    view.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>Kampanye</th><th>Jumlah</th><th>Status</th><th>Bukti</th><th></th></tr></thead><tbody>'+D.pay.map(function(p){
+      var c=p.ad_campaigns||{};
+      return '<tr><td>'+N.esc(c.title)+'<br><small style="color:var(--muted)">'+N.esc(c.business_profiles&&c.business_profiles.name)+'</small></td><td>'+N.rupiah(p.amount_idr)+'</td><td>'+N.esc(p.status)+'</td><td>'+(p.proof_url?'<a class="text-link" target="_blank" rel="noopener" href="'+N.esc(N.safeUrl(p.proof_url))+'">Lihat</a>':'-')+'</td><td>'+(p.status==='pending'?'<button class="btn btn-primary btn-sm" data-conf="'+p.id+'">Konfirmasi lunas</button>':'')+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+    act('[data-conf]',function(b){if(!confirm('Konfirmasi pembayaran ini sudah diterima? Iklan akan langsung aktif.')){b.disabled=false;return Promise.reject(new Error('Dibatalkan'));}return sb.rpc('admin_confirm_payment',{p_payment:b.getAttribute('data-conf')}).then(chk);});
+  }
+  function rBiz(){
+    if(!D.biz.length){view.innerHTML=empty('Belum ada usaha','Pendaftaran mitra akan muncul di sini.');return;}
+    view.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>Usaha</th><th>Status</th><th>Verifikasi</th><th>Tindakan</th></tr></thead><tbody>'+D.biz.map(function(b){
+      var a=[];
+      if(b.status!=='published') a.push('<button class="btn btn-primary btn-sm" data-st="published" data-id="'+b.id+'">Terbitkan</button>');
+      if(b.status!=='suspended') a.push('<button class="btn btn-danger btn-sm" data-st="suspended" data-id="'+b.id+'">Tangguhkan</button>');
+      a.push('<button class="btn btn-outline btn-sm" data-ver="'+b.id+'" data-v="'+(b.is_verified?0:1)+'">'+(b.is_verified?'Cabut verifikasi':'Verifikasi')+'</button>');
+      return '<tr><td>'+N.esc(b.name)+'<br><small style="color:var(--muted)">'+N.esc(N.categories[b.category])+'</small></td><td>'+N.esc(b.status)+'</td><td>'+(b.is_verified?'Ya':'Belum')+'</td><td>'+a.join(' ')+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+    act('[data-st]',function(b){return sb.from('business_profiles').update({status:b.getAttribute('data-st')}).eq('id',b.getAttribute('data-id')).then(chk);});
+    act('[data-ver]',function(b){var v=b.getAttribute('data-v')==='1';return sb.from('business_profiles').update({is_verified:v,verified_at:v?new Date().toISOString():null}).eq('id',b.getAttribute('data-ver')).then(chk);});
+  }
+  function rCfg(){
+    view.innerHTML='<h3 style="margin-top:0">Paket</h3><div class="table-wrap" style="margin-bottom:1.5rem"><table class="tbl"><thead><tr><th>Paket</th><th>Harga (Rp)</th><th>Hari</th><th>Prioritas</th><th>Aktif</th><th></th></tr></thead><tbody>'+D.pk.map(function(p){
+      return '<tr data-pk="'+p.id+'"><td>'+N.esc(p.name)+'</td><td><input type="number" min="0" step="1000" value="'+p.price_idr+'" data-f="price_idr" style="width:110px"></td><td><input type="number" min="1" value="'+p.duration_days+'" data-f="duration_days" style="width:70px"></td><td><input type="number" min="1" value="'+p.priority+'" data-f="priority" style="width:70px"></td><td><input type="checkbox" '+(p.is_active?'checked':'')+' data-f="is_active"></td><td><button class="btn btn-primary btn-sm" data-savepk="'+p.id+'">Simpan</button></td></tr>';
+    }).join('')+'</tbody></table></div><h3>Slot iklan</h3><div class="table-wrap"><table class="tbl"><thead><tr><th>Slot</th><th>Kapasitas</th><th>Aktif</th><th></th></tr></thead><tbody>'+D.sl.map(function(s){
+      return '<tr data-sl="'+s.id+'"><td>'+N.esc(s.name)+'</td><td><input type="number" min="1" value="'+s.max_items+'" data-f="max_items" style="width:70px"></td><td><input type="checkbox" '+(s.is_active?'checked':'')+' data-f="is_active"></td><td><button class="btn btn-primary btn-sm" data-savesl="'+s.id+'">Simpan</button></td></tr>';
+    }).join('')+'</tbody></table></div>';
+    function vals(tr){var o={};tr.querySelectorAll('[data-f]').forEach(function(i){o[i.getAttribute('data-f')]=i.type==='checkbox'?i.checked:Number(i.value);});return o;}
+    act('[data-savepk]',function(b){return sb.from('ad_packages').update(vals(b.closest('tr'))).eq('id',b.getAttribute('data-savepk')).then(chk);});
+    act('[data-savesl]',function(b){return sb.from('ad_slots').update(vals(b.closest('tr'))).eq('id',b.getAttribute('data-savesl')).then(chk);});
+  }
+  function rRep(){
+    if(!D.camp.length){view.innerHTML=empty('Belum ada data','Laporan muncul setelah ada kampanye.');return;}
+    var agg={};D.st.forEach(function(s){var a=agg[s.campaign_id]=agg[s.campaign_id]||{i:0,c:0};a.i+=s.impressions;a.c+=s.clicks;});
+    view.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>Kampanye</th><th>Usaha</th><th>Tayangan</th><th>Klik</th><th>Rasio klik</th></tr></thead><tbody>'+D.camp.map(function(c){var a=agg[c.id]||{i:0,c:0};return '<tr><td>'+N.esc(c.title)+'</td><td>'+N.esc(c.business_profiles&&c.business_profiles.name)+'</td><td>'+a.i+'</td><td>'+a.c+'</td><td>'+(a.i?(a.c/a.i*100).toFixed(1)+'%':'-')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }
+})();
+  </script>
+</body>
+</html>
