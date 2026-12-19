@@ -15,6 +15,7 @@
   <meta property="og:title" content="Jelajahi Ngebel">
   <meta property="og:description" content="Temukan pengalaman wisata dan keindahan alam Telaga Ngebel, Ponorogo.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ngebel.vercel.app/explore.html">
   <meta property="og:image" content="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,280 +23,293 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/css/ngebel.css?v=20261219b">
-  <style id="hdr-fix">
-/* Header seragam dengan beranda: logo kiri, tombol menu kanan */
-.site-header{position:sticky;top:0;z-index:1000;background:rgba(7,26,34,.90);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.10)}
-.site-header .site-header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px;width:min(1180px,calc(100% - 2rem));margin-inline:auto}
-.site-header .brand{display:flex;align-items:center;gap:11px;flex-shrink:0;text-decoration:none;color:inherit}
-.site-header .brand-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(33,198,183,.5);border-radius:12px;color:#21c6b7;background:rgba(33,198,183,.08);font:800 21px 'Outfit',sans-serif;position:relative;overflow:hidden}
-.site-header .brand-name{font:800 21px/1.2 'Outfit',sans-serif;letter-spacing:1px}
-.site-header .brand-sub{display:block;color:#9bb1b8;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-top:-3px}
-.site-header .site-menu-toggle{display:none;margin-left:auto;min-width:44px;min-height:44px;background:none;border:1px solid rgba(255,255,255,.10);color:#f3f8f8;border-radius:12px;font-size:1.2rem;cursor:pointer;place-items:center}
-.site-header .site-nav{display:flex;align-items:center;margin-left:auto}
-@media (max-width:1180px){
-  .site-header .site-menu-toggle{display:inline-grid}
-  .site-header .site-nav{display:none;position:absolute;top:76px;left:0;right:0;margin:0;flex-direction:column;align-items:stretch;background:#071a22;border-bottom:1px solid rgba(255,255,255,.10);padding:.75rem 1rem 1.25rem;max-height:calc(100vh - 76px);overflow-y:auto}
-  .site-header .site-nav.open{display:flex}
-}
-@media (min-width:1181px){.nav-drop>.drop-menu:not(.eco-menu){left:0;right:auto}}
-</style>
+
   <style>
     :root {
-      --bg: #071a22;
-      --bg-soft: #0b242d;
-      --surface: #102c36;
-      --primary: #21c6b7;
-      --cyan: #67e8f9;
-      --gold: #e9c779;
-      --white: #f3f8f8;
-      --muted: #9bb1b8;
-      --border: rgba(255,255,255,.10);
-      --container: 1180px;
-      --radius: 22px;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+      --ex-bg: #071a22;
+      --ex-bg-soft: #0b242d;
+      --ex-surface: #102c36;
+      --ex-primary: #21c6b7;
+      --ex-cyan: #67e8f9;
+      --ex-gold: #e9c779;
+      --ex-white: #f3f8f8;
+      --ex-muted: #9bb1b8;
+      --ex-border: rgba(255,255,255,.10);
+      --ex-container: 1180px;
+      --ex-radius: 22px;
     }
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 95px;
     }
 
     body {
-      background: var(--bg);
-      color: var(--white);
+      background: var(--ex-bg);
+      color: var(--ex-white);
       font-family: 'DM Sans', sans-serif;
       line-height: 1.7;
       overflow-x: hidden;
     }
 
-    a {
-      color: inherit;
+    body, button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .explore-page,
+    .explore-page * {
+      box-sizing: border-box;
+    }
+
+    .explore-page a {
       text-decoration: none;
     }
 
-    img {
+    .explore-page img {
       display: block;
       max-width: 100%;
     }
 
-    button {
+    .explore-page button {
       font: inherit;
     }
 
-    .container {
-      width: min(var(--container), calc(100% - 40px));
-      margin: auto;
+    .ex-container {
+      width: min(var(--ex-container), calc(100% - 40px));
+      margin-inline: auto;
     }
 
-    .section {
+    .ex-section {
       padding: 90px 0;
     }
 
-    .eyebrow {
+    .ex-eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 700;
+      gap: 10px;
+      color: var(--ex-primary);
+      font-size: 11px;
+      font-weight: 800;
       letter-spacing: 2px;
       text-transform: uppercase;
-      margin-bottom: 18px;
+      margin-bottom: 17px;
     }
 
-    .eyebrow::before {
+    .ex-eyebrow::before {
       content: "";
-      width: 24px;
+      width: 25px;
       height: 1px;
-      background: var(--primary);
+      background: var(--ex-primary);
     }
 
-    h1, h2, h3 {
+    .explore-page h1,
+    .explore-page h2,
+    .explore-page h3 {
       font-family: 'Outfit', sans-serif;
       line-height: 1.15;
     }
 
-    h2 {
-      font-size: clamp(30px, 4vw, 46px);
+    .ex-section-title {
+      font-size: clamp(30px, 4vw, 45px);
+      font-weight: 700;
       letter-spacing: -1.5px;
     }
 
-    .section-desc {
-      color: var(--muted);
-      max-width: 650px;
-      margin-top: 16px;
-      font-size: 15px;
+    .ex-section-desc {
+      max-width: 660px;
+      margin-top: 15px;
+      color: var(--ex-muted);
+      font-size: 14px;
+      line-height: 1.8;
     }
 
-    /* HEADER - SAME AS INDEX */
+    /* HEADER */
 
-    .header {
+    .site-header {
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: rgba(7,26,34,.90);
+      background: rgba(7,26,34,.93);
       backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--ex-border);
     }
 
-    .header-inner {
-      min-height: 76px;
+    .site-header .site-header-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 25px;
+      gap: 1rem;
+      min-height: 76px;
+      width: min(1180px, calc(100% - 2rem));
+      margin-inline: auto;
     }
 
-    .brand {
+    .site-header .brand {
       display: flex;
       align-items: center;
       gap: 11px;
       flex-shrink: 0;
+      text-decoration: none;
+      color: inherit;
     }
 
-    .brand-mark {
+    .site-header .brand-mark {
       width: 39px;
       height: 39px;
       display: grid;
       place-items: center;
       border: 1px solid rgba(33,198,183,.5);
       border-radius: 12px;
-      color: var(--primary);
+      color: var(--ex-primary);
       background: rgba(33,198,183,.08);
-      font-family: 'Outfit', sans-serif;
-      font-size: 21px;
-      font-weight: 800;
+      font: 800 21px 'Outfit', sans-serif;
       position: relative;
       overflow: hidden;
     }
 
-    .brand-mark::after {
-      content: "";
-      position: absolute;
-      inset: -50%;
-      background: conic-gradient(
-        transparent,
-        rgba(103,232,249,.45),
-        transparent 35%
-      );
-      animation: logoSpin 5s linear infinite;
-    }
-
-    .brand-name {
-      font-family: 'Outfit', sans-serif;
-      font-size: 21px;
-      font-weight: 800;
+    .site-header .brand-name {
+      font: 800 21px/1.2 'Outfit', sans-serif;
       letter-spacing: 1px;
     }
 
-    .brand-sub {
+    .site-header .brand-sub {
       display: block;
-      color: var(--muted);
+      color: var(--ex-muted);
       font-size: 9px;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
       margin-top: -3px;
     }
 
-    .nav {
+    .site-header .site-menu-toggle {
+      display: none;
+      margin-left: auto;
+      min-width: 44px;
+      min-height: 44px;
+      background: none;
+      border: 1px solid var(--ex-border);
+      color: var(--ex-white);
+      border-radius: 12px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      place-items: center;
+    }
+
+    .site-header .site-nav {
       display: flex;
       align-items: center;
-      gap: 25px;
+      margin-left: auto;
     }
 
-    .nav a {
+    .site-header .site-nav > a {
       color: #b8cbd0;
-      font-size: 13px;
-      font-weight: 600;
-      transition: .25s;
-    }
-
-    .nav a:hover,
-    .nav a.active {
-      color: var(--primary);
-    }
-
-    /* TECHNOLOGY BUTTON */
-
-    .tech-button {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 11px 18px;
-      border: 1px solid rgba(33,198,183,.55);
-      border-radius: 12px;
-      color: #061c22;
-      background: linear-gradient(120deg, var(--primary), var(--cyan));
       font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      transition: .3s;
-      box-shadow: 0 0 20px rgba(33,198,183,.12);
+      font-weight: 600;
+      transition: color .2s ease;
     }
 
-    .tech-button:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 0 25px rgba(33,198,183,.3);
+    .site-header .site-nav > a:hover,
+    .site-header .site-nav > a[aria-current="page"] {
+      color: var(--ex-primary);
     }
 
-    .button-icon {
-      display: inline-grid;
-      place-items: center;
-      width: 21px;
-      height: 21px;
-      border: 1px solid rgba(5,35,41,.35);
-      border-radius: 50%;
-      font-size: 13px;
-      transition: transform .6s ease;
+    .site-header .nav-drop > button {
+      color: #b8cbd0;
+      font-size: 12px;
+      font-weight: 600;
     }
 
-    .tech-button:hover .button-icon {
-      transform: rotate(360deg);
+    .site-header .nav-drop > button:hover {
+      color: var(--ex-primary);
     }
 
-    .menu-toggle {
-      display: none;
-      background: none;
-      border: 1px solid var(--border);
-      color: white;
-      border-radius: 10px;
-      padding: 9px 12px;
-      cursor: pointer;
+    @media (max-width: 1180px) {
+      .site-header .site-menu-toggle {
+        display: inline-grid;
+      }
+
+      .site-header .site-nav {
+        display: none;
+        position: absolute;
+        top: 76px;
+        left: 0;
+        right: 0;
+        margin: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background: #071a22;
+        border-bottom: 1px solid var(--ex-border);
+        padding: 12px 20px 22px;
+        max-height: calc(100vh - 76px);
+        overflow-y: auto;
+      }
+
+      .site-header .site-nav.open {
+        display: flex;
+      }
+
+      .site-header .site-nav > a {
+        padding: 12px 5px;
+        border-bottom: 1px solid var(--ex-border);
+      }
+
+      .site-header .nav-drop {
+        width: 100%;
+      }
+
+      .site-header .nav-drop > button {
+        width: 100%;
+        text-align: left;
+        padding: 13px 5px;
+        border-bottom: 1px solid var(--ex-border);
+      }
+
+      .site-header .nav-drop .drop-menu {
+        position: static;
+        width: 100%;
+        box-shadow: none;
+        border-radius: 12px;
+        margin-top: 7px;
+      }
+    }
+
+    @media (min-width: 1181px) {
+      .site-header .nav-drop > .drop-menu:not(.eco-menu) {
+        left: 0;
+        right: auto;
+      }
     }
 
     /* HERO */
 
-    .hero {
+    .ex-hero {
       position: relative;
-      min-height: 630px;
+      min-height: 650px;
       display: flex;
       align-items: center;
       overflow: hidden;
+      isolation: isolate;
       background: #102b32;
     }
 
-    .hero-bg {
+    .ex-hero-bg {
       position: absolute;
+      z-index: -2;
       inset: 0;
       background:
-        linear-gradient(90deg, rgba(5,20,27,.94) 0%, rgba(5,20,27,.72) 48%, rgba(5,20,27,.22) 100%),
-        linear-gradient(0deg, rgba(5,20,27,.65), transparent 60%),
+        linear-gradient(90deg, rgba(5,20,27,.96) 0%, rgba(5,20,27,.77) 48%, rgba(5,20,27,.24) 100%),
+        linear-gradient(0deg, rgba(5,20,27,.70), transparent 65%),
         url('https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/Telaga-Ngebel.webp')
         center 48% / cover no-repeat;
       transform: scale(1.02);
     }
 
-    .hero-grid {
+    .ex-hero-grid {
       position: absolute;
+      z-index: -1;
       inset: 0;
-      opacity: .13;
+      opacity: .12;
       background-image:
         linear-gradient(rgba(103,232,249,.2) 1px, transparent 1px),
         linear-gradient(90deg, rgba(103,232,249,.2) 1px, transparent 1px);
@@ -304,175 +318,185 @@
       pointer-events: none;
     }
 
-    .hero-content {
-      position: relative;
-      z-index: 2;
+    .ex-hero-content {
       max-width: 760px;
-      padding: 100px 0 115px;
+      padding: 100px 0 110px;
     }
 
-    .hero-label {
+    .ex-hero-label {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       padding: 8px 14px;
       border: 1px solid rgba(103,232,249,.3);
-      background: rgba(7,26,34,.48);
+      background: rgba(7,26,34,.55);
       border-radius: 30px;
-      color: var(--cyan);
-      font-size: 11px;
-      font-weight: 700;
+      color: var(--ex-cyan);
+      font-size: 10px;
+      font-weight: 800;
       letter-spacing: 1.5px;
-      margin-bottom: 25px;
+      margin-bottom: 26px;
     }
 
-    .hero-label span {
+    .ex-hero-label span {
       width: 7px;
       height: 7px;
-      background: var(--primary);
+      background: var(--ex-primary);
       border-radius: 50%;
-      box-shadow: 0 0 12px var(--primary);
-      animation: pulse 2s ease-in-out infinite;
+      box-shadow: 0 0 12px var(--ex-primary);
+      animation: exPulse 2s ease-in-out infinite;
     }
 
-    .hero h1 {
+    .ex-hero h1 {
+      max-width: 760px;
       font-size: clamp(48px, 7vw, 82px);
       font-weight: 800;
       letter-spacing: -3px;
-      max-width: 760px;
     }
 
-    .hero h1 span {
-      color: var(--primary);
+    .ex-hero h1 span {
+      color: var(--ex-primary);
     }
 
-    .hero p {
-      max-width: 570px;
+    .ex-hero-content > p {
+      max-width: 580px;
       color: #c2d2d6;
-      font-size: 17px;
-      margin: 25px 0 34px;
+      font-size: 16px;
+      margin: 24px 0 32px;
     }
 
-    .hero-actions {
+    .ex-hero-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 13px;
     }
 
-    .btn {
+    .ex-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 14px 22px;
+      min-height: 49px;
+      padding: 13px 22px;
       border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      transition: .25s;
+      font-size: 12px;
+      font-weight: 800;
+      transition: .25s ease;
     }
 
-    .btn-primary {
-      background: var(--primary);
+    .ex-btn-primary {
+      background: var(--ex-primary);
       color: #052329;
+      border: 1px solid var(--ex-primary);
     }
 
-    .btn-primary:hover {
-      background: var(--cyan);
+    .ex-btn-primary:hover {
+      background: var(--ex-cyan);
+      border-color: var(--ex-cyan);
       transform: translateY(-3px);
     }
 
-    .btn-outline {
-      border: 1px solid rgba(255,255,255,.3);
+    .ex-btn-outline {
+      border: 1px solid rgba(255,255,255,.32);
       color: white;
       background: rgba(255,255,255,.05);
     }
 
-    .btn-outline:hover {
-      border-color: var(--primary);
-      color: var(--primary);
+    .ex-btn-outline:hover {
+      border-color: var(--ex-primary);
+      color: var(--ex-primary);
     }
 
-    .hero-note {
+    .ex-hero-note {
       display: flex;
       align-items: center;
       gap: 12px;
       margin-top: 45px;
       color: #c2d2d6;
-      font-size: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
     }
 
-    .hero-note-line {
+    .ex-hero-note::before {
+      content: "";
       width: 38px;
       height: 1px;
-      background: var(--primary);
+      background: var(--ex-primary);
     }
 
     /* INTRO */
 
-    .intro-grid {
+    .ex-intro-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 65px;
       align-items: center;
     }
 
-    .intro-image {
+    .ex-intro-image {
       position: relative;
+      min-width: 0;
     }
 
-    .intro-image img {
+    .ex-intro-image img {
       width: 100%;
-      height: 400px;
+      height: 410px;
       object-fit: cover;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
+      border-radius: var(--ex-radius);
+      border: 1px solid var(--ex-border);
+      background: var(--ex-surface);
     }
 
-    .image-caption {
+    .ex-image-caption {
       position: absolute;
       bottom: 18px;
       left: 18px;
-      padding: 12px 16px;
-      background: rgba(7,26,34,.85);
-      border: 1px solid var(--border);
+      right: 18px;
+      width: fit-content;
+      max-width: calc(100% - 36px);
+      padding: 11px 15px;
+      background: rgba(7,26,34,.88);
+      border: 1px solid var(--ex-border);
       border-radius: 12px;
       backdrop-filter: blur(10px);
-      font-size: 12px;
+      font-size: 11px;
     }
 
-    .intro-text p {
-      color: var(--muted);
+    .ex-intro-text p {
+      color: var(--ex-muted);
       margin-top: 18px;
-      font-size: 15px;
+      font-size: 14px;
+      line-height: 1.9;
     }
 
-    .text-link {
+    .ex-text-link {
       display: inline-flex;
       align-items: center;
       gap: 9px;
-      margin-top: 23px;
-      color: var(--primary);
-      font-size: 13px;
-      font-weight: 700;
+      margin-top: 24px;
+      color: var(--ex-primary);
+      font-size: 12px;
+      font-weight: 800;
     }
 
-    .text-link span {
+    .ex-text-link span {
       transition: transform .3s;
     }
 
-    .text-link:hover span {
+    .ex-text-link:hover span {
       transform: translateX(6px);
     }
 
     /* DESTINATIONS */
 
-    .destinations {
-      background: var(--bg-soft);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+    .ex-destinations {
+      background: var(--ex-bg-soft);
+      border-top: 1px solid var(--ex-border);
+      border-bottom: 1px solid var(--ex-border);
     }
 
-    .section-heading {
+    .ex-section-heading {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
@@ -480,178 +504,188 @@
       margin-bottom: 38px;
     }
 
-    .section-heading > div {
-      max-width: 650px;
+    .ex-section-heading > div {
+      max-width: 700px;
     }
 
-    .destination-grid {
+    .ex-destination-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 22px;
     }
 
-    .destination-card {
+    .ex-destination-card {
+      min-width: 0;
       overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface);
-      transition: .3s;
+      border: 1px solid var(--ex-border);
+      border-radius: var(--ex-radius);
+      background: var(--ex-surface);
+      transition: transform .3s, border-color .3s, box-shadow .3s;
     }
 
-    .destination-card:hover {
+    .ex-destination-card:hover {
       transform: translateY(-6px);
-      border-color: rgba(33,198,183,.45);
-      box-shadow: 0 18px 40px rgba(0,0,0,.18);
+      border-color: rgba(33,198,183,.48);
+      box-shadow: 0 18px 40px rgba(0,0,0,.2);
     }
 
-    .destination-image {
-      overflow: hidden;
+    .ex-destination-image {
       position: relative;
-      height: 220px;
-      background: var(--surface);
+      height: 225px;
+      overflow: hidden;
+      background: #183943;
     }
 
-    .destination-image img {
+    .ex-destination-image img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: .5s;
+      transition: transform .5s;
     }
 
-    .destination-card:hover img {
-      transform: scale(1.05);
+    .ex-destination-card:hover .ex-destination-image img {
+      transform: scale(1.06);
     }
 
-    .destination-type {
+    .ex-destination-type {
       position: absolute;
       top: 14px;
       left: 14px;
       z-index: 2;
       padding: 6px 11px;
-      border: 1px solid rgba(103,232,249,.2);
+      border: 1px solid rgba(103,232,249,.25);
       border-radius: 30px;
-      background: rgba(7,26,34,.85);
-      color: var(--cyan);
-      font-size: 10px;
-      font-weight: 700;
+      background: rgba(7,26,34,.88);
+      color: var(--ex-cyan);
+      font-size: 9px;
+      font-weight: 800;
       backdrop-filter: blur(8px);
     }
 
-    .destination-content {
+    .ex-destination-content {
       padding: 22px;
     }
 
-    .destination-content small {
-      color: var(--primary);
-      font-size: 10px;
-      font-weight: 700;
+    .ex-destination-content small {
+      color: var(--ex-primary);
+      font-size: 9px;
+      font-weight: 800;
       letter-spacing: 1.5px;
       text-transform: uppercase;
     }
 
-    .destination-content h3 {
+    .ex-destination-content h3 {
       font-size: 21px;
       margin: 9px 0;
     }
 
-    .destination-content p {
-      color: var(--muted);
-      font-size: 13px;
-      min-height: 48px;
+    .ex-destination-content p {
+      color: var(--ex-muted);
+      font-size: 12px;
+      line-height: 1.8;
+      min-height: 67px;
     }
 
-    .destination-link {
+    .ex-destination-link {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin-top: 17px;
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 700;
+      margin-top: 16px;
+      color: var(--ex-primary);
+      font-size: 11px;
+      font-weight: 800;
     }
 
-    .destination-link:hover {
-      color: var(--cyan);
+    .ex-destination-link:hover {
+      color: var(--ex-cyan);
     }
 
     /* WEATHER */
 
-    .weather-panel {
+    .ex-weather-panel {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      padding: 25px 28px;
+      padding: 24px 28px;
       background:
         linear-gradient(120deg, rgba(33,198,183,.12), rgba(103,232,249,.04)),
-        var(--surface);
+        var(--ex-surface);
       border: 1px solid rgba(33,198,183,.25);
-      border-radius: var(--radius);
+      border-radius: var(--ex-radius);
       margin-top: 35px;
     }
 
-    .weather-title {
+    .ex-weather-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 17px;
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 700;
     }
 
-    .weather-title small {
+    .ex-weather-title small {
       display: block;
-      color: var(--muted);
-      font: 400 12px 'DM Sans', sans-serif;
+      color: var(--ex-muted);
+      font: 400 11px 'DM Sans', sans-serif;
+      margin-top: 3px;
     }
 
-    .weather-data {
+    .ex-weather-data {
       display: flex;
       align-items: center;
       gap: 15px;
-      font: 700 28px 'Outfit', sans-serif;
-      color: var(--cyan);
+      font: 700 27px 'Outfit', sans-serif;
+      color: var(--ex-cyan);
     }
 
-    .weather-data small {
+    .ex-weather-icon {
+      font-size: 32px;
+    }
+
+    .ex-weather-data small {
       display: block;
-      color: var(--muted);
-      font: 400 11px 'DM Sans', sans-serif;
+      color: var(--ex-muted);
+      font: 400 10px 'DM Sans', sans-serif;
       text-align: right;
     }
 
-    .map-note {
-      color: var(--muted);
-      font-size: 11px;
+    .ex-note {
+      color: var(--ex-muted);
+      font-size: 10px;
       margin-top: 12px;
+      line-height: 1.7;
     }
 
     /* MAP */
 
-    .map-section {
+    .ex-map-section {
       padding-top: 85px;
     }
 
-    .map-frame {
+    .ex-map-frame {
       width: 100%;
-      height: 390px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      height: 410px;
+      border: 1px solid var(--ex-border);
+      border-radius: var(--ex-radius);
       overflow: hidden;
-      background: var(--surface);
+      background: var(--ex-surface);
+      box-shadow: 0 15px 40px rgba(0,0,0,.16);
     }
 
-    .map-frame iframe {
+    .ex-map-frame iframe {
+      display: block;
       width: 100%;
       height: 100%;
       border: 0;
       filter: saturate(.85);
     }
 
-    /* DIGITAL PLATFORM */
+    /* DIGITAL ECOSYSTEM */
 
-    .platform-section {
-      padding: 75px 0;
+    .ex-platform-section {
+      padding: 75px 0 95px;
     }
 
-    .platform-panel {
+    .ex-platform-panel {
       position: relative;
       overflow: hidden;
       padding: 60px;
@@ -662,7 +696,7 @@
         linear-gradient(120deg, #10323b, #0a222b);
     }
 
-    .platform-panel::after {
+    .ex-platform-panel::after {
       content: "N";
       position: absolute;
       right: 35px;
@@ -675,119 +709,127 @@
       pointer-events: none;
     }
 
-    .platform-content {
+    .ex-platform-content {
       position: relative;
       z-index: 2;
-      max-width: 700px;
+      max-width: 790px;
     }
 
-    .platform-panel h2 {
-      margin-bottom: 15px;
+    .ex-platform-content > p {
+      color: var(--ex-muted);
+      margin: 17px 0 27px;
+      font-size: 13px;
+      line-height: 1.9;
     }
 
-    .platform-panel > .platform-content > p {
-      color: var(--muted);
-      margin-bottom: 27px;
-      font-size: 14px;
-    }
-
-    .service-grid {
+    .ex-service-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 15px;
     }
 
-    .service-card {
+    .ex-service-card {
       padding: 20px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--ex-border);
       border-radius: 16px;
       background: rgba(255,255,255,.04);
+      transition: .25s;
     }
 
-    .service-icon {
+    .ex-service-card:hover {
+      border-color: rgba(33,198,183,.4);
+      background: rgba(33,198,183,.07);
+      transform: translateY(-3px);
+    }
+
+    .ex-service-icon {
       width: 43px;
       height: 43px;
       display: grid;
       place-items: center;
       border-radius: 13px;
       background: rgba(33,198,183,.12);
-      color: var(--primary);
+      color: var(--ex-primary);
       font-size: 21px;
       margin-bottom: 14px;
     }
 
-    .service-card h3 {
-      font-size: 18px;
+    .ex-service-card h3 {
+      font-size: 17px;
       margin-bottom: 8px;
     }
 
-    .service-card p {
-      color: var(--muted);
-      font-size: 12px;
+    .ex-service-card p {
+      color: var(--ex-muted);
+      font-size: 11px;
+      line-height: 1.8;
     }
 
-    .platform-footnote {
+    .ex-platform-footnote {
       margin-top: 20px;
       color: #8ba4ac;
-      font-size: 11px;
+      font-size: 10px;
     }
 
-    .platform-action {
+    .ex-platform-action {
       margin-top: 25px;
     }
 
-    /* FOOTER - SAME BRAND AS INDEX */
+    /* FOOTER */
 
-    footer {
+    .site-footer {
       background: #041219;
-      border-top: 1px solid var(--border);
-      padding: 65px 0 25px;
+      border-top: 1px solid var(--ex-border);
     }
 
-    .footer-grid {
+    .site-footer .sf-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr;
-      gap: 55px;
-      padding-bottom: 45px;
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
+      gap: 40px;
+      padding-top: 60px;
+      padding-bottom: 42px;
     }
 
-    .footer-about p {
-      max-width: 380px;
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 18px;
+    .site-footer .sf-about p {
+      max-width: 360px;
+      color: var(--ex-muted);
+      font-size: 12px;
+      line-height: 1.9;
+      margin-top: 17px;
     }
 
-    .footer-column h4 {
+    .site-footer h4 {
       font-family: 'Outfit', sans-serif;
-      font-size: 15px;
-      margin-bottom: 18px;
+      font-size: 14px;
+      margin-bottom: 17px;
     }
 
-    .footer-column a {
+    .site-footer .sf-grid > div:not(.sf-about) a {
       display: block;
-      color: var(--muted);
-      font-size: 13px;
+      color: var(--ex-muted);
+      font-size: 11px;
       margin: 10px 0;
-      transition: .2s;
+      transition: color .2s;
     }
 
-    .footer-column a:hover {
-      color: var(--primary);
+    .site-footer .sf-grid > div:not(.sf-about) a:hover {
+      color: var(--ex-primary);
     }
 
-    .footer-bottom {
+    .site-footer .sf-bottom {
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border);
+      padding: 20px 0 24px;
+      border-top: 1px solid var(--ex-border);
       color: #718890;
-      font-size: 11px;
+      font-size: 10px;
     }
 
-    .back-top {
+    /* BACK TO TOP */
+
+    .ex-back-top {
       position: fixed;
       right: 20px;
       bottom: 20px;
@@ -797,7 +839,7 @@
       place-items: center;
       border: 1px solid rgba(33,198,183,.35);
       border-radius: 50%;
-      background: linear-gradient(120deg, var(--primary), var(--cyan));
+      background: linear-gradient(120deg, var(--ex-primary), var(--ex-cyan));
       color: #052329;
       font-size: 20px;
       font-weight: 800;
@@ -806,210 +848,164 @@
       transition: .25s;
     }
 
-    .back-top:hover {
+    .ex-back-top:hover {
       transform: translateY(-4px);
     }
 
     /* RESPONSIVE */
 
-    @media(max-width: 900px) {
-      .nav {
-        gap: 15px;
+    @media (max-width: 1000px) {
+      .ex-destination-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .nav a {
-        font-size: 12px;
-      }
-
-      .intro-grid {
+      .ex-intro-grid {
         gap: 35px;
       }
 
-      .destination-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .footer-grid {
-        gap: 30px;
+      .site-footer .sf-grid {
+        gap: 28px;
       }
     }
 
-    @media(max-width: 720px) {
-      .header-inner {
-        min-height: 68px;
+    @media (max-width: 720px) {
+      .ex-section {
+        padding: 68px 0;
       }
 
-      .menu-toggle {
-        display: block;
-      }
-
-      .nav {
-        display: none;
-        position: absolute;
-        top: 68px;
-        left: 0;
-        right: 0;
-        padding: 20px;
-        background: #081d25;
-        border-bottom: 1px solid var(--border);
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-      }
-
-      .nav.open {
-        display: flex;
-      }
-
-      .nav a {
-        padding: 12px 5px;
-        border-bottom: 1px solid var(--border);
-        font-size: 14px;
-      }
-
-      .header-action {
-        display: none;
-      }
-
-      .hero {
+      .ex-hero {
         min-height: 590px;
       }
 
-      .hero-bg {
+      .ex-hero-bg {
         background-position: 58% center;
       }
 
-      .hero h1 {
+      .ex-hero-content {
+        padding: 85px 0 90px;
+      }
+
+      .ex-hero h1 {
         font-size: clamp(43px, 12vw, 65px);
         letter-spacing: -2px;
       }
 
-      .hero p {
-        font-size: 15px;
+      .ex-hero-content > p {
+        font-size: 14px;
       }
 
-      .section {
-        padding: 70px 0;
-      }
-
-      .intro-grid {
+      .ex-intro-grid {
         grid-template-columns: 1fr;
-        gap: 35px;
+        gap: 32px;
       }
 
-      .intro-image img {
+      .ex-intro-image img {
         height: 300px;
       }
 
-      .section-heading {
+      .ex-section-heading {
         display: block;
       }
 
-      .section-heading > a {
-        margin-top: 10px;
-      }
-
-      .destination-grid {
+      .ex-destination-grid {
         grid-template-columns: 1fr;
+        gap: 18px;
       }
 
-      .destination-image {
-        height: 230px;
+      .ex-destination-image {
+        height: 235px;
       }
 
-      .destination-content p {
+      .ex-destination-content p {
         min-height: auto;
       }
 
-      .weather-panel {
+      .ex-weather-panel {
         align-items: flex-start;
         flex-direction: column;
       }
 
-      .weather-data small {
+      .ex-weather-data small {
         text-align: left;
       }
 
-      .map-frame {
-        height: 300px;
+      .ex-map-frame {
+        height: 320px;
       }
 
-      .platform-panel {
+      .ex-platform-panel {
         padding: 38px 25px;
       }
 
-      .platform-panel::after {
+      .ex-platform-panel::after {
         font-size: 200px;
         right: 0;
       }
 
-      .service-grid {
+      .ex-service-grid {
         grid-template-columns: 1fr;
       }
 
-      .footer-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 35px 20px;
+      .site-footer .sf-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px 20px;
       }
 
-      .footer-about {
+      .site-footer .sf-about {
         grid-column: 1 / -1;
       }
     }
 
-    @media(max-width: 420px) {
-      .container {
+    @media (max-width: 420px) {
+      .ex-container {
         width: calc(100% - 30px);
       }
 
-      .brand-name {
-        font-size: 19px;
-      }
-
-      .hero-actions {
+      .ex-hero-actions {
         flex-direction: column;
         align-items: stretch;
       }
 
-      .btn {
+      .ex-btn {
         width: 100%;
       }
 
-      .footer-grid {
+      .ex-platform-panel {
+        padding: 32px 20px;
+      }
+
+      .site-footer .sf-grid {
         grid-template-columns: 1fr;
       }
 
-      .footer-about {
+      .site-footer .sf-about {
         grid-column: auto;
       }
 
-      .footer-bottom {
+      .site-footer .sf-bottom {
         flex-direction: column;
       }
     }
 
-    @keyframes logoSpin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    @keyframes pulse {
+    @keyframes exPulse {
       0%, 100% {
         opacity: 1;
-        box-shadow: 0 0 12px var(--primary);
+        box-shadow: 0 0 12px var(--ex-primary);
       }
       50% {
         opacity: .45;
-        box-shadow: 0 0 3px var(--primary);
+        box-shadow: 0 0 3px var(--ex-primary);
       }
     }
 
-    @media(prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .explore-page *,
+      .explore-page *::before,
+      .explore-page *::after {
         animation: none !important;
         transition-duration: .01ms !important;
       }
@@ -1019,52 +1015,81 @@
 
 <body id="top">
 
-  <!-- HEADER: SAMA DENGAN INDEX -->
+  <!-- HEADER -->
   <header class="site-header">
     <div class="container site-header-inner">
+
       <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
         <div class="brand-mark">N</div>
-        <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
+        <div>
+          <div class="brand-name">NGEBEL</div>
+          <span class="brand-sub">Digital Tourism &amp; Local Business</span>
+        </div>
       </a>
-      <button class="site-menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
+
+      <button
+        class="site-menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Buka navigasi"
+        aria-expanded="false"
+        aria-controls="siteNav">
+        &#9776;
+      </button>
+
       <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
         <a href="index.html">Beranda</a>
         <a href="explore.html" aria-current="page">Destinasi</a>
         <a href="map.html">Peta Wisata</a>
         <a href="panduan.html">Panduan</a>
+
         <div class="nav-drop">
-          <button type="button" aria-expanded="false" aria-haspopup="true">Bisnis</button>
+          <button type="button" aria-expanded="false" aria-haspopup="true">
+            Bisnis
+          </button>
           <div class="drop-menu">
-            <a href="bisnis.html">Direktori Usaha<small>Temukan penginapan, kuliner, dan jasa lokal</small></a>
-            <a href="pasang-iklan.html">Pasang Iklan<small>Promosikan usaha Anda ke pengunjung Ngebel</small></a>
-            <a href="portal-mitra.html">Portal Mitra<small>Kelola bisnis, iklan, dan pembayaran</small></a>
+            <a href="bisnis.html">
+              Direktori Usaha
+              <small>Temukan penginapan, kuliner, dan jasa lokal</small>
+            </a>
+            <a href="pasang-iklan.html">
+              Pasang Iklan
+              <small>Promosikan usaha Anda ke pengunjung Ngebel</small>
+            </a>
+            <a href="portal-mitra.html">
+              Portal Mitra
+              <small>Kelola bisnis, iklan, dan pembayaran</small>
+            </a>
           </div>
         </div>
+
         <div class="nav-drop">
-          <button type="button" aria-expanded="false" aria-haspopup="true">Digital Ekosistem</button>
+          <button type="button" aria-expanded="false" aria-haspopup="true">
+            Digital Ekosistem
+          </button>
           <div class="drop-menu eco-menu">
             <p class="eco-title">Platform digital NGEBEL</p>
             <div class="eco-grid" id="ecoGrid"></div>
           </div>
         </div>
+
         <a href="about.html">Tentang</a>
         <a href="contact.html">Kontak</a>
-        <a href="https://app.ngebel.com" class="nav-cta">Portal Sistem</a>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main class="explore-page">
 
     <!-- HERO -->
-    <section class="hero">
-      <div class="hero-bg"></div>
-      <div class="hero-grid"></div>
+    <section class="ex-hero">
+      <div class="ex-hero-bg"></div>
+      <div class="ex-hero-grid"></div>
 
-      <div class="container">
-        <div class="hero-content">
+      <div class="ex-container">
+        <div class="ex-hero-content">
 
-          <div class="hero-label">
+          <div class="ex-hero-label">
             <span></span>
             EXPLORE TELAGA NGEBEL
           </div>
@@ -1080,18 +1105,17 @@
             kawasan Telaga Ngebel, Ponorogo melalui satu portal digital.
           </p>
 
-          <div class="hero-actions">
-            <a href="#destinasi" class="btn btn-primary">
+          <div class="ex-hero-actions">
+            <a href="#destinasi" class="ex-btn ex-btn-primary">
               Jelajahi Destinasi <span>→</span>
             </a>
 
-            <a href="#peta" class="btn btn-outline">
+            <a href="#peta" class="ex-btn ex-btn-outline">
               Lihat Peta Wisata
             </a>
           </div>
 
-          <div class="hero-note">
-            <span class="hero-note-line"></span>
+          <div class="ex-hero-note">
             A DIGITAL GATEWAY TO NGEBEL
           </div>
 
@@ -1100,24 +1124,25 @@
     </section>
 
     <!-- INTRODUCTION -->
-    <section class="section">
-      <div class="container intro-grid">
+    <section class="ex-section">
+      <div class="ex-container ex-intro-grid">
 
-        <div class="intro-image">
+        <div class="ex-intro-image">
           <img
             src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp"
             alt="Pemandangan alam Telaga Ngebel di Ponorogo"
-            loading="lazy">
+            loading="lazy"
+            decoding="async">
 
-          <div class="image-caption">
+          <div class="ex-image-caption">
             Telaga Ngebel · Ponorogo, Jawa Timur
           </div>
         </div>
 
-        <div class="intro-text">
-          <div class="eyebrow">Mengenal Ngebel</div>
+        <div class="ex-intro-text">
+          <div class="ex-eyebrow">Mengenal Ngebel</div>
 
-          <h2>
+          <h2 class="ex-section-title">
             Satu kawasan,<br>
             banyak pengalaman.
           </h2>
@@ -1135,7 +1160,7 @@
             dan merencanakan perjalanan dengan lebih mudah.
           </p>
 
-          <a href="about.html" class="text-link">
+          <a href="about.html" class="ex-text-link">
             Kenali Ngebel lebih jauh <span>→</span>
           </a>
         </div>
@@ -1144,14 +1169,14 @@
     </section>
 
     <!-- DESTINATIONS -->
-    <section class="section destinations" id="destinasi">
-      <div class="container">
+    <section class="ex-section ex-destinations" id="destinasi">
+      <div class="ex-container">
 
-        <div class="section-heading">
+        <div class="ex-section-heading">
           <div>
-            <div class="eyebrow">Explore Ngebel</div>
-            <h2>Destinasi pilihan.</h2>
-            <p class="section-desc">
+            <div class="ex-eyebrow">Explore Ngebel</div>
+            <h2 class="ex-section-title">Destinasi pilihan.</h2>
+            <p class="ex-section-desc">
               Kenali beberapa tempat menarik di kawasan Ngebel dan sekitarnya.
               Informasi kunjungan dapat berubah, jadi pastikan memeriksa
               kondisi terbaru sebelum berangkat.
@@ -1159,187 +1184,259 @@
           </div>
         </div>
 
-        <div class="destination-grid">
+        <div class="ex-destination-grid">
 
-          <article class="destination-card">
-            <div class="destination-image">
-              <span class="destination-type">Wisata Air</span>
+          <article class="ex-destination-card">
+            <div class="ex-destination-image">
+              <span class="ex-destination-type">Wisata Air</span>
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp"
                 alt="Pemandangan Telaga Ngebel"
-                loading="lazy">
+                loading="lazy"
+                decoding="async">
             </div>
-            <div class="destination-content">
-              <small>Nature & Landscape</small>
+            <div class="ex-destination-content">
+              <small>Nature &amp; Landscape</small>
               <h3>Telaga Ngebel</h3>
-              <p>Menikmati panorama telaga dan suasana alam di kawasan wisata Ngebel.</p>
-              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Telaga+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+              <p>
+                Menikmati panorama telaga dan suasana alam
+                di kawasan wisata Ngebel.
+              </p>
+              <a
+                class="ex-destination-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.google.com/maps/search/?api=1&amp;query=Telaga+Ngebel+Ponorogo">
+                Lihat lokasi ↗
+              </a>
             </div>
           </article>
 
-          <article class="destination-card">
-            <div class="destination-image">
-              <span class="destination-type">Wisata Alam</span>
+          <article class="ex-destination-card">
+            <div class="ex-destination-image">
+              <span class="ex-destination-type">Wisata Alam</span>
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/mloko-sewu.webp"
                 alt="Pemandangan Mloko Sewu"
-                loading="lazy">
+                loading="lazy"
+                decoding="async">
             </div>
-            <div class="destination-content">
-              <small>Nature & Viewpoint</small>
+            <div class="ex-destination-content">
+              <small>Nature &amp; Viewpoint</small>
               <h3>Mloko Sewu</h3>
-              <p>Destinasi perbukitan dengan panorama alam di kawasan Ngebel.</p>
-              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Mloko+Sewu+Ponorogo">Lihat lokasi ↗</a>
+              <p>
+                Destinasi perbukitan dengan panorama alam
+                di kawasan Ngebel.
+              </p>
+              <a
+                class="ex-destination-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.google.com/maps/search/?api=1&amp;query=Mloko+Sewu+Ponorogo">
+                Lihat lokasi ↗
+              </a>
             </div>
           </article>
 
-          <article class="destination-card">
-            <div class="destination-image">
-              <span class="destination-type">Wisata Keluarga</span>
+          <article class="ex-destination-card">
+            <div class="ex-destination-image">
+              <span class="ex-destination-type">Wisata Keluarga</span>
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp"
                 alt="Kawasan wisata Air Mancur Ngebel"
-                loading="lazy">
+                loading="lazy"
+                decoding="async">
             </div>
-            <div class="destination-content">
+            <div class="ex-destination-content">
               <small>Local Attraction</small>
               <h3>Air Mancur</h3>
-              <p>Salah satu titik yang dapat masuk dalam rencana kunjungan di kawasan telaga.</p>
-              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Air+Mancur+Telaga+Ngebel">Lihat lokasi ↗</a>
+              <p>
+                Salah satu titik yang dapat masuk dalam rencana
+                kunjungan di kawasan telaga.
+              </p>
+              <a
+                class="ex-destination-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.google.com/maps/search/?api=1&amp;query=Air+Mancur+Telaga+Ngebel">
+                Lihat lokasi ↗
+              </a>
             </div>
           </article>
 
-          <article class="destination-card">
-            <div class="destination-image">
-              <span class="destination-type">Wisata Relaksasi</span>
+          <article class="ex-destination-card">
+            <div class="ex-destination-image">
+              <span class="ex-destination-type">Wisata Relaksasi</span>
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/pemandian-air-panas-tirta-husada.webp"
                 alt="Pemandian Air Panas Tirta Husada"
-                loading="lazy">
+                loading="lazy"
+                decoding="async">
             </div>
-            <div class="destination-content">
-              <small>Wellness & Relaxation</small>
+            <div class="ex-destination-content">
+              <small>Wellness &amp; Relaxation</small>
               <h3>Tirta Husada</h3>
-              <p>Pemandian air panas yang dapat menjadi alternatif tujuan wisata.</p>
-              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Pemandian+Air+Panas+Tirta+Husada+Ponorogo">Lihat lokasi ↗</a>
+              <p>
+                Pemandian air panas yang dapat menjadi
+                alternatif tujuan wisata.
+              </p>
+              <a
+                class="ex-destination-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.google.com/maps/search/?api=1&amp;query=Pemandian+Air+Panas+Tirta+Husada+Ponorogo">
+                Lihat lokasi ↗
+              </a>
             </div>
           </article>
 
-          <article class="destination-card">
-            <div class="destination-image">
-              <span class="destination-type">Kuliner</span>
+          <article class="ex-destination-card">
+            <div class="ex-destination-image">
+              <span class="ex-destination-type">Kuliner</span>
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngambang-tirto.webp"
                 alt="Ngambang Tirto"
-                loading="lazy">
+                loading="lazy"
+                decoding="async">
             </div>
-            <div class="destination-content">
-              <small>Food & Local Experience</small>
+            <div class="ex-destination-content">
+              <small>Food &amp; Local Experience</small>
               <h3>Ngambang Tirto</h3>
-              <p>Tempat kuliner dengan pengalaman menikmati suasana kawasan telaga.</p>
-              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Ngambang+Tirto+Ngebel">Lihat lokasi ↗</a>
+              <p>
+                Tempat kuliner dengan pengalaman menikmati
+                suasana kawasan telaga.
+              </p>
+              <a
+                class="ex-destination-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.google.com/maps/search/?api=1&amp;query=Ngambang+Tirto+Ngebel">
+                Lihat lokasi ↗
+              </a>
             </div>
           </article>
 
-          <article class="destination-card">
-            <div class="destination-image">
-              <span class="destination-type">Wisata Alam</span>
+          <article class="ex-destination-card">
+            <div class="ex-destination-image">
+              <span class="ex-destination-type">Wisata Alam</span>
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/air-terjun-widodaren.webp"
                 alt="Air Terjun Widodaren"
-                loading="lazy">
+                loading="lazy"
+                decoding="async">
             </div>
-            <div class="destination-content">
-              <small>Nature & Adventure</small>
+            <div class="ex-destination-content">
+              <small>Nature &amp; Adventure</small>
               <h3>Air Terjun Widodaren</h3>
-              <p>Alternatif penjelajahan alam bagi pengunjung yang ingin menikmati suasana lebih alami.</p>
-              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Air+Terjun+Widodaren+Ponorogo">Lihat lokasi ↗</a>
+              <p>
+                Alternatif penjelajahan alam bagi pengunjung
+                yang ingin menikmati suasana lebih alami.
+              </p>
+              <a
+                class="ex-destination-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.google.com/maps/search/?api=1&amp;query=Air+Terjun+Widodaren+Ponorogo">
+                Lihat lokasi ↗
+              </a>
             </div>
           </article>
 
-          <article class="destination-card">
-            <div class="destination-image">
-              <span class="destination-type">Tempat Ibadah</span>
+          <article class="ex-destination-card">
+            <div class="ex-destination-image">
+              <span class="ex-destination-type">Tempat Ibadah</span>
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/masjid-ngebel.webp"
                 alt="Masjid di kawasan Ngebel"
-                loading="lazy">
+                loading="lazy"
+                decoding="async">
             </div>
-            <div class="destination-content">
+            <div class="ex-destination-content">
               <small>Local Facility</small>
               <h3>Masjid Ngebel</h3>
-              <p>Informasi lokasi tempat ibadah untuk membantu pengunjung selama perjalanan.</p>
-              <a class="destination-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Masjid+Ngebel+Ponorogo">Lihat lokasi ↗</a>
+              <p>
+                Informasi lokasi tempat ibadah untuk membantu
+                pengunjung selama perjalanan.
+              </p>
+              <a
+                class="ex-destination-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.google.com/maps/search/?api=1&amp;query=Masjid+Ngebel+Ponorogo">
+                Lihat lokasi ↗
+              </a>
             </div>
           </article>
 
         </div>
 
         <!-- WEATHER -->
-        <div class="weather-panel">
-          <div class="weather-title">
+        <div class="ex-weather-panel" aria-live="polite">
+          <div class="ex-weather-title">
             <span>☁️ Informasi Cuaca</span>
             <small>Perkiraan kondisi cuaca sekitar Telaga Ngebel</small>
           </div>
 
-          <div class="weather-data">
-            <span id="weatherIcon">—</span>
+          <div class="ex-weather-data">
+            <span class="ex-weather-icon" id="weatherIcon">—</span>
             <div>
-              <span id="weatherTemp">--°</span>
+              <span id="weatherTemp">--°C</span>
               <small id="weatherStatus">Memuat informasi cuaca...</small>
             </div>
           </div>
         </div>
 
-        <p class="map-note">
+        <p class="ex-note">
           Data cuaca bersumber dari Open-Meteo. Kondisi aktual di lokasi dapat berbeda.
+          Informasi ini merupakan perkiraan cuaca, bukan peringatan keselamatan perjalanan.
         </p>
 
       </div>
     </section>
 
     <!-- MAP -->
-    <section class="section map-section" id="peta">
-      <div class="container">
+    <section class="ex-section ex-map-section" id="peta">
+      <div class="ex-container">
 
-        <div class="section-heading">
+        <div class="ex-section-heading">
           <div>
-            <div class="eyebrow">Explore the Area</div>
-            <h2>Temukan lokasi Ngebel.</h2>
-            <p class="section-desc">
+            <div class="ex-eyebrow">Explore the Area</div>
+            <h2 class="ex-section-title">Temukan lokasi Ngebel.</h2>
+            <p class="ex-section-desc">
               Gunakan peta untuk melihat kawasan Telaga Ngebel dan
               merencanakan perjalanan menuju lokasi.
             </p>
           </div>
         </div>
 
-        <div class="map-frame">
+        <div class="ex-map-frame">
           <iframe
             title="Peta Telaga Ngebel Ponorogo"
-            src="https://www.google.com/maps?q=Telaga+Ngebel+Ponorogo&output=embed"
+            src="https://www.google.com/maps?q=Telaga+Ngebel+Ponorogo&amp;output=embed"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
             allowfullscreen>
           </iframe>
         </div>
 
-        <p class="map-note">
-          Peta ditampilkan melalui Google Maps. Lokasi dan rute dapat diperiksa kembali sebelum perjalanan.
+        <p class="ex-note">
+          Peta ditampilkan melalui Google Maps. Periksa kembali lokasi,
+          kondisi jalan, dan rute sebelum memulai perjalanan.
         </p>
 
       </div>
     </section>
 
-    <!-- DIGITAL PLATFORM -->
-    <section class="platform-section" id="sistem">
-      <div class="container">
+    <!-- DIGITAL ECOSYSTEM -->
+    <section class="ex-platform-section" id="ekosistem">
+      <div class="ex-container">
 
-        <div class="platform-panel">
-          <div class="platform-content">
+        <div class="ex-platform-panel">
+          <div class="ex-platform-content">
 
-            <div class="eyebrow">Ngebel Digital Ecosystem</div>
+            <div class="ex-eyebrow">Ngebel Digital Ecosystem</div>
 
-            <h2>
+            <h2 class="ex-section-title">
               Satu ekosistem.<br>
               Banyak kemungkinan.
             </h2>
@@ -1351,37 +1448,41 @@
               secara bertahap.
             </p>
 
-            <div class="service-grid">
+            <div class="ex-service-grid">
 
-              <div class="service-card">
-                <div class="service-icon">⌂</div>
+              <div class="ex-service-card">
+                <div class="ex-service-icon" aria-hidden="true">⌂</div>
                 <h3>Stay</h3>
-                <p>Informasi penginapan dan pengelolaan reservasi bagi mitra akomodasi.</p>
+                <p>
+                  Informasi penginapan dan pengelolaan reservasi
+                  bagi mitra akomodasi.
+                </p>
               </div>
 
-              <div class="service-card">
-                <div class="service-icon">◇</div>
+              <div class="ex-service-card">
+                <div class="ex-service-icon" aria-hidden="true">◇</div>
                 <h3>Local Market</h3>
-                <p>Ruang digital bagi produk lokal, kuliner, dan pelaku usaha kawasan.</p>
+                <p>
+                  Ruang digital bagi produk lokal, kuliner,
+                  dan pelaku usaha kawasan.
+                </p>
               </div>
 
-              <div class="service-card">
-                <div class="service-icon">⌖</div>
+              <div class="ex-service-card">
+                <div class="ex-service-icon" aria-hidden="true">⌖</div>
                 <h3>Explore</h3>
-                <p>Informasi destinasi, aktivitas, dan pengalaman wisata di Ngebel.</p>
+                <p>
+                  Informasi destinasi, aktivitas, dan pengalaman
+                  wisata di Ngebel.
+                </p>
               </div>
 
             </div>
 
-            <p class="platform-footnote">
-              Layanan sistem terpisah dikembangkan secara bertahap.
+            <p class="ex-platform-footnote">
+              Layanan sistem dikembangkan secara bertahap.
               Ketersediaan fitur mengikuti peluncuran resmi.
             </p>
-
-            <a href="https://app.ngebel.com" class="tech-button platform-action">
-              Masuk Sistem Ngebel
-              <span class="button-icon">↗</span>
-            </a>
 
           </div>
         </div>
@@ -1391,85 +1492,170 @@
 
   </main>
 
-  <!-- FOOTER: SAMA DENGAN INDEX -->
+  <!-- FOOTER -->
   <footer class="site-footer">
     <div class="container">
+
       <div class="sf-grid">
+
         <div class="sf-about">
-          <a href="index.html" class="brand"><div class="brand-mark">N</div><div><div class="brand-name">NGEBEL</div></div></a>
-          <p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p>
+          <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
+            <div class="brand-mark">N</div>
+            <div>
+              <div class="brand-name">NGEBEL</div>
+            </div>
+          </a>
+
+          <p>
+            Platform digital untuk mengenal destinasi, usaha lokal,
+            dan peluang di kawasan Telaga Ngebel, Ponorogo.
+          </p>
         </div>
-        <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
-        <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
-        <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="disqus.html">Diskusi</a></div>
+
+        <div>
+          <h4>Jelajahi</h4>
+          <a href="explore.html">Destinasi</a>
+          <a href="map.html">Peta Wisata</a>
+          <a href="panduan.html">Panduan</a>
+        </div>
+
+        <div>
+          <h4>Bisnis</h4>
+          <a href="bisnis.html">Direktori Usaha</a>
+          <a href="pasang-iklan.html">Pasang Iklan</a>
+          <a href="portal-mitra.html">Portal Mitra</a>
+        </div>
+
+        <div>
+          <h4>Informasi</h4>
+          <a href="about.html">Tentang Ngebel</a>
+          <a href="contact.html">Kontak</a>
+          <a href="disqus.html">Diskusi</a>
+        </div>
+
       </div>
-      <div class="sf-bottom"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Konten berlabel Promosi adalah iklan berbayar.</span></div>
+
+      <div class="sf-bottom">
+        <span>
+          &copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.
+        </span>
+        <span>Konten berlabel Promosi adalah iklan berbayar.</span>
+      </div>
+
     </div>
   </footer>
 
-  <a href="#top" class="back-top" aria-label="Kembali ke atas">↑</a>
+  <a href="#top" class="ex-back-top" aria-label="Kembali ke atas">↑</a>
 
+  <!-- WEATHER SCRIPT -->
   <script>
-    // MOBILE NAVIGATION - SAMA DENGAN INDEX
-    // WEATHER INFORMATION
-    async function loadWeather() {
+    (function () {
       const icon = document.getElementById('weatherIcon');
       const temp = document.getElementById('weatherTemp');
       const status = document.getElementById('weatherStatus');
 
-      try {
-        const url =
-          'https://api.open-meteo.com/v1/forecast?latitude=-7.87&longitude=111.55&current=temperature_2m,weather_code&timezone=Asia%2FJakarta';
+      if (!icon || !temp || !status) return;
 
-        const response = await fetch(url);
+      const weatherMap = {
+        0: ['☀️', 'Cerah'],
+        1: ['🌤️', 'Cerah'],
+        2: ['⛅', 'Cerah berawan'],
+        3: ['☁️', 'Berawan'],
+        45: ['🌫️', 'Berkabut'],
+        48: ['🌫️', 'Kabut tebal'],
+        51: ['🌦️', 'Gerimis ringan'],
+        53: ['🌦️', 'Gerimis'],
+        55: ['🌧️', 'Gerimis lebat'],
+        56: ['🌧️', 'Gerimis beku ringan'],
+        57: ['🌧️', 'Gerimis beku lebat'],
+        61: ['🌧️', 'Hujan ringan'],
+        63: ['🌧️', 'Hujan'],
+        65: ['🌧️', 'Hujan lebat'],
+        66: ['🌧️', 'Hujan beku ringan'],
+        67: ['🌧️', 'Hujan beku lebat'],
+        71: ['🌨️', 'Salju ringan'],
+        73: ['🌨️', 'Salju'],
+        75: ['❄️', 'Salju lebat'],
+        77: ['❄️', 'Butiran salju'],
+        80: ['🌦️', 'Hujan lokal ringan'],
+        81: ['🌧️', 'Hujan lokal'],
+        82: ['⛈️', 'Hujan lokal lebat'],
+        85: ['🌨️', 'Hujan salju lokal'],
+        86: ['🌨️', 'Hujan salju lebat'],
+        95: ['⛈️', 'Badai petir'],
+        96: ['⛈️', 'Badai petir dan hujan es'],
+        99: ['⛈️', 'Badai petir kuat']
+      };
 
-        if (!response.ok) {
-          throw new Error('Weather unavailable');
+      let loading = false;
+
+      async function loadWeather() {
+        if (loading) return;
+        loading = true;
+
+        try {
+          const url =
+            'https://api.open-meteo.com/v1/forecast' +
+            '?latitude=-7.87' +
+            '&longitude=111.55' +
+            '&current=temperature_2m,weather_code' +
+            '&timezone=Asia%2FJakarta';
+
+          const response = await fetch(url, {
+            method: 'GET',
+            headers: { Accept: 'application/json' }
+          });
+
+          if (!response.ok) {
+            throw new Error('Weather unavailable');
+          }
+
+          const data = await response.json();
+          const current = data && data.current;
+
+          if (
+            !current ||
+            typeof current.temperature_2m !== 'number' ||
+            typeof current.weather_code !== 'number'
+          ) {
+            throw new Error('Invalid weather data');
+          }
+
+          const result = weatherMap[current.weather_code] ||
+            ['🌡️', 'Kondisi cuaca berubah'];
+
+          icon.textContent = result[0];
+          temp.textContent =
+            Math.round(current.temperature_2m) + '°C';
+          status.textContent = result[1];
+
+        } catch (error) {
+          icon.textContent = '—';
+          temp.textContent = '--°C';
+          status.textContent = 'Informasi cuaca tidak tersedia';
+        } finally {
+          loading = false;
         }
-
-        const data = await response.json();
-        const current = data.current;
-        const code = current.weather_code;
-
-        const weatherMap = {
-          0: ['☀️', 'Cerah'],
-          1: ['🌤️', 'Cerah berawan'],
-          2: ['⛅', 'Berawan sebagian'],
-          3: ['☁️', 'Berawan'],
-          45: ['🌫️', 'Berkabut'],
-          48: ['🌫️', 'Kabut tebal'],
-          51: ['🌦️', 'Gerimis ringan'],
-          53: ['🌦️', 'Gerimis'],
-          55: ['🌧️', 'Gerimis lebat'],
-          61: ['🌧️', 'Hujan ringan'],
-          63: ['🌧️', 'Hujan'],
-          65: ['🌧️', 'Hujan lebat'],
-          80: ['🌦️', 'Hujan lokal'],
-          81: ['🌧️', 'Hujan lokal'],
-          82: ['⛈️', 'Hujan deras'],
-          95: ['⛈️', 'Badai petir']
-        };
-
-        const result =
-          weatherMap[code] || ['🌡️', 'Kondisi cuaca berubah'];
-
-        icon.textContent = result[0];
-        temp.textContent =
-          Math.round(current.temperature_2m) + '°C';
-        status.textContent = result[1];
-
-      } catch (error) {
-        icon.textContent = '—';
-        temp.textContent = '--°';
-        status.textContent = 'Informasi cuaca tidak tersedia';
       }
-    }
 
-    loadWeather();
-    setInterval(loadWeather, 15 * 60 * 1000);
+      loadWeather();
+
+      // Pembaruan berkala tanpa membuat interval ganda.
+      window.setInterval(loadWeather, 15 * 60 * 1000);
+    })();
   </script>
 
-<script src="assets/js/ngebel.js?v=20261219"></script>
-<script src="assets/js/ecosystem.js?v=20261219"></script>
+  <!-- SHARED NGEBEL SCRIPTS -->
+  <script src="assets/js/ngebel.js?v=20261219"></script>
+  <script src="assets/js/ecosystem.js?v=20261219"></script>
+
+  <!-- FOOTER YEAR -->
+  <script>
+    (function () {
+      const year = document.getElementById('year');
+      if (year) year.textContent = new Date().getFullYear();
+    })();
+  </script>
+
 </body>
 </html>
