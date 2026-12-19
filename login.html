@@ -291,7 +291,7 @@
         </span>
       </div>
 
-      <div id="message" class="message"></div>
+      <div id="message" class="message" role="alert"></div>
 
     </section>
 
@@ -303,6 +303,8 @@
   </main>
 
   <script>
+    "use strict";
+
     // ==========================================
     // 1. KONFIGURASI SUPABASE
     // ==========================================
@@ -310,10 +312,13 @@
     const SUPABASE_URL =
       "https://renfwkjadjokdsruwrgo.supabase.co";
 
+    // Gunakan Publishable Key dari project Supabase NGEBEL.
     const SUPABASE_ANON_KEY =
-      "sb_publishable_2sCeF_pYZTIV_RO0lFOzO3J89t7NM";
+      "GANTI_DENGAN_PUBLISHABLE_KEY_SUPABASE_NGEBEL";
 
-    const db = window.supabase.createClient(
+    const { createClient } = window.supabase;
+
+    const db = createClient(
       SUPABASE_URL,
       SUPABASE_ANON_KEY,
       {
@@ -327,7 +332,7 @@
     );
 
     // ==========================================
-    // 2. ELEMEN DAN STATUS
+    // 2. ELEMEN
     // ==========================================
 
     const loginButton = document.getElementById("googleLogin");
@@ -340,7 +345,7 @@
     let processing = false;
 
     // ==========================================
-    // 3. TAMPILAN PESAN
+    // 3. TAMPILAN
     // ==========================================
 
     function showMessage(message, type = "info") {
@@ -358,69 +363,32 @@
 
       if (status) {
         buttonText.innerHTML =
-          '<span class="loading-dot"></span>' + text;
+          '<span class="loading-dot"></span>' +
+          text;
       } else {
         buttonText.textContent = "Lanjutkan dengan Google";
       }
     }
 
     // ==========================================
-    // 4. HALAMAN SESUAI ROLE
+    // 4. HALAMAN TUJUAN
     // ==========================================
 
-    const ROLE_DESTINATIONS = {
-      admin: "admin.html",
-      mitra: "portal-mitra.html",
-      customer: "dashboard.html"
-    };
+    const SIGNUP_PAGE = "signup.html";
+    const PORTAL_PAGE = "portal-mitra.html";
 
     // ==========================================
-    // 5. TUJUAN LOGIN SEBELUM OAUTH
-    // ==========================================
-
-    function getRequestedDestination() {
-      const next = sessionStorage.getItem("ngebel_next");
-
-      if (!next) return null;
-
-      try {
-        const url = new URL(next, window.location.origin);
-
-        // Hanya izinkan halaman di domain NGEBEL sendiri.
-        if (url.origin !== window.location.origin) {
-          return null;
-        }
-
-        const allowedPages = [
-          "/portal-mitra.html",
-          "/dashboard.html",
-          "/admin.html"
-        ];
-
-        if (!allowedPages.includes(url.pathname)) {
-          return null;
-        }
-
-        return url.pathname.substring(1) +
-          url.search + url.hash;
-
-      } catch (error) {
-        return null;
-      }
-    }
-
-    // ==========================================
-    // 6. PERIKSA PROFIL DATABASE
+    // 5. PERIKSA PROFIL DI DATABASE
     // ==========================================
 
     async function handleAuthenticatedUser(user) {
       if (processing) return;
 
       processing = true;
-      setLoading(true, "Memeriksa profil...");
+      setLoading(true, "Memeriksa akun...");
 
       showMessage(
-        "Mengambil profil akun dari database NGEBEL...",
+        "Sedang memeriksa data akun Anda...",
         "info"
       );
 
@@ -429,84 +397,57 @@
           throw new Error("Sesi pengguna tidak ditemukan.");
         }
 
+        // Cari profil berdasarkan ID akun Supabase Auth.
         const { data: profile, error } = await db
           .from("ngebelusers")
-          .select("id, full_name, email, role")
+          .select("id")
           .eq("id", user.id)
           .maybeSingle();
 
+        // Jika query gagal, jangan dianggap sebagai akun baru.
         if (error) {
-          console.error("Profile lookup error:", error);
+          console.error("Database profile error:", error);
           throw new Error(
-            "Gagal membaca profil database: " + error.message
+            "Tidak dapat memeriksa database akun. " +
+            error.message
           );
         }
 
-        // Jika profil belum ada, arahkan ke pendaftaran.
+        // PROFIL BELUM ADA: arahkan ke halaman pendaftaran.
         if (!profile) {
-          window.location.replace("signup.html");
-          return;
-        }
-
-        const role = String(profile.role || "")
-          .trim()
-          .toLowerCase();
-
-        const defaultDestination = ROLE_DESTINATIONS[role];
-
-        if (!defaultDestination) {
-          throw new Error(
-            "Role akun belum dikenali. Hubungi administrator NGEBEL."
-          );
-        }
-
-        const requested = getRequestedDestination();
-
-        // Customer tidak boleh membuka Portal Mitra.
-        if (
-          requested === "portal-mitra.html" &&
-          role !== "mitra"
-        ) {
-          sessionStorage.removeItem("ngebel_next");
-
-          processing = false;
-          setLoading(false);
-
           showMessage(
-            "Akun Anda masih berstatus CUSTOMER. " +
-            "Akses Portal Mitra memerlukan persetujuan sebagai MITRA.",
-            "error"
+            "Akun Google ditemukan. Silakan lengkapi pendaftaran NGEBEL.",
+            "info"
           );
 
+          window.location.replace(SIGNUP_PAGE);
           return;
         }
 
-        // Gunakan tujuan awal hanya jika sesuai dengan role.
-        let destination = defaultDestination;
+        // PROFIL SUDAH ADA: arahkan ke Portal Mitra.
+        showMessage(
+          "Login berhasil. Membuka Portal Mitra...",
+          "success"
+        );
 
-        if (requested === defaultDestination) {
-          destination = requested;
-        }
-
-        sessionStorage.removeItem("ngebel_next");
-
-        window.location.replace(destination);
+        window.location.replace(PORTAL_PAGE);
 
       } catch (error) {
-        console.error("Profile verification error:", error);
+        console.error("Account verification error:", error);
 
         processing = false;
         setLoading(false);
 
         showMessage(
-          error.message || "Terjadi kesalahan saat memeriksa akun.",
+          error.message ||
+          "Terjadi kesalahan saat memeriksa akun.",
           "error"
         );
       }
     }
 
     // ==========================================
-    // 7. LOGIN GOOGLE
+    // 6. LOGIN GOOGLE
     // ==========================================
 
     async function loginWithGoogle() {
@@ -517,10 +458,12 @@
       setLoading(true, "Menghubungkan ke Google...");
 
       try {
-        // Callback selalu kembali ke login NGEBEL.
+        // OAuth kembali ke halaman login pada domain yang sama.
         const callbackUrl =
-          window.location.origin +
-          window.location.pathname;
+          new URL(
+            window.location.pathname,
+            window.location.origin
+          ).toString();
 
         const { error } = await db.auth.signInWithOAuth({
           provider: "google",
@@ -541,7 +484,8 @@
         setLoading(false);
 
         showMessage(
-          error.message || "Tidak dapat menghubungkan akun Google.",
+          error.message ||
+          "Tidak dapat menghubungkan akun Google.",
           "error"
         );
       }
@@ -550,12 +494,15 @@
     loginButton.addEventListener("click", loginWithGoogle);
 
     // ==========================================
-    // 8. INISIALISASI SESI
+    // 7. INISIALISASI LOGIN
     // ==========================================
 
     async function initializeLogin() {
       try {
-        const params = new URLSearchParams(window.location.search);
+        // Periksa error dari callback OAuth.
+        const params = new URLSearchParams(
+          window.location.search
+        );
 
         const oauthError =
           params.get("error_description") ||
@@ -588,13 +535,14 @@
         setLoading(false);
 
         showMessage(
-          "Tidak dapat memeriksa sesi: " + error.message,
+          "Tidak dapat memeriksa sesi: " +
+          error.message,
           "error"
         );
       }
     }
 
-    // Jalankan hanya satu kali.
+    // Jalankan satu kali setelah halaman dimuat.
     initializeLogin();
 
   </script>
