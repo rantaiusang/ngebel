@@ -39,6 +39,7 @@ def page(fname, title, desc, current, body, script="", robots="index, follow", e
   {shell.footer()}
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="assets/js/ngebel.js"></script>
+  <script src="assets/js/ecosystem.js"></script>
   <script>
 {script}
   </script>
