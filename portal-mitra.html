@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="assets/css/ngebel.css?v=20261219b">
+  <link rel="stylesheet" href="assets/css/ngebel.css?v=20261219c">
 
   <style>
     :root {
@@ -29,11 +29,15 @@
       --portal-muted: #8da5ad;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     .site-header {
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: rgba(7,26,34,.94);
+      background: rgba(7,26,34,.96);
       backdrop-filter: blur(18px);
       border-bottom: 1px solid rgba(255,255,255,.10);
     }
@@ -144,9 +148,9 @@
       flex-wrap: wrap;
       margin: 1.25rem 0;
       padding: 1rem;
-      border: 1px solid rgba(33,198,183,.22);
+      border: 1px solid rgba(33,198,183,.25);
       border-radius: 18px;
-      background: linear-gradient(135deg,rgba(33,198,183,.09),rgba(7,26,34,.02));
+      background: linear-gradient(135deg,rgba(33,198,183,.10),rgba(7,26,34,.02));
     }
 
     .portal-account-left {
@@ -154,6 +158,7 @@
       align-items: center;
       gap: .85rem;
       min-width: 0;
+      flex: 1;
     }
 
     .portal-avatar {
@@ -186,6 +191,14 @@
       margin-top: 2px;
     }
 
+    .portal-status-line {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      flex-wrap: wrap;
+      margin-top: .4rem;
+    }
+
     .portal-account-actions {
       display: flex;
       align-items: center;
@@ -211,11 +224,6 @@
       margin: 1rem 0;
     }
 
-    .portal-toolbar small,
-    .muted {
-      color: var(--muted);
-    }
-
     .portal-actions {
       display: flex;
       gap: .5rem;
@@ -235,23 +243,9 @@
       max-width: 100%;
     }
 
-    .portal-table-note {
-      font-size: .85rem;
-      color: var(--muted);
-      margin: .5rem 0 1rem;
-    }
-
     .portal-empty {
       padding: 1.5rem;
       text-align: center;
-    }
-
-    .portal-status-line {
-      display: flex;
-      align-items: center;
-      gap: .45rem;
-      flex-wrap: wrap;
-      margin-top: .4rem;
     }
 
     .portal-stat-grid {
@@ -305,6 +299,24 @@
       font-size: .85rem;
       color: var(--muted);
       line-height: 1.6;
+    }
+
+    .portal-warning {
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(220,160,50,.35);
+      background: rgba(220,160,50,.08);
+      margin: .75rem 0;
+      font-size: .9rem;
+    }
+
+    .portal-loading {
+      opacity: .65;
+      pointer-events: none;
+    }
+
+    .portal-account-meta .account-joined {
+      font-size: .75rem;
     }
 
     @media(max-width:800px) {
@@ -437,7 +449,6 @@
 
     <div id="app" class="app" hidden>
 
-      <!-- IDENTITAS AKUN -->
       <section class="portal-account" aria-label="Informasi akun">
 
         <div class="portal-account-left">
@@ -448,31 +459,26 @@
             <span id="accountEmail">Memuat email...</span>
 
             <div class="portal-status-line">
-              <span class="badge badge-ok" id="accountRole">Mitra</span>
-              <span class="muted" id="accountJoined"></span>
+              <span class="badge badge-ok" id="accountRole">Pengguna</span>
+              <span class="muted account-joined" id="accountJoined"></span>
             </div>
           </div>
         </div>
 
         <div class="portal-account-actions">
-          <button
-            type="button"
-            class="btn btn-outline"
-            id="refreshBtn">
+          <button type="button" class="btn btn-outline" id="refreshBtn">
             ↻ Muat ulang
           </button>
 
-          <button
-            type="button"
-            class="btn btn-outline portal-logout"
-            id="logoutBtn">
+          <button type="button" class="btn btn-outline portal-logout" id="logoutBtn">
             Keluar
           </button>
         </div>
 
       </section>
 
-      <!-- NAVIGASI PORTAL -->
+      <div id="dataWarnings" aria-live="polite"></div>
+
       <div class="app-side" role="tablist" aria-label="Menu portal" id="tabs">
         <button type="button" role="tab" data-tab="ringkasan" aria-selected="true">
           Ringkasan
@@ -531,7 +537,7 @@
 
       <div>
         <h4>Informasi</h4>
-        <a href="about.html">Tentang Ngebel</a>
+        <a href="about.html">Tentang</a>
         <a href="contact.html">Kontak</a>
         <a href="https://app.ngebel.com">Portal Sistem</a>
       </div>
@@ -560,12 +566,14 @@
   var app = document.getElementById('app');
   var view = document.getElementById('view');
   var tabs = document.getElementById('tabs');
+  var warnings = document.getElementById('dataWarnings');
 
   var sb = null;
   var user = null;
   var profile = null;
   var currentTab = 'ringkasan';
   var busy = false;
+  var warningMessages = [];
 
   var data = {
     biz: [],
@@ -600,11 +608,27 @@
   };
 
   function esc(value) {
-    return N.esc(value == null ? '' : String(value));
+    if (N && typeof N.esc === 'function') {
+      return N.esc(value == null ? '' : String(value));
+    }
+
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
   }
 
   function money(value) {
-    return N.rupiah(Number(value || 0));
+    if (N && typeof N.rupiah === 'function') {
+      return N.rupiah(Number(value || 0));
+    }
+
+    return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
   }
 
   function number(value) {
@@ -657,10 +681,13 @@
   function failGate(message) {
     gate.hidden = false;
     gate.className = 'state state-error';
+    gate.textContent = '';
 
-    gate.innerHTML =
-      '<strong>Data belum dapat dimuat</strong>' +
-      esc(message);
+    var title = document.createElement('strong');
+    title.textContent = 'Data belum dapat dimuat';
+
+    gate.appendChild(title);
+    gate.appendChild(document.createTextNode(message));
 
     app.hidden = true;
   }
@@ -691,29 +718,55 @@
   }
 
   function renderAccount() {
-    if (!profile || !user) return;
+    if (!user) return;
+
+    var metadata = user.user_metadata || {};
 
     var name =
-      profile.full_name ||
-      user.user_metadata?.full_name ||
-      user.user_metadata?.name ||
-      'Pengguna NGEBEL';
+      (profile && profile.full_name) ||
+      metadata.full_name ||
+      metadata.name ||
+      (user.email ? user.email.split('@')[0] : 'Pengguna NGEBEL');
 
     document.getElementById('accountName').textContent = name;
 
     document.getElementById('accountEmail').textContent =
-      profile.email || user.email || 'Email tidak tersedia';
+      (profile && profile.email) ||
+      user.email ||
+      'Email tidak tersedia';
 
     document.getElementById('accountAvatar').textContent =
       initials(name);
 
     document.getElementById('accountRole').textContent =
-      profile.role || 'Pengguna';
+      (profile && profile.role) ||
+      'Pengguna';
 
     document.getElementById('accountJoined').textContent =
       user.created_at
         ? 'Bergabung ' + date(user.created_at)
         : '';
+  }
+
+  function renderWarnings() {
+    warnings.innerHTML = '';
+
+    warningMessages.forEach(function (message) {
+      var box = document.createElement('div');
+      box.className = 'portal-warning';
+      box.textContent = message;
+      warnings.appendChild(box);
+    });
+  }
+
+  function optionalError(label, error) {
+    if (!error) return;
+
+    console.error('[NGEBEL ' + label + ']', error);
+
+    warningMessages.push(
+      label + ': ' + (error.message || 'Gagal memuat data.')
+    );
   }
 
   function uploadImage(file) {
@@ -765,7 +818,18 @@
       });
   }
 
+  /*
+   * DATA LOADER
+   *
+   * Tabel usaha adalah data utama.
+   * Tabel iklan, paket, slot, pembayaran, dan statistik
+   * dimuat secara terpisah agar satu kegagalan tidak
+   * menyembunyikan identitas akun dan seluruh dashboard.
+   */
+
   async function loadData() {
+    warningMessages = [];
+
     var bizResult = await sb
       .from('business_profiles')
       .select(
@@ -774,7 +838,11 @@
       .eq('owner_id', user.id)
       .order('created_at', { ascending: false });
 
-    if (bizResult.error) throw bizResult.error;
+    if (bizResult.error) {
+      throw new Error(
+        'Gagal memuat usaha: ' + bizResult.error.message
+      );
+    }
 
     data.biz = bizResult.data || [];
 
@@ -788,9 +856,12 @@
       .eq('is_active', true)
       .order('price');
 
-    if (packageResult.error) throw packageResult.error;
-
-    data.packages = packageResult.data || [];
+    if (packageResult.error) {
+      data.packages = [];
+      optionalError('Paket iklan', packageResult.error);
+    } else {
+      data.packages = packageResult.data || [];
+    }
 
     var slotResult = await sb
       .from('ad_slots')
@@ -798,14 +869,18 @@
       .eq('is_active', true)
       .order('name');
 
-    if (slotResult.error) throw slotResult.error;
-
-    data.slots = slotResult.data || [];
+    if (slotResult.error) {
+      data.slots = [];
+      optionalError('Slot iklan', slotResult.error);
+    } else {
+      data.slots = slotResult.data || [];
+    }
 
     if (!businessIds.length) {
       data.camp = [];
       data.pay = [];
       data.stats = [];
+      renderWarnings();
       return;
     }
 
@@ -817,7 +892,15 @@
       .in('business_id', businessIds)
       .order('created_at', { ascending: false });
 
-    if (campaignResult.error) throw campaignResult.error;
+    if (campaignResult.error) {
+      data.camp = [];
+      data.pay = [];
+      data.stats = [];
+
+      optionalError('Kampanye iklan', campaignResult.error);
+      renderWarnings();
+      return;
+    }
 
     data.camp = campaignResult.data || [];
 
@@ -828,6 +911,7 @@
     if (!campaignIds.length) {
       data.pay = [];
       data.stats = [];
+      renderWarnings();
       return;
     }
 
@@ -850,11 +934,21 @@
         .limit(500)
     ]);
 
-    if (results[0].error) throw results[0].error;
-    if (results[1].error) throw results[1].error;
+    if (results[0].error) {
+      data.pay = [];
+      optionalError('Pembayaran', results[0].error);
+    } else {
+      data.pay = results[0].data || [];
+    }
 
-    data.pay = results[0].data || [];
-    data.stats = results[1].data || [];
+    if (results[1].error) {
+      data.stats = [];
+      optionalError('Statistik', results[1].error);
+    } else {
+      data.stats = results[1].data || [];
+    }
+
+    renderWarnings();
   }
 
   async function reload() {
@@ -997,7 +1091,7 @@
       '<div class="card card-body">' +
         '<div class="portal-section-heading">' +
           '<h3>Selamat datang di Portal Mitra</h3>' +
-          '<span class="badge badge-ok">Akun aktif</span>' +
+          '<span class="badge badge-ok">Sesi masuk</span>' +
         '</div>' +
 
         '<p class="muted">Kelola usaha dan promosi Anda melalui satu dashboard NGEBEL.</p>' +
@@ -1046,7 +1140,7 @@
 
   function businessForm(business) {
     var b = business || {};
-    var categories = N.categories || {};
+    var categories = (N && N.categories) || {};
 
     var options = Object.keys(categories).map(function (key) {
       return '<option value="' + esc(key) + '"' +
@@ -1148,7 +1242,7 @@
         '</td>' +
 
         '<td>' +
-          esc((N.categories || {})[b.category] || b.category) +
+          esc(((N && N.categories) || {})[b.category] || b.category) +
         '</td>' +
 
         '<td>' +
@@ -1243,7 +1337,7 @@
           row.owner_id = user.id;
 
           row.slug =
-            (N.slugify
+            ((N && N.slugify)
               ? N.slugify(row.business_name)
               : row.business_name.toLowerCase().replace(/[^a-z0-9]+/g, '-')) +
             '-' + Math.random().toString(36).slice(2, 7);
@@ -1288,16 +1382,12 @@
     if (!data.packages.length || !data.slots.length) {
       return '<div class="state">' +
         '<strong>Paket atau slot belum tersedia</strong>' +
-        'Admin perlu mengaktifkan paket iklan dan lokasi penayangan terlebih dahulu.' +
+        'Paket dan slot iklan belum dapat dimuat atau belum diaktifkan admin.' +
       '</div>';
     }
 
-    var wanted = new URLSearchParams(location.search).get('paket');
-
     var packageOptions = data.packages.map(function (p) {
-      return '<option value="' + esc(p.id) + '"' +
-        (p.code && p.code === wanted ? ' selected' : '') +
-        '>' +
+      return '<option value="' + esc(p.id) + '">' +
         esc(p.name) + ' — ' +
         money(p.price) + ' / ' +
         Number(p.duration_days) + ' hari' +
@@ -1478,7 +1568,6 @@
                 document.getElementById('campaignDescription').value.trim() || null,
               target_url: targetUrl,
               image_url: imageUrl
-              // Trigger database tetap mengatur status awal.
             });
 
           if (result.error) throw result.error;
@@ -1756,6 +1845,57 @@
     }
   }
 
+  async function loadAccountProfile() {
+    /*
+     * Identitas dasar tetap diambil dari sesi Supabase.
+     * Jika baris ngebelusers belum tersedia atau gagal dibaca,
+     * nama dan email dari Auth tetap dapat ditampilkan.
+     */
+
+    var metadata = user.user_metadata || {};
+
+    profile = {
+      full_name:
+        metadata.full_name ||
+        metadata.name ||
+        null,
+      email: user.email || null,
+      role: null,
+      created_at: user.created_at || null
+    };
+
+    renderAccount();
+
+    var result = await sb
+      .from('ngebelusers')
+      .select('id,full_name,email,role,created_at')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (result.error) {
+      console.warn('[NGEBEL Profile]', result.error);
+
+      warnings.innerHTML =
+        '<div class="portal-warning">' +
+        'Informasi tambahan profil belum dapat dimuat. ' +
+        'Identitas login tetap ditampilkan.' +
+        '</div>';
+
+      return;
+    }
+
+    if (result.data) {
+      profile = result.data;
+      renderAccount();
+    } else {
+      warnings.innerHTML =
+        '<div class="portal-warning">' +
+        'Profil tambahan belum ditemukan di ngebelusers. ' +
+        'Silakan lengkapi profil akun jika diperlukan.' +
+        '</div>';
+    }
+  }
+
   async function init() {
     if (!N || typeof N.sb !== 'function') {
       failGate(
@@ -1766,6 +1906,10 @@
 
     try {
       sb = N.sb();
+
+      if (!sb || !sb.auth) {
+        throw new Error('Supabase client tidak berhasil dibuat.');
+      }
 
       var result = await sb.auth.getSession();
 
@@ -1792,36 +1936,35 @@
 
       user = session.user;
 
-      // Membaca identitas akun dari tabel ngebelusers.
-      var profileResult = await sb
-        .from('ngebelusers')
-        .select('id,full_name,email,role,created_at')
-        .eq('id', user.id)
-        .maybeSingle();
-
-      if (profileResult.error) throw profileResult.error;
-
-      profile = profileResult.data;
-
-      if (!profile) {
-        failGate(
-          'Profil akun belum ditemukan. Silakan lengkapi pendaftaran akun NGEBEL terlebih dahulu.'
-        );
-
-        gate.innerHTML +=
-          '<div style="margin-top:1rem">' +
-            '<a class="btn btn-primary" href="signup.html">Lengkapi profil</a>' +
-          '</div>';
-
-        return;
-      }
-
-      renderAccount();
-
-      await loadData();
-
+      /*
+       * Dashboard ditampilkan segera setelah sesi valid.
+       * Jadi error tabel lain tidak menghilangkan tombol Logout.
+       */
       gate.hidden = true;
       app.hidden = false;
+
+      await loadAccountProfile();
+
+      /*
+       * Jika pemuatan data usaha gagal, akun tetap tampil.
+       * Pesan error ditampilkan di dalam dashboard.
+       */
+      try {
+        await loadData();
+      } catch (dataError) {
+        console.error('[NGEBEL Data]', dataError);
+
+        data.biz = [];
+        data.camp = [];
+        data.pay = [];
+        data.stats = [];
+
+        warnings.innerHTML =
+          '<div class="portal-warning">' +
+          'Data usaha belum dapat dimuat: ' +
+          esc(dataError.message || 'Kesalahan database') +
+          '</div>';
+      }
 
       render();
 
@@ -1831,7 +1974,7 @@
       failGate(
         error && error.message
           ? error.message
-          : 'Gagal memeriksa sesi atau memuat data portal.'
+          : 'Gagal memeriksa sesi akun.'
       );
     }
   }
