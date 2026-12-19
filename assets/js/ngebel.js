@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   var CFG = {
-    url: 'https://dikapquhusbwjccbqcsb.supabase.co',
-    anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpa2FwcXVodXNid2pjY2JxY3NiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkxNjQ1NTQsImV4cCI6MjA4NDc0MDU1NH0.X278oHDF0be7oa25484eliSukSYAYvDbJyU6ysz83zA' // anon key bersifat publik; keamanan ada di RLS, bukan di kunci ini
-  };
+  url: 'https://renfwkjadjokdsruwrgo.supabase.co',
+  anon: 'sb_publishable_2sCeF_pYZTIV_RO0lFOzOQ_3J89t7NM'
+};
   var N = (window.NGEBEL = window.NGEBEL || {});
 
   /* ---------- Supabase (lazy, satu instance) ---------- */
