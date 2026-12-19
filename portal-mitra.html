@@ -702,7 +702,7 @@
           button.disabled = true;
           sb.auth.signOut().then(function (r) {
             if (r.error) throw r.error;
-            window.location.replace('login.html');
+            window.location.replace('index.html');
           }).catch(function (error) { button.disabled = false; showError(error); });
         });
         warnings = [];
