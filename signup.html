@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,6 +7,7 @@
   <meta name="theme-color" content="#f1f5f9">
 
   <title>Lengkapi Profil | NGEBEL</title>
+  <meta name="description" content="Lengkapi profil akun NGEBEL Smart Tourism.">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -189,6 +191,7 @@
           autocomplete="name"
           required
           minlength="2"
+          maxlength="100"
         >
       </div>
 
@@ -208,7 +211,7 @@
         Memeriksa sesi...
       </button>
 
-      <div id="feedbackMsg" class="message"></div>
+      <div id="feedbackMsg" class="message" role="alert"></div>
 
     </form>
 
@@ -219,8 +222,10 @@
   </main>
 
   <script>
+    "use strict";
+
     // ==========================================
-    // 1. KONFIGURASI SUPABASE NGEBEL
+    // 1. KONFIGURASI SUPABASE
     // ==========================================
 
     const SUPABASE_URL =
@@ -229,6 +234,21 @@
     const SUPABASE_KEY =
       "sb_publishable_2sCeF_pYZTIV_RO0lFOzOQ_3J89t7NM";
 
+    const BASE_URL =
+      "https://ngebel.vercel.app";
+
+    const LOGIN_URL =
+      BASE_URL + "/login.html";
+
+    const PORTAL_URL =
+      BASE_URL + "/portal-mitra.html";
+
+    const MASTER_ADMIN_URL =
+      BASE_URL + "/master-admin.html";
+
+    const MASTER_ADMIN_ID =
+      "657b1400-bc4f-4589-a035-42e2ffec6403";
+
     const db = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_KEY,
@@ -236,21 +256,36 @@
         auth: {
           persistSession: true,
           autoRefreshToken: true,
-          detectSessionInUrl: true
+          detectSessionInUrl: true,
+          flowType: "pkce"
         }
       }
     );
 
-    const form = document.getElementById("completeForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const feedback = document.getElementById("feedbackMsg");
+    // ==========================================
+    // 2. ELEMEN HALAMAN
+    // ==========================================
+
+    const form =
+      document.getElementById("completeForm");
+
+    const submitBtn =
+      document.getElementById("submitBtn");
+
+    const feedback =
+      document.getElementById("feedbackMsg");
+
+    const fullNameInput =
+      document.getElementById("fullName");
+
+    const phoneInput =
+      document.getElementById("phoneNumber");
 
     let currentUser = null;
     let submitting = false;
 
-
     // ==========================================
-    // 2. PESAN
+    // 3. PESAN
     // ==========================================
 
     function showMessage(message, type = "error") {
@@ -263,9 +298,13 @@
       feedback.className = "message";
     }
 
+    function setButtonLoading(status, text) {
+      submitBtn.disabled = status;
+      submitBtn.textContent = text;
+    }
 
     // ==========================================
-    // 3. NORMALISASI NOMOR INDONESIA
+    // 4. NORMALISASI NOMOR INDONESIA
     // ==========================================
 
     function normalizePhone(value) {
@@ -282,26 +321,197 @@
       return "+" + phone;
     }
 
+    // ==========================================
+    // 5. DETEKSI ROLE
+    // ==========================================
+
+    async function detectUserRole(user) {
+
+      if (!user || !user.id) {
+        throw new Error(
+          "Identitas pengguna tidak ditemukan."
+        );
+      }
+
+      // ----------------------------------------
+      // A. PERIKSA ADMIN_ROLES
+      // ----------------------------------------
+
+      const {
+        data: adminData,
+        error: adminError
+      } = await db
+        .from("admin_roles")
+        .select("user_id, role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (adminError) {
+        throw new Error(
+          "Gagal memeriksa hak administrator: " +
+          adminError.message
+        );
+      }
+
+      if (adminData) {
+
+        const role =
+          String(adminData.role || "")
+            .trim()
+            .toLowerCase();
+
+        if (role === "master_admin") {
+
+          if (user.id !== MASTER_ADMIN_ID) {
+            throw new Error(
+              "Identitas Master Admin tidak valid."
+            );
+          }
+
+          return "master_admin";
+        }
+
+        if (role === "admin") {
+          return "admin";
+        }
+
+        throw new Error(
+          "Role administrator tidak valid."
+        );
+      }
+
+      // ----------------------------------------
+      // B. PERIKSA NGEBELUSERS
+      // ----------------------------------------
+
+      const {
+        data: profile,
+        error: profileError
+      } = await db
+        .from("ngebelusers")
+        .select("id, role, full_name, email, phone")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        throw new Error(
+          "Gagal membaca profil NGEBEL: " +
+          profileError.message
+        );
+      }
+
+      if (!profile) {
+        return "unregistered";
+      }
+
+      const role =
+        String(profile.role || "")
+          .trim()
+          .toLowerCase();
+
+      if (
+        role === "customer" ||
+        role === "partner" ||
+        role === "admin"
+      ) {
+        return role;
+      }
+
+      throw new Error(
+        "Role akun tidak dikenali. Hubungi pengelola NGEBEL."
+      );
+    }
 
     // ==========================================
-    // 4. CEK SESSION GOOGLE
+    // 6. PENGALIHAN BERDASARKAN ROLE
+    // ==========================================
+
+    async function redirectByRole(user) {
+
+      const role = await detectUserRole(user);
+
+      if (role === "master_admin") {
+
+        window.location.replace(
+          MASTER_ADMIN_URL
+        );
+
+        return;
+      }
+
+      if (
+        role === "admin" ||
+        role === "partner" ||
+        role === "customer"
+      ) {
+
+        window.location.replace(
+          PORTAL_URL
+        );
+
+        return;
+      }
+
+      return role;
+    }
+
+    // ==========================================
+    // 7. CEK SESSION GOOGLE
     // ==========================================
 
     async function initializePage() {
+
       try {
-        const { data, error } = await db.auth.getSession();
+
+        const {
+          data,
+          error
+        } = await db.auth.getSession();
 
         if (error) throw error;
 
         if (!data.session || !data.session.user) {
-          window.location.replace("login.html");
+
+          window.location.replace(LOGIN_URL);
           return;
         }
 
         currentUser = data.session.user;
 
-        // Ambil nama dari akun Google
-        const metadata = currentUser.user_metadata || {};
+        // --------------------------------------
+        // A. PERIKSA ROLE ADMIN
+        // --------------------------------------
+
+        const role = await detectUserRole(currentUser);
+
+        if (role === "master_admin") {
+
+          window.location.replace(
+            MASTER_ADMIN_URL
+          );
+
+          return;
+        }
+
+        if (
+          role === "admin" ||
+          role === "partner" ||
+          role === "customer"
+        ) {
+
+          window.location.replace(
+            PORTAL_URL
+          );
+
+          return;
+        }
+
+        // --------------------------------------
+        // B. AKUN BELUM MEMILIKI PROFIL
+        // --------------------------------------
+
+        const metadata =
+          currentUser.user_metadata || {};
 
         const googleName =
           metadata.full_name ||
@@ -309,46 +519,34 @@
           metadata.fullName ||
           "";
 
-        document.getElementById("fullName").value = googleName;
-
-        // Periksa apakah profil sudah pernah dibuat
-        const { data: existingProfile, error: profileError } =
-          await db
-            .from("ngebelusers")
-            .select("id")
-            .eq("id", currentUser.id)
-            .maybeSingle();
-
-        if (profileError) {
-          throw new Error(
-            "Gagal memeriksa profil: " + profileError.message
-          );
-        }
-
-        if (existingProfile) {
-          window.location.replace("portal-mitra.html");
-          return;
-        }
+        fullNameInput.value = googleName;
 
         submitBtn.disabled = false;
-        submitBtn.textContent = "Lanjut ke Portal Mitra";
+        submitBtn.textContent = "Simpan Profil";
 
       } catch (error) {
-        console.error("Initialization error:", error);
 
-        showMessage(error.message);
+        console.error(
+          "Initialization error:",
+          error
+        );
+
+        showMessage(
+          error.message ||
+          "Gagal memeriksa sesi akun."
+        );
 
         submitBtn.disabled = true;
         submitBtn.textContent = "Gagal memuat profil";
       }
     }
 
-
     // ==========================================
-    // 5. SIMPAN PROFIL
+    // 8. SIMPAN PROFIL
     // ==========================================
 
     form.addEventListener("submit", async function(event) {
+
       event.preventDefault();
 
       if (submitting) return;
@@ -356,67 +554,148 @@
       hideMessage();
 
       const fullName =
-        document.getElementById("fullName").value.trim();
+        fullNameInput.value.trim();
 
       const rawPhone =
-        document.getElementById("phoneNumber").value.trim();
+        phoneInput.value.trim();
 
       if (!currentUser) {
-        showMessage("Sesi tidak ditemukan. Silakan login ulang.");
+
+        showMessage(
+          "Sesi tidak ditemukan. Silakan login ulang."
+        );
+
         return;
       }
 
       if (fullName.length < 2) {
-        showMessage("Nama lengkap minimal 2 karakter.");
+
+        showMessage(
+          "Nama lengkap minimal 2 karakter."
+        );
+
+        return;
+      }
+
+      if (fullName.length > 100) {
+
+        showMessage(
+          "Nama lengkap maksimal 100 karakter."
+        );
+
+        return;
+      }
+
+      if (!rawPhone) {
+
+        showMessage(
+          "Nomor WhatsApp wajib diisi."
+        );
+
         return;
       }
 
       const phone = normalizePhone(rawPhone);
 
       if (!/^\+628\d{7,12}$/.test(phone)) {
+
         showMessage(
           "Nomor WhatsApp tidak valid. Gunakan nomor Indonesia yang benar."
         );
+
         return;
       }
 
       submitting = true;
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Menyimpan profil...";
+
+      setButtonLoading(
+        true,
+        "Memeriksa akun..."
+      );
 
       try {
-        // Pastikan sesi masih aktif
-        const { data: authData, error: authError } =
-          await db.auth.getUser();
+
+        // --------------------------------------
+        // A. PASTIKAN SESSION MASIH AKTIF
+        // --------------------------------------
+
+        const {
+          data: authData,
+          error: authError
+        } = await db.auth.getUser();
 
         if (authError) throw authError;
 
         const user = authData.user;
 
         if (!user || user.id !== currentUser.id) {
-          throw new Error("Sesi berubah. Silakan login ulang.");
+          throw new Error(
+            "Sesi berubah. Silakan login ulang."
+          );
         }
 
-        // Data profil baru
+        // --------------------------------------
+        // B. PERIKSA ROLE TERBARU
+        // --------------------------------------
+
+        const currentRole =
+          await detectUserRole(user);
+
+        if (currentRole === "master_admin") {
+
+          window.location.replace(
+            MASTER_ADMIN_URL
+          );
+
+          return;
+        }
+
+        if (
+          currentRole === "admin" ||
+          currentRole === "partner" ||
+          currentRole === "customer"
+        ) {
+
+          window.location.replace(
+            PORTAL_URL
+          );
+
+          return;
+        }
+
+        // --------------------------------------
+        // C. SIMPAN PROFIL BARU
+        // --------------------------------------
+
+        setButtonLoading(
+          true,
+          "Menyimpan profil..."
+        );
+
         const newProfile = {
           id: user.id,
           email: user.email,
           full_name: fullName,
-          phone: phone
+          phone: phone,
+          role: "customer"
         };
 
-        // Simpan profil
-        const { error: insertError } = await db
+        const {
+          error: insertError
+        } = await db
           .from("ngebelusers")
           .insert(newProfile);
 
         if (insertError) {
-          console.error("Insert profile error:", insertError);
+
+          console.error(
+            "Insert profile error:",
+            insertError
+          );
 
           if (insertError.code === "23505") {
             throw new Error(
-              "Nomor WhatsApp atau akun ini sudah terdaftar. " +
-              "Jika ini akun Anda, silakan login kembali."
+              "Akun ini sudah terdaftar. Silakan login kembali."
             );
           }
 
@@ -428,15 +707,20 @@
 
           if (insertError.code === "42703") {
             throw new Error(
-              "Kolom database belum sesuai. Pastikan kolom phone tersedia."
+              "Kolom database belum sesuai. Periksa kolom phone dan full_name."
             );
           }
 
           throw new Error(insertError.message);
         }
 
-        // Simpan nama dan nomor pada metadata akun
-        const { error: metadataError } = await db.auth.updateUser({
+        // --------------------------------------
+        // D. UPDATE METADATA AUTH
+        // --------------------------------------
+
+        const {
+          error: metadataError
+        } = await db.auth.updateUser({
           data: {
             full_name: fullName,
             phone: phone
@@ -444,34 +728,57 @@
         });
 
         if (metadataError) {
-          console.warn("Metadata update warning:", metadataError);
+          console.warn(
+            "Metadata update warning:",
+            metadataError
+          );
         }
 
+        // --------------------------------------
+        // E. SELESAI
+        // --------------------------------------
+
         showMessage(
-          "Profil berhasil disimpan. Mengalihkan ke dashboard...",
+          "Profil berhasil disimpan. Membuka Portal Mitra NGEBEL...",
           "success"
         );
 
-        submitBtn.textContent = "Berhasil";
+        setButtonLoading(
+          true,
+          "Profil berhasil disimpan"
+        );
 
         setTimeout(() => {
-          window.location.replace("dashboard.html");
+
+          window.location.replace(
+            PORTAL_URL
+          );
+
         }, 1000);
 
       } catch (error) {
-        console.error("Signup error:", error);
 
-        showMessage(error.message);
+        console.error(
+          "Profile registration error:",
+          error
+        );
 
         submitting = false;
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Coba Lagi";
+
+        setButtonLoading(
+          false,
+          "Coba Lagi"
+        );
+
+        showMessage(
+          error.message ||
+          "Terjadi kesalahan saat menyimpan profil."
+        );
       }
     });
 
-
     // ==========================================
-    // 6. JALANKAN HALAMAN
+    // 9. JALANKAN HALAMAN
     // ==========================================
 
     initializePage();
