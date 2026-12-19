@@ -697,14 +697,25 @@
         app.hidden = false;
         document.getElementById('accountRole').textContent = 'Akun NGEBEL';
         document.getElementById('refreshPortal').addEventListener('click', function () { reload(); });
-        document.getElementById('logoutPortal').addEventListener('click', function () {
-          var button = document.getElementById('logoutPortal');
-          button.disabled = true;
-          sb.auth.signOut().then(function (r) {
-            if (r.error) throw r.error;
-            window.location.replace('https://ngebel.vercel.app');
-          }).catch(function (error) { button.disabled = false; showError(error); });
-        });
+        
+document.getElementById('logoutPortal').addEventListener('click', function () {
+  var button = document.getElementById('logoutPortal');
+  button.disabled = true;
+
+  sb.auth.signOut().then(function (r) {
+    if (r.error) throw r.error;
+
+    // Bersihkan tujuan login sebelumnya.
+    sessionStorage.removeItem('ngebel_next');
+
+    // Kembali ke halaman utama NGEBEL.
+    window.location.replace('https://ngebel.com/');
+  }).catch(function (error) {
+    button.disabled = false;
+    showError(error);
+  });
+});
+
         warnings = [];
         return loadAccount().then(loadData).then(function () {
           render();
