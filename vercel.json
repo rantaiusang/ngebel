@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "https://ngebel.vercel.app/login.html"
+    }
+  ]
+}
