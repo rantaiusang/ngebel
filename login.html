@@ -1,378 +1,323 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Masuk | Ngebel Smart Tourism</title>
-    <meta name="theme-color" content="#0f766e">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Masuk ke Ngebel Smart Tourism untuk mengakses layanan dan dashboard.">
+  <title>Masuk | Ngebel Smart Tourism</title>
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <style>
-        /* --- 1. VARIABLES & RESET --- */
-        :root {
-            --primary: #0f766e; --primary-light: #14b8a6; --primary-dark: #0d5f58;
-            --bg-body: #f8fafc;
-            --text-main: #1e293b; --text-muted: #64748b;
-            --radius-xl: 32px; --radius-lg: 24px; --radius-md: 12px;
-            --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.05);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            line-height: 1.6;
-            padding-bottom: 40px;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        h1, h2, h3 { font-family: 'Outfit', sans-serif; letter-spacing: -0.02em; }
-        p { color: var(--text-muted); margin-bottom: 1rem; }
-        a { text-decoration: none; color: inherit; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; width: 100%; }
-
-        /* --- 2. ANIMATIONS --- */
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .animate-item {
-            opacity: 0;
-            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        /* --- 3. HEADER STYLE --- */
-        header {
-            position: sticky; top: 0; z-index: 100;
-            background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(0,0,0,0.05); height: 70px;
-            display: flex; align-items: center;
-        }
-        .nav-content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 20px; }
-        
-        .back-btn {
-            display: flex; align-items: center; gap: 8px;
-            color: var(--text-muted); font-weight: 600; font-size: 0.9rem;
-            padding: 8px 16px; border-radius: 50px;
-            background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.05);
-            transition: all 0.2s ease; flex-shrink: 0; cursor: pointer;
-        }
-        .back-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
-        .back-btn svg { width: 18px; height: 18px; stroke-width: 2.5; }
-
-        /* --- 4. COMPONENTS --- */
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            padding: 16px 32px; font-weight: 700; border-radius: 50px;
-            text-decoration: none; transition: all 0.3s ease; cursor: pointer; border: none; font-size: 1rem; gap: 10px;
-            width: 100%;
-        }
-
-        .btn-google {
-            background: white; color: var(--text-main); border: 2px solid #e2e8f0;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        }
-        .btn-google:hover { background: #f8fafc; border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
-        .btn-google:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
-        .btn-google svg { width: 22px; height: 22px; }
-
-        /* --- 5. CONTENT --- */
-        .page-section { display: block; margin-bottom: 40px; }
-
-        .hero-login {
-            text-align: center; padding: 40px 20px; margin-bottom: 20px;
-        }
-        .hero-login h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin-bottom: 16px; color: var(--primary-dark); }
-        .hero-login p { max-width: 500px; margin: 0 auto; }
-
-        /* Grid Layout */
-        .login-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px;
-            margin-bottom: 60px; align-items: center;
-        }
-
-        /* Form Card */
-        .login-form-card {
-            background: white; border-radius: var(--radius-lg); padding: 40px;
-            box-shadow: var(--shadow-soft); border: 1px solid rgba(0,0,0,0.05);
-            text-align: center;
-        }
-
-        /* Info Card (Visual) */
-        .info-card {
-            background: var(--primary); color: white; border-radius: var(--radius-lg);
-            padding: 40px 30px; display: flex; flex-direction: column; justify-content: center;
-            box-shadow: 0 20px 40px -10px rgba(15, 118, 110, 0.2);
-            text-align: center;
-        }
-        .info-visual {
-            font-size: 5rem; margin-bottom: 20px; animation: float 3s ease-in-out infinite;
-        }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        
-        .info-text h3 { font-size: 1.8rem; margin-bottom: 10px; }
-        .info-text p { color: rgba(255,255,255,0.8); font-size: 1rem; margin-bottom: 30px; }
-
-        /* Fitur List */
-        .feature-list { list-style: none; text-align: left; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 16px; }
-        .feature-item { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: white; font-weight: 500; }
-        .feature-item svg { width: 20px; height: 20px; stroke-width: 3; color: #f59e0b; }
-
-        /* Spinner */
-        .spin { animation: spin 1s linear infinite; }
-
-        /* Toast/Notification */
-        .toast {
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            background: #333; color: white; padding: 12px 24px; border-radius: 50px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2); font-size: 0.9rem; z-index: 2000;
-            opacity: 0; transition: opacity 0.3s; pointer-events: none;
-        }
-        .toast.show { opacity: 1; }
-
-        @media (max-width: 767px) {
-            .login-grid { grid-template-columns: 1fr; }
-            .hero-login { padding: 30px 20px; }
-            .info-card { display: none; }
-        }
-    </style>
+  <style>
+    :root {
+      --primary:#0f766e; --primary-light:#14b8a6; --primary-dark:#0d5f58;
+      --bg:#f4f8f8; --ink:#1e293b; --muted:#64748b;
+      --line:#e2e8f0; --radius:24px;
+      --shadow:0 18px 55px rgba(15, 40, 55, .09);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body {
+      min-height:100vh; display:flex; flex-direction:column;
+      background:radial-gradient(circle at 80% 10%, rgba(20,184,166,.10), transparent 30%), var(--bg);
+      color:var(--ink); font-family:'Plus Jakarta Sans',sans-serif; line-height:1.6;
+    }
+    h1,h2,h3 { font-family:'Outfit',sans-serif; letter-spacing:-.025em; }
+    a { color:inherit; text-decoration:none; }
+    .topbar {
+      height:70px; display:flex; align-items:center;
+      background:rgba(255,255,255,.88); backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(15,23,42,.06);
+    }
+    .nav { width:min(1120px,100%); padding:0 22px; margin:auto; display:flex; align-items:center; justify-content:space-between; }
+    .back {
+      display:inline-flex; align-items:center; gap:9px; padding:9px 15px;
+      border:1px solid var(--line); border-radius:30px; background:white;
+      color:var(--muted); font-size:.9rem; font-weight:700; cursor:pointer;
+      transition:.2s;
+    }
+    .back:hover { color:white; background:var(--primary); border-color:var(--primary); }
+    .brand { color:var(--primary); font-family:'Outfit',sans-serif; font-size:1.05rem; font-weight:800; letter-spacing:.02em; }
+    main { width:min(1120px,100%); margin:auto; padding:44px 22px 64px; }
+    .hero { text-align:center; margin:8px auto 34px; }
+    .eyebrow {
+      display:inline-flex; align-items:center; gap:8px; margin-bottom:14px;
+      padding:7px 12px; border-radius:30px; background:#e5f5f2;
+      color:var(--primary-dark); font-size:.76rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+    }
+    .eyebrow:before { content:""; width:7px; height:7px; border-radius:50%; background:var(--primary-light); }
+    .hero h1 { color:var(--primary-dark); font-size:clamp(2rem,5vw,2.8rem); line-height:1.12; margin-bottom:12px; }
+    .hero p { max-width:540px; margin:auto; color:var(--muted); }
+    .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.9fr); gap:28px; align-items:stretch; }
+    .login-card,.info-card { border-radius:var(--radius); box-shadow:var(--shadow); }
+    .login-card { padding:clamp(26px,4vw,42px); background:white; border:1px solid rgba(15,23,42,.05); text-align:center; }
+    .card-icon {
+      width:58px; height:58px; display:grid; place-items:center; margin:0 auto 18px;
+      border-radius:18px; color:var(--primary); background:#e8f7f4;
+    }
+    .login-card h2 { color:var(--primary-dark); font-size:1.55rem; margin-bottom:7px; }
+    .subtext { color:var(--muted); font-size:.9rem; margin-bottom:26px; }
+    .google-btn {
+      width:100%; min-height:58px; display:flex; justify-content:center; align-items:center; gap:12px;
+      padding:14px 18px; border:1px solid #dbe3e8; border-radius:15px;
+      background:#fff; color:var(--ink); font:700 .96rem 'Plus Jakarta Sans',sans-serif;
+      cursor:pointer; box-shadow:0 5px 14px rgba(15,23,42,.04); transition:.2s;
+    }
+    .google-btn:hover:not(:disabled) { border-color:var(--primary-light); transform:translateY(-2px); box-shadow:0 10px 22px rgba(15,118,110,.10); }
+    .google-btn:disabled { opacity:.65; cursor:wait; }
+    .google-btn svg { width:22px; height:22px; flex:none; }
+    .helper { margin:20px 0 0; color:var(--muted); font-size:.82rem; }
+    .secure-note { display:flex; justify-content:center; align-items:center; gap:7px; margin-top:24px; color:#718096; font-size:.76rem; }
+    .info-card {
+      padding:38px 34px; color:white; text-align:left;
+      background:linear-gradient(145deg,#0f766e,#0b5551);
+      position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:center;
+    }
+    .info-card:after {
+      content:""; position:absolute; width:260px; height:260px; right:-100px; top:-110px;
+      border:1px solid rgba(255,255,255,.14); border-radius:50%;
+      box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);
+    }
+    .mountain { font-size:3.7rem; margin-bottom:18px; position:relative; z-index:1; }
+    .info-card h2 { font-size:1.85rem; margin-bottom:10px; position:relative; z-index:1; }
+    .info-card>p { color:rgba(255,255,255,.78); margin-bottom:25px; max-width:390px; font-size:.94rem; position:relative; z-index:1; }
+    .features { list-style:none; display:grid; gap:13px; padding:20px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.08); border-radius:17px; position:relative; z-index:1; }
+    .features li { display:flex; gap:11px; align-items:center; font-size:.88rem; font-weight:600; }
+    .check { width:21px; height:21px; flex:none; display:grid; place-items:center; color:#fbbf24; }
+    .toast {
+      position:fixed; z-index:20; top:18px; left:50%; transform:translate(-50%,-12px);
+      width:max-content; max-width:calc(100% - 32px); padding:12px 18px;
+      border-radius:12px; background:#172b35; color:white; font-size:.86rem;
+      box-shadow:0 12px 30px rgba(0,0,0,.18); opacity:0; pointer-events:none; transition:.25s;
+    }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .spinner { width:18px; height:18px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .7s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @media(max-width:760px) {
+      main { padding:30px 18px 44px; }
+      .hero { margin-bottom:25px; }
+      .grid { grid-template-columns:1fr; }
+      .info-card { display:none; }
+      .login-card { padding:30px 23px; }
+      .brand { font-size:.95rem; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*:before,*:after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
 </head>
 <body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <!-- TOAST NOTIFICATION -->
-    <div id="toast" class="toast">Notifikasi</div>
+  <header class="topbar">
+    <nav class="nav" aria-label="Navigasi utama">
+      <button class="back" type="button" onclick="goBack()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h12"/></svg>
+        Kembali
+      </button>
+      <a class="brand" href="index.html">NGEBEL SMART TOURISM</a>
+    </nav>
+  </header>
 
-    <!-- HEADER -->
-    <header class="animate-item" style="animation-delay: 0.1s;">
-        <div class="nav-content">
-            <div class="back-btn" onclick="goBack()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                Kembali
-            </div>
-            <div style="font-weight: 700; color: var(--primary);"></div>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Satu akun untuk layanan Ngebel</div>
+      <h1>Selamat Datang Kembali</h1>
+      <p>Masuk untuk mengakses layanan, informasi, dan dashboard Ngebel Smart Tourism.</p>
+    </section>
+
+    <section class="grid" aria-label="Login Ngebel">
+      <div class="login-card">
+        <div class="card-icon" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
-    </header>
+        <h2>Login Akun</h2>
+        <p class="subtext">Gunakan akun Google untuk masuk dengan aman.</p>
 
-    <main class="container">
-        
-        <!-- HERO SECTION -->
-        <section class="page-section hero-login animate-item" style="animation-delay: 0.2s;">
-            <h1>Selamat Datang Kembali</h1>
-            <p>Masuk untuk mengakses dashboard monitoring.</p>
-        </section>
+        <button type="button" class="google-btn" id="btn-google" onclick="handleGoogleLogin()">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.65 5.93c4.46-4.12 7.12-10.18 7.12-17.58z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.65-5.93c-2.13 1.43-4.86 2.28-8.25 2.28-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Masuk dengan Google</span>
+        </button>
 
-        <!-- GRID CONTENT -->
-        <div class="login-grid page-section animate-item" style="animation-delay: 0.3s;">
-            
-            <!-- KIRI: FORM LOGIN -->
-            <div class="login-form-card">
-                <h3 style="margin-bottom: 30px; color: var(--primary-dark); font-size: 1.5rem;">Login Akun</h3>
-                
-                <button type="button" class="btn btn-google" id="btn-google" onclick="handleGoogleLogin()">
-                    <svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
-                        <g transform="matrix(1, 0, 0, 1, 27.009001, -39.238998)">
-                            <path fill="#4285F4" d="M -3.264 51.509 C -3.264 50.719 -3.334 49.969 -3.454 49.239 L -14.754 49.239 L -14.754 53.749 L -8.284 53.749 C -8.574 55.229 -9.424 56.479 -10.684 57.329 L -10.684 60.329 L -6.824 60.329 C -4.564 58.239 -3.264 55.159 -3.264 51.509 Z"/>
-                            <path fill="#34A853" d="M -14.754 63.239 C -11.514 63.239 -8.804 62.159 -6.824 60.329 L -10.684 57.329 C -11.764 58.049 -13.134 58.489 -14.754 58.489 C -17.884 58.489 -20.534 56.379 -21.484 53.529 L -25.464 53.529 L -25.464 56.619 C -23.494 60.539 -19.444 63.239 -14.754 63.239 Z"/>
-                            <path fill="#FBBC05" d="M -21.484 53.529 C -21.734 52.809 -21.864 52.039 -21.864 51.239 C -21.864 50.439 -21.734 49.669 -21.484 48.949 L -21.484 45.859 L -25.464 45.859 C -26.284 47.79 -26.754 49.299 -26.754 51.239 C -26.754 53.179 -26.284 54.999 -25.464 56.619 L -21.484 53.529 Z"/>
-                            <path fill="#EA4335" d="M -14.754 43.989 C -12.984 43.989 -11.404 44.599 -10.154 45.789 L -6.734 42.369 C -8.804 40.429 -11.514 39.239 -14.754 39.239 C -19.444 39.239 -23.494 41.939 -25.464 45.859 L -21.484 48.949 C -20.534 46.099 -17.884 43.989 -14.754 43.989 Z"/>
-                        </g>
-                    </svg>
-                    Masuk dengan Google
-                </button>
-                
-                <p style="margin-top: 20px; font-size: 0.85rem; color: var(--text-muted);">
-                    Jika akun belum terdaftar, sistem akan mengarahkan ke halaman lengkapi profil.
-                </p>
-            </div>
-
-            <!-- KANAN: INFO CARD -->
-            <div class="info-card">
-                <div class="info-visual">🏔️</div>
-                <div class="info-text">
-                    <h3>Sistem Terintegrasi</h3>
-                    <p>Akses data pengunjung, monitoring cuaca, dan manajemen lokasi dalam satu platform yang aman.</p>
-                </div>
-
-                <ul class="feature-list">
-                    <li class="feature-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                        Keamanan Terjamin
-                    </li>
-                    <li class="feature-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                        Akses Realtime
-                    </li>
-                    <li class="feature-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.0 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                        Multi Platform
-                    </li>
-                </ul>
-            </div>
-
+        <p class="helper">Akun yang baru pertama kali masuk akan dibuatkan profil dasar secara otomatis. Lengkapi profil jika diminta oleh sistem.</p>
+        <div class="secure-note">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          Login diamankan oleh Supabase Auth dan Google
         </div>
+      </div>
 
-    </main>
+      <aside class="info-card">
+        <div class="mountain" aria-hidden="true">🏔️</div>
+        <h2>Sistem Terintegrasi</h2>
+        <p>Akses layanan dan informasi kawasan Ngebel melalui satu akun dan satu ekosistem digital.</p>
+        <ul class="features">
+          <li><span class="check">✓</span> Akun terpusat dan aman</li>
+          <li><span class="check">✓</span> Akses layanan sesuai peran</li>
+          <li><span class="check">✓</span> Terhubung melalui web dan perangkat mobile</li>
+        </ul>
+      </aside>
+    </section>
+  </main>
 
-    <!-- SCRIPT SUPABASE & LOGIC -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    'use strict';
 
-    <script>
-        // --- 0. FUNGSI UTILITY ---
-        function goBack() {
-            if (window.history.length > 1) {
-                window.history.back();
-            } else {
-                window.location.href = 'index.html';
-            }
-        }
+    // Gunakan project Supabase NGEBEL yang baru.
+    const SUPABASE_URL = 'https://renfwkjadjokdsruwrgo.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_2sCeF_pYZTIV_RO0lFO0lFOzOQ_3J89t7NM';
 
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.innerText = message;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
+    const { createClient } = window.supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // --- 1. KONFIGURASI SUPABASE ---
-        const SUPABASE_URL = 'https://dikapquhusbwjccbqcsb.supabase.co'; 
-        // Key Anon Anda (Diperbarui)
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpa2FwcXVodXNid2pjY2JxY3NiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkxNjQ1NTQsImV4cCI6MjA4NDc0MDU1NH0.X278oHDF0be7oa25484eliSukSYAYvDbJyU6ysz83zA'; 
-        
-        const { createClient } = supabase;
-        const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const btn = document.getElementById('btn-google');
+    const originalButton = btn.innerHTML;
+    let checkingSession = false;
 
-        // --- 2. FUNGSI LOGIN GOOGLE ---
-        async function handleGoogleLogin() {
-            const btn = document.getElementById('btn-google');
-            const originalContent = btn.innerHTML;
-            
-            // Ubah tombol jadi loading
-            btn.disabled = true;
-            btn.innerHTML = `<svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-6 2.3l-4-4"></path></svg> Menghubungkan...`;
-            btn.style.opacity = '0.7';
+    function goBack() {
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = 'index.html';
+    }
 
-            try {
-                const { data, error } = await sb.auth.signInWithOAuth({
-                    provider: 'google',
-                    options: {
-                        // Redirect kembali ke halaman login ini agar logika checkSession berjalan
-                        redirectTo: window.location.href 
-                    }
-                });
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+    }
 
-                if (error) throw error;
+    function setLoading(message) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>' + message + '</span>';
+    }
 
-            } catch (err) {
-                console.error("Login Error:", err);
-                showToast("Gagal menghubungkan ke Google: " + err.message);
-                btn.disabled = false;
-                btn.innerHTML = originalContent;
-                btn.style.opacity = '1';
-            }
-        }
+    function restoreButton() {
+      btn.disabled = false;
+      btn.innerHTML = originalButton;
+    }
 
-        // --- 3. LOGIKA UTAMA: CEK SESSION, REDIRECT BERDASARKAN DATA ---
-        async function checkSession() {
-            console.log("🔄 Memulai pengecekan sesi...");
-            
-            // Cek apakah user SUDAH login (session aktif)
-            const { data: { session }, error: sessionError } = await sb.auth.getSession();
-            
-            if (sessionError) {
-                console.error("Error saat ambil session:", sessionError);
-                return;
-            }
+    // Hanya izinkan tujuan berupa file HTML lokal, bukan URL eksternal atau javascript:.
+    function getSafeNextPage() {
+      const stored = sessionStorage.getItem('ngebel_next');
+      sessionStorage.removeItem('ngebel_next');
+      if (!stored) return null;
 
-            if (session) {
-                console.log("✅ User login terdeteksi. ID:", session.user.id);
-                
-                // Tampilkan Loading pada tombol untuk memberi feedback visual
-                const btn = document.getElementById('btn-google');
-                if(btn) {
-                    btn.innerHTML = `<svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-6 2.3l-4-4"></path></svg> Mengecek Akun...`;
-                    btn.style.opacity = '0.7';
-                }
+      try {
+        const parsed = new URL(stored, window.location.origin);
+        if (parsed.origin !== window.location.origin) return null;
+        if (!/^[a-z0-9_-]+\.html$/i.test(parsed.pathname.split('/').pop())) return null;
+        return parsed.pathname + parsed.search + parsed.hash;
+      } catch (_) {
+        return null;
+      }
+    }
 
-                try {
-                    // 1. Cek data user di tabel 'ngebelusers'
-                    // Kita mengambil kolom 'role' sesuai struktur database Anda
-                    console.log("🔍 Mencari data user di database...");
-                    const { data: userData, error: fetchError } = await sb
-                        .from('ngebelusers')
-                        .select('role') 
-                        .eq('id', session.user.id)
-                        .maybeSingle(); 
+    function redirectByRole(role) {
+      const requestedPage = getSafeNextPage();
 
-                    // 2. Jika TERJADI ERROR FATAL (RLS / Key Salah)
-                    if (fetchError && fetchError.code !== 'PGRST116') {
-                        console.error("❌ Error Database:", fetchError);
-                        showToast("Terjadi kesalahan koneksi database.");
-                        
-                        // Fallback safety: Jika DB error tapi user ada di Auth, 
-                        // kita coba arahkan ke signup (siapa tau butuh create data)
-                        // Atau biarkan user di login (untuk debugging ini kita arahkan signup)
-                        setTimeout(() => {
-                            window.location.href = 'signup.html';
-                        }, 2000);
-                        return; 
-                    }
+      // Tujuan khusus sesuai peran; customer menjadi tujuan default.
+      let destination = 'dashboard.html';
+      if (role === 'admin') destination = 'admin.html';
+      else if (role === 'partner') destination = 'portal-mitra.html';
 
-                    // 3. LOGIKA: JIKA DATA USER BELUM ADA (PERTAMA KALI LOGIN)
-                    if (!userData) {
-                        console.log("ℹ️ Data belum ada (User Baru). Redirect ke signup.html...");
-                        showToast("Akun baru! Silakan lengkapi data profil.");
-                        
-                        setTimeout(() => {
-                            window.location.href = 'signup.html';
-                        }, 1500);
-                        return;
-                    }
+      // Jangan biarkan parameter next mengarahkan admin/mitra ke dashboard peran lain.
+      if (requestedPage) {
+        const allowedForRole = role === 'admin'
+          ? !['admin.html', 'portal-mitra.html', 'signup.html'].includes(requestedPage.split('?')[0])
+          : role === 'partner'
+            ? !['admin.html', 'portal-mitra.html', 'signup.html'].includes(requestedPage.split('?')[0])
+            : !['admin.html', 'portal-mitra.html', 'signup.html'].includes(requestedPage.split('?')[0]);
 
-                    // 4. LOGIKA: JIKA DATA SUDAH ADA (SUDAH SIGNUP SEBELUMNYA)
-                    console.log("✅ Data user ditemukan:", userData);
-                    
-                    const userRole = userData.role;
+        if (allowedForRole) destination = requestedPage;
+      }
 
-                    // Cek Role untuk menentukan halaman tujuan
-                    if (userRole === 'admin') {
-                        console.log("🚀 Akses Admin. Redirect ke admin.html");
-                        showToast("Login Berhasil");
-                        setTimeout(() => {
-                            window.location.href = 'admin.html';
-                        }, 1500);
-                    } else {
-                        // Default role adalah 'user'
-                        console.log("👤 Akses User Biasa. Redirect ke dashboard.html");
-                        showToast("Login Berhasil");
-                        setTimeout(() => {
-                            // Kembali ke halaman tujuan (mis. Portal Mitra) bila ada, hanya path internal
-                            const next = sessionStorage.getItem('ngebel_next');
-                            sessionStorage.removeItem('ngebel_next');
-                            window.location.href = (next && /^[a-z0-9-]+\.html(\?[\w=&%-]*)?$/i.test(next)) ? next : 'dashboard.html';
-                        }, 1500);
-                    }
+      window.location.replace(destination);
+    }
 
-                } catch (err) {
-                    console.error("Kesalahan Redirect:", err);
-                    showToast("Terjadi kesalahan sistem.");
-                }
-            } else {
-                console.log("ℹ️ Tidak ada sesi aktif. Menunggu user login.");
-            }
-        }
+    async function handleGoogleLogin() {
+      if (btn.disabled) return;
+      setLoading('Menghubungkan ke Google...');
 
-        // --- 4. INIT ---
-        window.addEventListener('load', () => {
-            // Cek session saat halaman dimuat
-            checkSession();
+      try {
+        const callbackUrl = new URL(window.location.pathname, window.location.origin).toString();
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: callbackUrl,
+            queryParams: { prompt: 'select_account' }
+          }
         });
-    </script>
+        if (error) throw error;
+        // Supabase akan mengalihkan browser ke Google jika OAuth berhasil dimulai.
+      } catch (error) {
+        console.error('Google OAuth error:', error);
+        showToast('Login Google gagal dimulai. Periksa konfigurasi OAuth dan coba lagi.');
+        restoreButton();
+      }
+    }
+
+    async function checkSession() {
+      if (checkingSession) return;
+      checkingSession = true;
+
+      try {
+        const { data, error: sessionError } = await sb.auth.getSession();
+        if (sessionError) throw sessionError;
+
+        const session = data.session;
+        if (!session) return;
+
+        setLoading('Memeriksa akun...');
+
+        // Trigger ngebel_handle_new_user() seharusnya membuat profil saat signup Auth.
+        const { data: userData, error } = await sb
+          .from('ngebelusers')
+          .select('id, role, full_name, email')
+          .eq('id', session.user.id)
+          .maybeSingle();
+
+        if (error) {
+          console.error('Gagal membaca ngebelusers:', error);
+          showToast('Profil belum dapat diperiksa. Coba muat ulang atau hubungi admin.');
+          restoreButton();
+          return;
+        }
+
+        if (!userData) {
+          // Tidak membuat role atau profil dari browser. Arahkan ke alur pelengkapan profil.
+          showToast('Profil akun belum tersedia. Silakan lengkapi pendaftaran.');
+          setTimeout(() => window.location.replace('signup.html'), 900);
+          return;
+        }
+
+        const role = String(userData.role || 'customer').toLowerCase();
+        if (!['customer', 'partner', 'admin'].includes(role)) {
+          console.error('Role tidak dikenal:', role);
+          showToast('Peran akun belum valid. Hubungi administrator.');
+          restoreButton();
+          return;
+        }
+
+        redirectByRole(role);
+      } catch (error) {
+        console.error('Pengecekan sesi gagal:', error);
+        showToast('Terjadi gangguan saat memeriksa sesi. Silakan coba lagi.');
+        restoreButton();
+      } finally {
+        checkingSession = false;
+      }
+    }
+
+    // Deteksi sesi saat halaman pertama kali dibuka dan setelah OAuth kembali.
+    window.addEventListener('load', checkSession);
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        // Beri waktu agar callback Auth dan trigger profil selesai diproses.
+        setTimeout(checkSession, 300);
+      }
+    });
+  </script>
 </body>
 </html>
