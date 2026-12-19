@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="Master Admin NGEBEL - Pusat pengelolaan ekosistem NGEBEL.">
+<title>Master Admin | NGEBEL</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --primary:#0f766e;
+  --primary2:#14b8a6;
+  --primary-dark:#115e59;
+  --ink:#172b42;
+  --muted:#64748b;
+  --line:#e8eef2;
+  --bg:#f4f7f9;
+  --white:#fff;
+  --green:#15803d;
+  --red:#dc2626;
+  --orange:#d97706;
+  --blue:#2563eb;
+  --sidebar:258px;
+  --radius:18px;
+  --shadow:0 8px 30px rgba(15,45,60,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.mono{font-family:monospace}
+#boot{
+  position:fixed;inset:0;background:#fff;z-index:9999;
+  display:grid;place-items:center;text-align:center;
+}
+.boot-inner{display:grid;gap:15px;justify-items:center}
+.boot-logo{font:800 26px Outfit;color:var(--primary)}
+.spinner{
+  width:38px;height:38px;border:4px solid #dcefeb;
+  border-top-color:var(--primary);border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#app{display:none}
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:var(--sidebar);
+  background:#fff;border-right:1px solid var(--line);
+  z-index:100;display:flex;flex-direction:column;
+}
+.brand{
+  height:76px;padding:0 23px;display:flex;align-items:center;
+  gap:11px;border-bottom:1px solid var(--line);
+  font:800 21px Outfit;color:var(--primary);
+}
+.brand-mark{
+  width:37px;height:37px;border-radius:12px;
+  background:linear-gradient(135deg,var(--primary),var(--primary2));
+  color:#fff;display:grid;place-items:center;font-size:19px;
+}
+.admin-label{
+  margin:18px 20px 10px;padding:10px 12px;
+  border-radius:12px;background:#e8f7f4;color:var(--primary);
+  font-size:11px;font-weight:800;letter-spacing:.8px;
+}
+.nav-list{padding:0 12px 20px;overflow:auto;flex:1}
+.nav-heading{
+  padding:17px 12px 8px;font-size:10px;font-weight:800;
+  color:#94a3b8;text-transform:uppercase;letter-spacing:1px;
+}
+.nav-btn{
+  width:100%;border:0;background:transparent;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 13px;border-radius:12px;
+  color:#64748b;font-size:13px;font-weight:700;
+  text-align:left;margin:3px 0;
+}
+.nav-btn:hover{background:#f2f8f7;color:var(--primary)}
+.nav-btn.active{background:#e8f7f4;color:var(--primary)}
+.nav-icon{width:22px;text-align:center;font-size:17px}
+.sidebar-bottom{padding:15px;border-top:1px solid var(--line)}
+.account-mini{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;background:#d8f2ec;
+  color:var(--primary);font-weight:800;flex-shrink:0;
+}
+.account-name{font-size:12px;font-weight:800;overflow-wrap:anywhere}
+.account-role{font-size:10px;color:var(--muted)}
+.logout-btn{
+  width:100%;padding:11px;border:1px solid #fee2e2;
+  border-radius:11px;background:#fff7f7;color:var(--red);
+  font-weight:800;font-size:12px;
+}
+.main{margin-left:var(--sidebar);min-height:100vh}
+.topbar{
+  height:76px;background:rgba(255,255,255,.94);
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:80;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 30px;gap:15px;backdrop-filter:blur(12px);
+}
+.top-left{display:flex;align-items:center;gap:12px}
+.top-title{font:700 17px Outfit}
+.top-subtitle{font-size:11px;color:var(--muted);margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:39px;height:39px;border:1px solid var(--line);
+  border-radius:12px;background:#fff;color:var(--ink);
+}
+.connection{
+  display:flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:800;color:var(--green);
+  background:#effaf2;padding:9px 12px;border-radius:20px;
+}
+.connection i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.mobile-menu{display:none}
+.content{padding:28px 30px 55px;max-width:1600px;margin:auto}
+.page-head{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:15px;margin-bottom:23px;flex-wrap:wrap;
+}
+.page-head h1{font:800 27px Outfit;letter-spacing:-.6px}
+.page-head p{font-size:12px;color:var(--muted);margin-top:6px}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  padding:10px 14px;border:0;border-radius:10px;
+  font-size:12px;font-weight:800;display:inline-flex;
+  align-items:center;justify-content:center;gap:7px;
+}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-light{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-danger{background:#fee2e2;color:#991b1b}
+.btn-success{background:#dcfce7;color:#166534}
+.btn-warning{background:#fef3c7;color:#92400e}
+.btn-sm{padding:7px 10px;font-size:10px}
+.grid{display:grid;gap:16px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.metric,.panel{
+  background:#fff;border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+}
+.metric{padding:19px;min-width:0}
+.metric-top{display:flex;justify-content:space-between;align-items:center}
+.metric-label{font-size:11px;color:var(--muted);font-weight:700}
+.metric-icon{
+  width:37px;height:37px;border-radius:12px;
+  display:grid;place-items:center;background:#e8f7f4;font-size:17px;
+}
+.metric-value{font:800 27px Outfit;margin-top:13px;overflow-wrap:anywhere}
+.metric-foot{font-size:10px;color:var(--muted);margin-top:5px}
+.two-col{grid-template-columns:1.3fr 1fr}
+.panel{padding:20px;margin-bottom:17px;min-width:0}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:17px;flex-wrap:wrap;
+}
+.panel-title{font:700 15px Outfit}
+.panel-desc{font-size:11px;color:var(--muted);margin-top:4px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.search{
+  min-width:190px;flex:1;padding:10px 12px;
+  border:1px solid var(--line);border-radius:10px;
+  outline:none;background:#fff;font-size:12px;
+}
+.search:focus,.field:focus{border-color:var(--primary)}
+.select{
+  padding:10px 12px;border:1px solid var(--line);
+  border-radius:10px;background:#fff;font-size:12px;outline:none;
+}
+.table-wrap{overflow:auto;width:100%}
+table{border-collapse:collapse;width:100%;min-width:650px;font-size:11px}
+th{
+  background:#f8fafc;color:#64748b;font-size:10px;
+  text-transform:uppercase;letter-spacing:.5px;
+  text-align:left;white-space:nowrap;
+}
+td,th{padding:12px 11px;border-bottom:1px solid #edf1f4;vertical-align:middle}
+td{color:#334155}
+tbody tr:hover{background:#fbfdfd}
+.status{
+  display:inline-flex;padding:5px 9px;border-radius:20px;
+  font-size:9px;font-weight:800;white-space:nowrap;
+  background:#f1f5f9;color:#475569;
+}
+.status.green{background:#dcfce7;color:#166534}
+.status.red{background:#fee2e2;color:#991b1b}
+.status.yellow{background:#fef3c7;color:#92400e}
+.status.blue{background:#dbeafe;color:#1d4ed8}
+.status.gray{background:#f1f5f9;color:#475569}
+.empty{
+  padding:35px 15px;text-align:center;color:var(--muted);
+  font-size:12px;
+}
+.error-box{
+  padding:13px;border-radius:12px;background:#fff1f2;
+  color:#9f1239;font-size:11px;margin-bottom:14px;
+}
+.notice{
+  padding:13px 15px;background:#effaf8;border:1px solid #d5eee8;
+  border-radius:12px;font-size:11px;color:#115e59;line-height:1.7;
+  margin-bottom:16px;
+}
+.activity-list{display:grid;gap:0}
+.activity{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:12px 0;border-bottom:1px solid #f0f3f5;font-size:11px;
+}
+.activity:last-child{border:0}
+.activity strong{display:block;font-size:11px}
+.activity small{color:var(--muted)}
+.bar-row{display:grid;grid-template-columns:100px 1fr 35px;gap:10px;align-items:center;margin:14px 0;font-size:11px}
+.bar-track{height:9px;background:#edf2f4;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;background:var(--primary2);border-radius:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-group{display:grid;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11px;font-weight:800}
+.field{
+  width:100%;padding:11px 12px;border:1px solid var(--line);
+  border-radius:10px;background:#fff;outline:none;font-size:12px;
+}
+textarea.field{min-height:90px;resize:vertical}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.45);
+  z-index:500;display:none;align-items:center;justify-content:center;
+  padding:16px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:#fff;border-radius:18px;width:min(550px,100%);
+  max-height:90vh;overflow:auto;padding:22px;
+  box-shadow:0 25px 80px rgba(0,0,0,.2);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h3{font:700 18px Outfit}
+.modal-close{border:0;background:#f1f5f9;border-radius:9px;width:32px;height:32px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast-wrap{
+  position:fixed;right:18px;top:90px;z-index:1000;
+  display:grid;gap:8px;width:min(340px,calc(100vw - 36px));
+}
+.toast{
+  background:#fff;border:1px solid var(--line);border-left:4px solid var(--primary);
+  border-radius:11px;padding:13px 15px;box-shadow:var(--shadow);
+  font-size:11px;font-weight:700;animation:fade .2s ease;
+}
+.toast.error{border-left-color:var(--red)}
+.toast.success{border-left-color:var(--green)}
+@keyframes fade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.loading-line{font-size:11px;color:var(--muted);padding:14px 0}
+.pagination{display:flex;justify-content:space-between;align-items:center;margin-top:13px;font-size:10px;color:var(--muted)}
+.footer-note{font-size:10px;color:#94a3b8;text-align:center;padding:18px}
+@media(max-width:1100px){
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two-col{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  :root{--sidebar:0px}
+  .sidebar{
+    width:270px;transform:translateX(-105%);
+    transition:transform .25s;box-shadow:15px 0 45px rgba(0,0,0,.12)
+  }
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .topbar{height:65px;padding:0 15px}
+  .mobile-menu{display:inline-grid;place-items:center}
+  .content{padding:21px 14px 35px}
+  .page-head h1{font-size:23px}
+  .metrics{gap:10px}
+  .metric{padding:14px}
+  .metric-value{font-size:23px}
+  .panel{padding:15px}
+  .connection{font-size:9px;padding:8px}
+  .form-grid{grid-template-columns:1fr}
+  .form-group.full{grid-column:auto}
+}
+@media(max-width:390px){
+  .metrics{grid-template-columns:1fr 1fr}
+  .metric-label{font-size:10px}
+  .metric-value{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+<div id="boot">
+  <div class="boot-inner">
+    <div class="boot-logo">NGEBEL ADMIN</div>
+    <div class="spinner"></div>
+    <div class="muted small">Memverifikasi akses administrator...</div>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <span>NGEBEL</span>
+    </div>
+    <div class="admin-label">MASTER CONTROL CENTER</div>
+    <nav class="nav-list">
+      <div class="nav-heading">Ringkasan</div>
+      <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+
+      <div class="nav-heading">Ekosistem</div>
+      <button class="nav-btn" data-page="businesses"><span class="nav-icon">▣</span>Data Mitra</button>
+      <button class="nav-btn" data-page="campaigns"><span class="nav-icon">◈</span>Manajemen Iklan</button>
+      <button class="nav-btn" data-page="packages"><span class="nav-icon">▤</span>Paket Iklan</button>
+      <button class="nav-btn" data-page="slots"><span class="nav-icon">▥</span>Slot Iklan</button>
+
+      <div class="nav-heading">Keuangan</div>
+      <button class="nav-btn" data-page="adpayments"><span class="nav-icon">Rp</span>Pembayaran Iklan</button>
+      <button class="nav-btn" data-page="subscriptions"><span class="nav-icon">▧</span>Langganan</button>
+      <button class="nav-btn" data-page="paymentlogs"><span class="nav-icon">▨</span>Log Pembayaran</button>
+
+      <div class="nav-heading">Pengguna & Laporan</div>
+      <button class="nav-btn" data-page="users"><span class="nav-icon">♙</span>Pengguna</button>
+      <button class="nav-btn" data-page="analytics"><span class="nav-icon">◫</span>Analitik</button>
+
+      <div class="nav-heading">Sistem</div>
+      <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>Pengaturan</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="account-mini">
+        <div class="avatar" id="side-avatar">N</div>
+        <div style="min-width:0">
+          <div class="account-name" id="side-name">Administrator</div>
+          <div class="account-role" id="side-role">Master Admin</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logout-btn">↪ Keluar dari Admin</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="icon-btn mobile-menu" id="mobile-menu">☰</button>
+        <div>
+          <div class="top-title" id="top-title">Dashboard</div>
+          <div class="top-subtitle">NGEBEL Smart Tourism Ecosystem</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="connection"><i></i><span id="connection-text">TERHUBUNG</span></div>
+        <button class="icon-btn" id="refresh-btn" title="Muat ulang data">↻</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="global-error" class="error-box hidden"></div>
+      <section id="page-dashboard" class="page"></section>
+      <section id="page-businesses" class="page hidden"></section>
+      <section id="page-campaigns" class="page hidden"></section>
+      <section id="page-packages" class="page hidden"></section>
+      <section id="page-slots" class="page hidden"></section>
+      <section id="page-adpayments" class="page hidden"></section>
+      <section id="page-subscriptions" class="page hidden"></section>
+      <section id="page-paymentlogs" class="page hidden"></section>
+      <section id="page-users" class="page hidden"></section>
+      <section id="page-analytics" class="page hidden"></section>
+      <section id="page-settings" class="page hidden"></section>
+      <div class="footer-note">NGEBEL Master Admin · Data ditampilkan berdasarkan izin Supabase RLS.</div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">Form</h3>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div id="modal-content"></div>
+    <div class="modal-actions">
+      <button class="btn btn-light" id="modal-cancel">Batal</button>
+      <button class="btn btn-primary" id="modal-save">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   1. KONFIGURASI SUPABASE NGEBEL
+   Gunakan project NGEBEL yang sama dengan login.html.
+   Jangan gunakan service_role key di browser.
+========================================================= */
+const SUPABASE_URL = 'https://renfwkjadjokdsruwrgo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_2sCeF_pYZTIV_RO0lFOzOQ_3J89t7NM';
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
+
+/* =========================================================
+   2. STATE
+========================================================= */
+const state = {
+  user: null,
+  role: null,
+  page: 'dashboard',
+  data: {
+    businesses: [],
+    campaigns: [],
+    packages: [],
+    slots: [],
+    adpayments: [],
+    subscriptions: [],
+    paymentlogs: [],
+    users: [],
+    profiles: [],
+    stats: []
+  },
+  errors: {},
+  lastLoaded: null,
+  modalSave: null
+};
+
+const PAGE_TITLES = {
+  dashboard:'Dashboard',
+  businesses:'Data Mitra',
+  campaigns:'Manajemen Iklan',
+  packages:'Paket Iklan',
+  slots:'Slot Iklan',
+  adpayments:'Pembayaran Iklan',
+  subscriptions:'Langganan',
+  paymentlogs:'Log Pembayaran',
+  users:'Manajemen Pengguna',
+  analytics:'Analitik Ekosistem',
+  settings:'Pengaturan'
+};
+
+const $ = id => document.getElementById(id);
+const money = value => new Intl.NumberFormat('id-ID',{
+  style:'currency',currency:'IDR',maximumFractionDigits:0
+}).format(Number(value || 0));
+const date = value => value ? new Date(value).toLocaleString('id-ID',{
+  dateStyle:'medium',timeStyle:'short'
+}) : '-';
+
+function esc(value){
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+function toast(message,type='info'){
+  const el=document.createElement('div');
+  el.className='toast '+(type==='error'?'error':type==='success'?'success':'');
+  el.textContent=message;
+  $('toast-wrap').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+function statusBadge(value){
+  const s=String(value ?? 'unknown').toLowerCase();
+  let cls='gray';
+  if(['active','published','approved','success','paid','verified','online'].includes(s)) cls='green';
+  else if(['pending','review','processing','draft','waiting'].includes(s)) cls='yellow';
+  else if(['rejected','failed','expired','cancelled','suspended','offline'].includes(s)) cls='red';
+  else if(['completed','refunded'].includes(s)) cls='blue';
+  return `<span class="status ${cls}">${esc(value || 'Tidak diketahui')}</span>`;
+}
+function showError(id,message){
+  state.errors[id]=message;
+  toast(message,'error');
+}
+function pageHead(title,desc,actions=''){
+  return `<div class="page-head"><div><h1>${title}</h1><p>${desc}</p></div><div class="page-actions">${actions}</div></div>`;
+}
+function panel(title,desc,content,action=''){
+  return `<div class="panel"><div class="panel-head"><div><div class="panel-title">${title}</div>${desc?`<div class="panel-desc">${desc}</div>`:''}</div>${action}</div>${content}</div>`;
+}
+function metric(label,value,icon,foot='Data Supabase'){
+  return `<div class="metric"><div class="metric-top"><div class="metric-label">${label}</div><div class="metric-icon">${icon}</div></div><div class="metric-value">${value}</div><div class="metric-foot">${foot}</div></div>`;
+}
+function emptyRow(cols,message='Belum ada data'){
+  return `<tr><td colspan="${cols}"><div class="empty">${message}</div></td></tr>`;
+}
+function table(headers,rows){
+  return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows || emptyRow(headers.length)}</tbody></table></div>`;
+}
+function getName(user){
+  return user?.full_name || user?.email || user?.id || 'Pengguna';
+}
+
+/* =========================================================
+   3. AUTHENTICATION & ROLE CHECK
+========================================================= */
+async function boot(){
+  try{
+    const {data:{session},error}=await sb.auth.getSession();
+    if(error) throw error;
+    if(!session?.user){
+      location.replace('/login.html');
+      return;
+    }
+
+    state.user=session.user;
+
+    const {data:roleRow,error:roleError}=await sb
+      .from('admin_roles')
+      .select('role')
+      .eq('user_id',state.user.id)
+      .maybeSingle();
+
+    if(roleError) throw new Error('Tidak dapat memverifikasi hak admin: '+roleError.message);
+    if(!roleRow || !['master_admin','admin'].includes(roleRow.role)){
+      toast('Akses administrator tidak tersedia','error');
+      location.replace('/portal-mitra.html');
+      return;
+    }
+
+    state.role=roleRow.role;
+    $('side-name').textContent=state.user.email || 'Administrator';
+    $('side-avatar').textContent=(state.user.email || 'N').charAt(0).toUpperCase();
+    $('side-role').textContent=state.role==='master_admin'?'MASTER ADMIN':'ADMIN';
+    $('boot').style.display='none';
+    $('app').style.display='block';
+
+    await loadAll();
+    showPage('dashboard');
+
+  }catch(error){
+    console.error(error);
+    $('boot').innerHTML=`<div style="max-width:440px;padding:25px;text-align:center">
+      <h2 style="color:#b91c1c;margin-bottom:10px">Verifikasi Admin Gagal</h2>
+      <p style="font-size:13px;color:#64748b">${esc(error.message)}</p>
+      <p style="font-size:12px;margin-top:15px">Periksa sesi login dan kebijakan RLS Supabase.</p>
+      <button class="btn btn-primary" style="margin-top:18px" onclick="location.href='/login.html'">Kembali ke Login</button>
+    </div>`;
+  }
+}
+
+/* =========================================================
+   4. LOAD DATA
+   Hanya menggunakan tabel yang sudah teridentifikasi.
+========================================================= */
+async function readTable(tableName,orderColumn='created_at',ascending=false){
+  try{
+    let q=sb.from(tableName).select('*');
+    if(orderColumn) q=q.order(orderColumn,{ascending}).limit(1000);
+    else q=q.limit(1000);
+    const {data,error}=await q;
+    if(error) throw error;
+    state.errors[tableName]=null;
+    return data || [];
+  }catch(error){
+    state.errors[tableName]=error.message;
+    console.warn('Read '+tableName,error.message);
+    return [];
+  }
+}
+
+async function loadAll(){
+  $('connection-text').textContent='MEMUAT DATA';
+  const jobs=[
+    ['businesses','business_profiles','created_at'],
+    ['campaigns','ad_campaigns','created_at'],
+    ['packages','ad_packages','created_at'],
+    ['slots','ad_slots','created_at'],
+    ['adpayments','ad_payments','created_at'],
+    ['subscriptions','subscriptions','created_at'],
+    ['paymentlogs','payment_logs','created_at'],
+    ['users','ngebelusers','created_at'],
+    ['profiles','profiles','created_at'],
+    ['stats','ad_daily_stats','stat_date']
+  ];
+
+  await Promise.all(jobs.map(async ([key,tableName,order])=>{
+    state.data[key]=await readTable(tableName,order);
+  }));
+
+  state.lastLoaded=new Date();
+  $('connection-text').textContent='TERHUBUNG';
+  renderCurrentPage();
+}
+
+function dataWarning(tableName){
+  const message=state.errors[tableName];
+  return message
+    ? `<div class="error-box">Data ${esc(tableName)} tidak dapat dibaca. ${esc(message)}. Periksa kebijakan RLS.</div>`
+    : '';
+}
+
+/* =========================================================
+   5. NAVIGATION
+========================================================= */
+function showPage(page){
+  if(!PAGE_TITLES[page]) return;
+  state.page=page;
+  document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));
+  $('page-'+page).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.page===page);
+  });
+  $('top-title').textContent=PAGE_TITLES[page];
+  $('sidebar').classList.remove('open');
+  renderCurrentPage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderCurrentPage(){
+  const renderers={
+    dashboard:renderDashboard,
+    businesses:renderBusinesses,
+    campaigns:renderCampaigns,
+    packages:renderPackages,
+    slots:renderSlots,
+    adpayments:renderAdPayments,
+    subscriptions:renderSubscriptions,
+    paymentlogs:renderPaymentLogs,
+    users:renderUsers,
+    analytics:renderAnalytics,
+    settings:renderSettings
+  };
+  renderers[state.page]?.();
+}
+
+/* =========================================================
+   6. DASHBOARD
+========================================================= */
+function renderDashboard(){
+  const d=state.data;
+  const published=d.businesses.filter(x=>x.status==='published').length;
+  const pending=d.businesses.filter(x=>x.status==='pending').length;
+  const activeAds=d.campaigns.filter(x=>x.status==='active' || x.status==='published').length;
+  const pendingPayments=d.adpayments.filter(x=>x.status==='pending').length;
+  const totalRevenue=d.adpayments
+    .filter(x=>['paid','success','completed'].includes(String(x.status).toLowerCase()))
+    .reduce((sum,x)=>sum+Number(x.amount||0),0);
+  const activeSubs=d.subscriptions.filter(x=>x.status==='active').length;
+
+  const recentBusinesses=[...d.businesses].slice(0,5);
+  const recentCampaigns=[...d.campaigns].slice(0,5);
+
+  $('page-dashboard').innerHTML=
+    pageHead('Dashboard Ekosistem','Ringkasan operasional NGEBEL dari data Supabase.',
+      `<button class="btn btn-light" data-action="refresh">↻ Refresh Data</button>`) +
+    `<div class="grid metrics">
+      ${metric('Total Mitra',d.businesses.length,'🏪',`${published} usaha published`)}
+      ${metric('Pengguna',d.users.length,'♙','Akun pada ngebelusers')}
+      ${metric('Kampanye Iklan',d.campaigns.length,'◈',`${activeAds} kampanye aktif/published`)}
+      ${metric('Pendapatan Iklan',money(totalRevenue),'Rp','Akumulasi pembayaran berstatus paid/success/completed')}
+      ${metric('Menunggu Verifikasi',pending,'◷','Mitra berstatus pending')}
+      ${metric('Pembayaran Tertunda',pendingPayments,'▤','Pembayaran iklan pending')}
+      ${metric('Langganan Aktif',activeSubs,'▧','Data subscriptions')}
+      ${metric('Statistik Iklan',d.stats.length,'◫','Baris data harian')}
+    </div>
+    ${dataWarning('business_profiles')}${dataWarning('ad_campaigns')}${dataWarning('ad_payments')}
+    <div class="grid two-col">
+      ${panel('Mitra Terbaru','Lima data usaha terbaru',
+        table(['Nama Usaha','Kategori','Status','Verifikasi'],
+          recentBusinesses.map(b=>`<tr>
+            <td><strong>${esc(b.business_name)}</strong><div class="muted small">${esc(b.slug)}</div></td>
+            <td>${esc(b.category||'-')}</td><td>${statusBadge(b.status)}</td>
+            <td>${b.is_verified?'<span class="status green">Terverifikasi</span>':'<span class="status yellow">Belum</span>'}</td>
+          </tr>`).join('') || emptyRow(4)))}
+      ${panel('Kampanye Terbaru','Lima kampanye terbaru',
+        table(['Nama Kampanye','Status','Mulai'],
+          recentCampaigns.map(c=>`<tr>
+            <td><strong>${esc(c.title)}</strong></td>
+            <td>${statusBadge(c.status)}</td>
+            <td>${esc(c.start_date||'-')}</td>
+          </tr>`).join('') || emptyRow(3)))}
+    </div>
+    ${panel('Ringkasan Kesehatan Data','Status pembacaan tabel inti',
+      `<div class="activity-list">
+        ${['business_profiles','ad_campaigns','ad_packages','ad_slots','ad_payments','ngebelusers','subscriptions','payment_logs'].map(t=>`
+          <div class="activity"><div><strong>${esc(t)}</strong><small>Supabase public schema</small></div>
+          ${state.errors[t]?'<span class="status red">Gagal dibaca</span>':'<span class="status green">Terbaca</span>'}</div>`).join('')}
+      </div>`)}
+    <div class="notice">Angka pendapatan pada dashboard dihitung dari tabel <b>ad_payments</b> dengan status paid, success, atau completed. Ini bukan laporan akuntansi final. Cocokkan dengan bukti transaksi dan mutasi penyedia pembayaran.</div>`;
+}
+
+/* =========================================================
+   7. BUSINESS / MITRA
+========================================================= */
+function renderBusinesses(){
+  const rows=state.data.businesses.map(b=>`<tr>
+    <td><strong>${esc(b.business_name)}</strong><div class="muted small">${esc(b.slug)}</div></td>
+    <td>${esc(b.category||'-')}</td>
+    <td>${esc(b.address||'-')}</td>
+    <td>${esc(b.phone||b.whatsapp||'-')}</td>
+    <td>${statusBadge(b.status)}</td>
+    <td>${b.is_verified?'<span class="status green">Terverifikasi</span>':'<span class="status yellow">Belum</span>'}</td>
+    <td><button class="btn btn-light btn-sm" data-action="business-detail" data-id="${b.id}">Detail</button>
+    <button class="btn ${b.is_verified?'btn-warning':'btn-success'} btn-sm" data-action="verify-business" data-id="${b.id}" data-value="${!b.is_verified}">${b.is_verified?'Cabut Verifikasi':'Verifikasi'}</button></td>
+  </tr>`).join('');
+
+  $('page-businesses').innerHTML=
+    pageHead('Data Mitra','Kelola dan tinjau semua profil usaha yang terdaftar di NGEBEL.')+
+    dataWarning('business_profiles')+
+    panel('Direktori Mitra',`${state.data.businesses.length} usaha terdaftar`,
+      `<div class="toolbar"><input class="search" id="business-search" placeholder="Cari nama usaha, kategori, alamat...">
+       <select class="select" id="business-filter"><option value="">Semua status</option><option>pending</option><option>published</option><option>rejected</option></select></div>
+       <div id="business-table">${table(['Nama Usaha','Kategori','Alamat','Kontak','Status','Verifikasi','Aksi'],rows||emptyRow(7))}</div>`);
+  bindFilter('business-search','business-table',state.data.businesses,businessRow,
+    ()=>$('business-filter').value);
+}
+function businessRow(b){
+  return `<tr><td><strong>${esc(b.business_name)}</strong><div class="muted small">${esc(b.slug)}</div></td>
+  <td>${esc(b.category||'-')}</td><td>${esc(b.address||'-')}</td>
+  <td>${esc(b.phone||b.whatsapp||'-')}</td><td>${statusBadge(b.status)}</td>
+  <td>${b.is_verified?'<span class="status green">Terverifikasi</span>':'<span class="status yellow">Belum</span>'}</td>
+  <td><button class="btn btn-light btn-sm" data-action="business-detail" data-id="${b.id}">Detail</button>
+  <button class="btn ${b.is_verified?'btn-warning':'btn-success'} btn-sm" data-action="verify-business" data-id="${b.id}" data-value="${!b.is_verified}">${b.is_verified?'Cabut Verifikasi':'Verifikasi'}</button></td></tr>`;
+}
+
+/* =========================================================
+   8. CAMPAIGNS
+========================================================= */
+function renderCampaigns(){
+  const rows=state.data.campaigns.map(c=>{
+    const b=state.data.businesses.find(x=>x.id===c.business_id);
+    return `<tr>
+      <td><strong>${esc(c.title)}</strong><div class="muted small">${esc(c.id)}</div></td>
+      <td>${esc(b?.business_name||'Mitra tidak ditemukan')}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td>${esc(c.start_date||'-')} – ${esc(c.end_date||'-')}</td>
+      <td>${esc(c.target_url||'-')}</td>
+      <td><button class="btn btn-light btn-sm" data-action="campaign-detail" data-id="${c.id}">Detail</button>
+      <button class="btn btn-primary btn-sm" data-action="campaign-status" data-id="${c.id}">Ubah Status</button></td>
+    </tr>`;
+  }).join('');
+  $('page-campaigns').innerHTML=
+    pageHead('Manajemen Iklan','Pantau kampanye milik seluruh mitra dan kelola statusnya.')+
+    dataWarning('ad_campaigns')+
+    panel('Semua Kampanye',`${state.data.campaigns.length} kampanye tercatat`,
+      `<div class="toolbar"><input class="search" id="campaign-search" placeholder="Cari judul kampanye atau nama mitra...">
+      <select class="select" id="campaign-filter"><option value="">Semua status</option><option>pending</option><option>active</option><option>published</option><option>rejected</option><option>paused</option></select></div>
+      <div id="campaign-table">${table(['Kampanye','Mitra','Status','Periode','Tujuan','Aksi'],rows||emptyRow(6))}</div>`);
+  bindFilter('campaign-search','campaign-table',state.data.campaigns,campaignRow,()=>$('campaign-filter').value);
+}
+function campaignRow(c){
+  const b=state.data.businesses.find(x=>x.id===c.business_id);
+  return `<tr><td><strong>${esc(c.title)}</strong><div class="muted small">${esc(c.id)}</div></td>
+  <td>${esc(b?.business_name||'Mitra tidak ditemukan')}</td><td>${statusBadge(c.status)}</td>
+  <td>${esc(c.start_date||'-')} – ${esc(c.end_date||'-')}</td><td>${esc(c.target_url||'-')}</td>
+  <td><button class="btn btn-light btn-sm" data-action="campaign-detail" data-id="${c.id}">Detail</button>
+  <button class="btn btn-primary btn-sm" data-action="campaign-status" data-id="${c.id}">Ubah Status</button></td></tr>`;
+}
+
+/* =========================================================
+   9. PACKAGES
+========================================================= */
+function renderPackages(){
+  const rows=state.data.packages.map(p=>`<tr>
+    <td><strong>${esc(p.name)}</strong><div class="muted small">${esc(p.description||'')}</div></td>
+    <td>${Number(p.duration_days)} hari</td><td>${money(p.price)}</td>
+    <td>${p.is_active?'<span class="status green">Aktif</span>':'<span class="status red">Nonaktif</span>'}</td>
+    <td><button class="btn btn-light btn-sm" data-action="edit-package" data-id="${p.id}">Edit</button>
+    <button class="btn ${p.is_active?'btn-warning':'btn-success'} btn-sm" data-action="toggle-package" data-id="${p.id}" data-value="${!p.is_active}">${p.is_active?'Nonaktifkan':'Aktifkan'}</button></td>
+  </tr>`).join('');
+  $('page-packages').innerHTML=
+    pageHead('Paket Iklan','Atur nama paket, durasi, harga, dan ketersediaan untuk mitra.',
+      `<button class="btn btn-primary" data-action="new-package">＋ Tambah Paket</button>`)+
+    dataWarning('ad_packages')+
+    panel('Daftar Paket',`${state.data.packages.length} paket`,
+      table(['Paket','Durasi','Harga','Status','Aksi'],rows||emptyRow(5)));
+}
+
+/* =========================================================
+   10. AD SLOTS
+========================================================= */
+function renderSlots(){
+  const rows=state.data.slots.map(s=>`<tr>
+    <td><strong>${esc(s.name)}</strong><div class="muted small">${esc(s.description||'')}</div></td>
+    <td>${esc(s.placement)}</td>
+    <td>${s.is_active?'<span class="status green">Aktif</span>':'<span class="status red">Nonaktif</span>'}</td>
+    <td><button class="btn btn-light btn-sm" data-action="edit-slot" data-id="${s.id}">Edit</button>
+    <button class="btn ${s.is_active?'btn-warning':'btn-success'} btn-sm" data-action="toggle-slot" data-id="${s.id}" data-value="${!s.is_active}">${s.is_active?'Nonaktifkan':'Aktifkan'}</button></td>
+  </tr>`).join('');
+  $('page-slots').innerHTML=
+    pageHead('Slot Iklan','Kelola lokasi penempatan iklan di platform NGEBEL.',
+      `<button class="btn btn-primary" data-action="new-slot">＋ Tambah Slot</button>`)+
+    dataWarning('ad_slots')+
+    panel('Daftar Slot',`${state.data.slots.length} slot`,
+      table(['Nama Slot','Penempatan','Status','Aksi'],rows||emptyRow(4)));
+}
+
+/* =========================================================
+   11. PAYMENTS
+========================================================= */
+function renderAdPayments(){
+  const rows=state.data.adpayments.map(p=>{
+    const c=state.data.campaigns.find(x=>x.id===p.campaign_id);
+    const b=state.data.businesses.find(x=>x.id===c?.business_id);
+    return `<tr><td>${esc(p.id)}</td><td>${esc(c?.title||p.campaign_id)}</td>
+      <td>${esc(b?.business_name||'-')}</td><td><strong>${money(p.amount)}</strong></td>
+      <td>${esc(p.payment_method||'-')}</td><td>${statusBadge(p.status)}</td>
+      <td>${p.proof_url?`<a target="_blank" rel="noopener" href="${esc(p.proof_url)}">Lihat bukti ↗</a>`:'-'}</td>
+      <td>${date(p.created_at)}</td></tr>`;
+  }).join('');
+  $('page-adpayments').innerHTML=
+    pageHead('Pembayaran Iklan','Pantau nominal, metode, bukti, dan status pembayaran iklan.')+
+    dataWarning('ad_payments')+
+    panel('Riwayat Pembayaran Iklan',`${state.data.adpayments.length} transaksi`,
+      `<div class="toolbar"><input class="search" id="adpayment-search" placeholder="Cari ID, kampanye, mitra...">
+      <select class="select" id="adpayment-filter"><option value="">Semua status</option><option>pending</option><option>paid</option><option>success</option><option>failed</option></select></div>
+      <div id="adpayment-table">${table(['ID','Kampanye','Mitra','Nominal','Metode','Status','Bukti','Dibuat'],rows||emptyRow(8))}</div>`);
+  bindFilter('adpayment-search','adpayment-table',state.data.adpayments,adPaymentRow,()=>$('adpayment-filter').value);
+}
+function adPaymentRow(p){
+  const c=state.data.campaigns.find(x=>x.id===p.campaign_id);
+  const b=state.data.businesses.find(x=>x.id===c?.business_id);
+  return `<tr><td>${esc(p.id)}</td><td>${esc(c?.title||p.campaign_id)}</td><td>${esc(b?.business_name||'-')}</td>
+  <td><strong>${money(p.amount)}</strong></td><td>${esc(p.payment_method||'-')}</td><td>${statusBadge(p.status)}</td>
+  <td>${p.proof_url?`<a target="_blank" rel="noopener" href="${esc(p.proof_url)}">Lihat bukti ↗</a>`:'-'}</td><td>${date(p.created_at)}</td></tr>`;
+}
+function renderSubscriptions(){
+  const rows=state.data.subscriptions.map(s=>`<tr>
+    <td>${esc(s.id)}</td><td>${esc(s.user_id)}</td><td>${statusBadge(s.status)}</td>
+    <td>${date(s.created_at)}</td><td>${esc(s.updated_at?date(s.updated_at):'-')}</td>
+  </tr>`).join('');
+  $('page-subscriptions').innerHTML=
+    pageHead('Langganan','Data subscription yang tersedia di tabel subscriptions.')+
+    dataWarning('subscriptions')+
+    panel('Daftar Langganan',`${state.data.subscriptions.length} data`,
+      table(['ID','User ID','Status','Dibuat','Diperbarui'],rows||emptyRow(5)))+
+    `<div class="notice">Tabel subscriptions memiliki kolom tambahan yang belum dipetakan pada pemeriksaan skema awal. Halaman ini menampilkan kolom inti yang telah dikonfirmasi dan tidak mengubah status langganan secara otomatis.</div>`;
+}
+function renderPaymentLogs(){
+  const rows=state.data.paymentlogs.map(p=>`<tr>
+    <td>${esc(p.id)}</td><td>${esc(p.user_id)}</td><td>${esc(p.provider||'-')}</td>
+    <td>${esc(p.provider_transaction_id||'-')}</td><td>${money(p.amount)} ${esc(p.currency||'')}</td>
+    <td>${statusBadge(p.status)}</td><td>${date(p.created_at)}</td>
+  </tr>`).join('');
+  $('page-paymentlogs').innerHTML=
+    pageHead('Log Pembayaran','Riwayat log transaksi dari payment provider.')+
+    dataWarning('payment_logs')+
+    panel('Log Pembayaran',`${state.data.paymentlogs.length} log`,
+      table(['ID','User ID','Provider','ID Transaksi','Nominal','Status','Dibuat'],rows||emptyRow(7)))+
+    `<div class="notice">Data raw_data dari payment provider tidak ditampilkan pada tabel agar informasi teknis dan payload transaksi tidak tersebar di antarmuka umum.</div>`;
+}
+
+/* =========================================================
+   12. USERS
+========================================================= */
+function renderUsers(){
+  const rows=state.data.users.map(u=>`<tr>
+    <td><strong>${esc(u.full_name||'-')}</strong><div class="muted small">${esc(u.id)}</div></td>
+    <td>${esc(u.email||'-')}</td><td>${esc(u.phone||'-')}</td>
+    <td>${statusBadge(u.role)}</td><td>${date(u.created_at)}</td>
+    <td><button class="btn btn-light btn-sm" data-action="edit-user" data-id="${u.id}">Edit Profil</button></td>
+  </tr>`).join('');
+  $('page-users').innerHTML=
+    pageHead('Manajemen Pengguna','Daftar profil pengguna NGEBEL yang tersimpan di ngebelusers.')+
+    dataWarning('ngebelusers')+
+    panel('Semua Pengguna',`${state.data.users.length} profil`,
+      `<div class="toolbar"><input class="search" id="user-search" placeholder="Cari nama, email, telepon, UUID...">
+      <select class="select" id="user-filter"><option value="">Semua role</option><option>customer</option><option>partner</option><option>admin</option></select></div>
+      <div id="user-table">${table(['Nama / ID','Email','Telepon','Role','Terdaftar','Aksi'],rows||emptyRow(6))}</div>`) +
+    `<div class="notice">Pengubahan role tidak disediakan dari halaman ini. Role admin dikelola melalui tabel admin_roles dan role profil dilindungi oleh aturan database. Ini mencegah pengguna menaikkan hak aksesnya sendiri.</div>`;
+  bindFilter('user-search','user-table',state.data.users,userRow,()=>$('user-filter').value);
+}
+function userRow(u){
+  return `<tr><td><strong>${esc(u.full_name||'-')}</strong><div class="muted small">${esc(u.id)}</div></td>
+  <td>${esc(u.email||'-')}</td><td>${esc(u.phone||'-')}</td><td>${statusBadge(u.role)}</td>
+  <td>${date(u.created_at)}</td><td><button class="btn btn-light btn-sm" data-action="edit-user" data-id="${u.id}">Edit Profil</button></td></tr>`;
+}
+
+/* =========================================================
+   13. ANALYTICS
+========================================================= */
+function renderAnalytics(){
+  const stats=state.data.stats;
+  const impressions=stats.reduce((n,x)=>n+Number(x.impressions||0),0);
+  const clicks=stats.reduce((n,x)=>n+Number(x.clicks||0),0);
+  const ctr=impressions?((clicks/impressions)*100).toFixed(2):'0.00';
+  const byCampaign={};
+  stats.forEach(s=>{
+    byCampaign[s.campaign_id]??={impressions:0,clicks:0};
+    byCampaign[s.campaign_id].impressions+=Number(s.impressions||0);
+    byCampaign[s.campaign_id].clicks+=Number(s.clicks||0);
+  });
+  const top=Object.entries(byCampaign).sort((a,b)=>b[1].impressions-a[1].impressions).slice(0,8);
+  const max=Math.max(1,...top.map(x=>x[1].impressions));
+  const bars=top.map(([id,v])=>{
+    const c=state.data.campaigns.find(x=>x.id===id);
+    return `<div class="bar-row"><div title="${esc(c?.title||id)}">${esc((c?.title||id).slice(0,16))}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v.impressions/max)*100}%"></div></div>
+      <strong>${v.impressions}</strong></div>`;
+  }).join('');
+  $('page-analytics').innerHTML=
+    pageHead('Analitik Ekosistem','Ringkasan performa iklan berdasarkan ad_daily_stats.')+
+    dataWarning('ad_daily_stats')+
+    `<div class="grid metrics">
+      ${metric('Impresi',impressions.toLocaleString('id-ID'),'◉','Total data impresi')}
+      ${metric('Klik',clicks.toLocaleString('id-ID'),'↗','Total klik iklan')}
+      ${metric('CTR',ctr+'%','％','Klik dibagi impresi')}
+      ${metric('Kampanye Terukur',Object.keys(byCampaign).length,'◈','Kampanye yang memiliki statistik')}
+    </div>`+
+    panel('Performa Kampanye','Impresi berdasarkan data harian',
+      bars||'<div class="empty">Belum ada statistik iklan.</div>')+
+    panel('Catatan Analitik','Sumber dan batasan data',
+      `<div class="notice">Analitik ini menjumlahkan seluruh baris pada ad_daily_stats yang dapat dibaca administrator. Data hanya akan akurat jika sistem pencatatan impresi dan klik memang mengirimkan data ke tabel tersebut. Belum ada data pengunjung website atau analitik wisata pada skema yang telah diperiksa.</div>`);
+}
+
+/* =========================================================
+   14. SETTINGS
+========================================================= */
+function renderSettings(){
+  $('page-settings').innerHTML=
+    pageHead('Pengaturan Admin','Informasi akun, koneksi, dan keamanan akses.')+
+    `<div class="grid two-col">
+      ${panel('Akun Administrator','Informasi sesi login',
+        `<div class="activity-list">
+          <div class="activity"><div><strong>Email</strong><small>${esc(state.user?.email||'-')}</small></div></div>
+          <div class="activity"><div><strong>User UUID</strong><small class="mono">${esc(state.user?.id||'-')}</small></div></div>
+          <div class="activity"><div><strong>Role</strong><small>${esc(state.role||'-')}</small></div></div>
+          <div class="activity"><div><strong>Login</strong><small>${date(state.user?.last_sign_in_at)}</small></div></div>
+        </div>`) }
+      ${panel('Koneksi Supabase','Konfigurasi aplikasi',
+        `<div class="activity-list">
+          <div class="activity"><div><strong>Project URL</strong><small>${esc(SUPABASE_URL)}</small></div><span class="status green">Configured</span></div>
+          <div class="activity"><div><strong>Client key</strong><small>Publishable key</small></div><span class="status green">Frontend</span></div>
+          <div class="activity"><div><strong>RLS</strong><small>Perlindungan tabel aktif sesuai konfigurasi database</small></div><span class="status blue">Database</span></div>
+          <div class="activity"><div><strong>Data terakhir dimuat</strong><small>${date(state.lastLoaded)}</small></div></div>
+        </div>`) }
+    </div>
+    <div class="notice"><b>Keamanan:</b> jangan pernah menaruh service_role key di file HTML, JavaScript frontend, GitHub publik, atau browser. Pengaturan akses admin wajib ditegakkan oleh RLS dan fungsi database, bukan hanya menyembunyikan menu.</div>
+    <div class="panel"><div class="panel-head"><div><div class="panel-title">Aksi Sesi</div><div class="panel-desc">Kelola sesi administrator.</div></div></div>
+      <button class="btn btn-danger" id="settings-logout">Keluar dari akun</button>
+    </div>`;
+  $('settings-logout').addEventListener('click',logout);
+}
+
+/* =========================================================
+   15. SEARCH / FILTER
+========================================================= */
+function bindFilter(inputId,containerId,data,rowRenderer,getStatus=()=> ''){
+  const input=$(inputId);
+  if(!input)return;
+  const run=()=>{
+    const q=input.value.toLowerCase().trim();
+    const status=(getStatus?.()||'').toLowerCase();
+    const filtered=data.filter(item=>{
+      const text=Object.values(item).join(' ').toLowerCase();
+      return text.includes(q) && (!status || String(item.status||'').toLowerCase()===status);
+    });
+    const container=$(containerId);
+    const tableEl=container.querySelector('tbody');
+    if(tableEl) tableEl.innerHTML=filtered.map(rowRenderer).join('')||emptyRow(container.querySelectorAll('th').length,'Tidak ada hasil pencarian');
+  };
+  input.addEventListener('input',run);
+  const filterId=inputId.replace('-search','-filter');
+  if($(filterId)) $(filterId).addEventListener('change',run);
+}
+
+/* =========================================================
+   16. MODAL
+========================================================= */
+function openModal(title,html,onSave){
+  $('modal-title').textContent=title;
+  $('modal-content').innerHTML=html;
+  $('modal-backdrop').classList.add('open');
+  state.modalSave=onSave;
+}
+function closeModal(){
+  $('modal-backdrop').classList.remove('open');
+  $('modal-content').innerHTML='';
+  state.modalSave=null;
+}
+function field(label,name,value='',type='text',required=true){
+  return `<div class="form-group"><label>${label}</label><input class="field" name="${name}" type="${type}" value="${esc(value)}" ${required?'required':''}></div>`;
+}
+function formValue(name){
+  return $('modal-content').querySelector(`[name="${name}"]`)?.value ?? '';
+}
+
+/* =========================================================
+   17. DATABASE ACTIONS
+========================================================= */
+async function updateRow(tableName,id,values){
+  const {error}=await sb.from(tableName).update(values).eq('id',id);
+  if(error) throw error;
+  toast('Data berhasil diperbarui','success');
+  await loadAll();
+}
+async function insertRow(tableName,values){
+  const {error}=await sb.from(tableName).insert(values);
+  if(error) throw error;
+  toast('Data berhasil ditambahkan','success');
+  await loadAll();
+}
+async function deleteRow(tableName,id){
+  if(!confirm('Yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.'))return;
+  const {error}=await sb.from(tableName).delete().eq('id',id);
+  if(error) throw error;
+  toast('Data berhasil dihapus','success');
+  await loadAll();
+}
+
+async function verifyBusiness(id,value){
+  try{
+    await updateRow('business_profiles',id,{is_verified:value});
+  }catch(e){showError('business',e.message)}
+}
+function businessDetail(id){
+  const b=state.data.businesses.find(x=>x.id===id);
+  if(!b)return;
+  openModal('Detail Mitra',`
+    <div class="form-grid">
+      ${field('Nama Usaha','business_name',b.business_name)}
+      ${field('Slug','slug',b.slug)}
+      ${field('Kategori','category',b.category||'', 'text',false)}
+      ${field('Telepon','phone',b.phone||'', 'text',false)}
+      ${field('WhatsApp','whatsapp',b.whatsapp||'', 'text',false)}
+      ${field('Alamat','address',b.address||'', 'text',false)}
+      <div class="form-group full"><label>Status Usaha</label><input class="field" name="status" value="${esc(b.status)}"></div>
+      <div class="form-group full"><label>Deskripsi</label><textarea class="field" name="description">${esc(b.description||'')}</textarea></div>
+    </div>
+    <p class="muted small" style="margin-top:12px">Pemilik UUID: ${esc(b.owner_id)}</p>`,
+    async()=>{
+      const values={
+        business_name:formValue('business_name').trim(),
+        slug:formValue('slug').trim(),
+        category:formValue('category').trim()||null,
+        phone:formValue('phone').trim()||null,
+        whatsapp:formValue('whatsapp').trim()||null,
+        address:formValue('address').trim()||null,
+        status:formValue('status').trim(),
+        description:formValue('description').trim()||null
+      };
+      if(!values.business_name||!values.slug||!values.status)throw new Error('Nama, slug, dan status wajib diisi.');
+      await updateRow('business_profiles',id,values);
+      closeModal();
+    });
+}
+function campaignDetail(id){
+  const c=state.data.campaigns.find(x=>x.id===id);
+  if(!c)return;
+  openModal('Detail Kampanye',`
+    <div class="form-grid">
+      <div class="form-group full"><label>Judul</label><input class="field" name="title" value="${esc(c.title)}"></div>
+      <div class="form-group full"><label>Deskripsi</label><textarea class="field" name="description">${esc(c.description||'')}</textarea></div>
+      <div class="form-group full"><label>URL Gambar</label><input class="field" name="image_url" value="${esc(c.image_url||'')}"></div>
+      <div class="form-group full"><label>URL Tujuan</label><input class="field" name="target_url" value="${esc(c.target_url||'')}"></div>
+      ${field('Tanggal mulai','start_date',c.start_date||'','date',false)}
+      ${field('Tanggal selesai','end_date',c.end_date||'','date',false)}
+      ${field('Status','status',c.status)}
+    </div>`,
+    async()=>{
+      const values={
+        title:formValue('title').trim(),
+        description:formValue('description').trim()||null,
+        image_url:formValue('image_url').trim()||null,
+        target_url:formValue('target_url').trim()||null,
+        start_date:formValue('start_date')||null,
+        end_date:formValue('end_date')||null,
+        status:formValue('status').trim()
+      };
+      if(!values.title||!values.status)throw new Error('Judul dan status wajib diisi.');
+      await updateRow('ad_campaigns',id,values);
+      closeModal();
+    });
+}
+function changeCampaignStatus(id){
+  const c=state.data.campaigns.find(x=>x.id===id);
+  if(!c)return;
+  openModal('Ubah Status Kampanye',`
+    <div class="form-group"><label>Status kampanye</label>
+    <input class="field" name="status" value="${esc(c.status)}" placeholder="Isi status sesuai aturan aplikasi"></div>
+    <p class="muted small">Status disimpan sesuai teks yang dimasukkan. Pastikan nilai sesuai aturan bisnis NGEBEL.</p>`,
+    async()=>{
+      const status=formValue('status').trim();
+      if(!status)throw new Error('Status tidak boleh kosong.');
+      await updateRow('ad_campaigns',id,{status});
+      closeModal();
+    });
+}
+function editPackage(id){
+  const p=state.data.packages.find(x=>x.id===id);
+  if(!p)return;
+  openModal('Edit Paket Iklan',`
+    <div class="form-grid">
+      <div class="form-group full"><label>Nama paket</label><input class="field" name="name" value="${esc(p.name)}" required></div>
+      <div class="form-group full"><label>Deskripsi</label><textarea class="field" name="description">${esc(p.description||'')}</textarea></div>
+      ${field('Durasi (hari)','duration_days',p.duration_days,'number')}
+      ${field('Harga (Rupiah)','price',p.price,'number')}
+      <div class="form-group full"><label><input type="checkbox" name="is_active" ${p.is_active?'checked':''}> Paket aktif</label></div>
+    </div>`,
+    async()=>{
+      const name=formValue('name').trim();
+      const duration_days=Number(formValue('duration_days'));
+      const price=Number(formValue('price'));
+      if(!name||duration_days<1||price<0)throw new Error('Periksa nama, durasi, dan harga.');
+      await updateRow('ad_packages',id,{
+        name,description:formValue('description').trim()||null,
+        duration_days,price,
+        is_active:$('modal-content').querySelector('[name="is_active"]').checked
+      });
+      closeModal();
+    });
+}
+function newPackage(){
+  openModal('Tambah Paket Iklan',`
+    <div class="form-grid">
+      <div class="form-group full"><label>Nama paket</label><input class="field" name="name" required></div>
+      <div class="form-group full"><label>Deskripsi</label><textarea class="field" name="description"></textarea></div>
+      ${field('Durasi (hari)','duration_days','30','number')}
+      ${field('Harga (Rupiah)','price','0','number')}
+      <div class="form-group full"><label><input type="checkbox" name="is_active" checked> Paket aktif</label></div>
+    </div>`,
+    async()=>{
+      const name=formValue('name').trim();
+      const duration_days=Number(formValue('duration_days'));
+      const price=Number(formValue('price'));
+      if(!name||duration_days<1||price<0)throw new Error('Periksa nama, durasi, dan harga.');
+      await insertRow('ad_packages',{
+        name,description:formValue('description').trim()||null,
+        duration_days,price,
+        is_active:$('modal-content').querySelector('[name="is_active"]').checked
+      });
+      closeModal();
+    });
+}
+function editSlot(id){
+  const s=state.data.slots.find(x=>x.id===id);
+  if(!s)return;
+  openModal('Edit Slot Iklan',`
+    <div class="form-grid">
+      <div class="form-group full"><label>Nama slot</label><input class="field" name="name" value="${esc(s.name)}"></div>
+      <div class="form-group full"><label>Penempatan</label><input class="field" name="placement" value="${esc(s.placement)}"></div>
+      <div class="form-group full"><label>Deskripsi</label><textarea class="field" name="description">${esc(s.description||'')}</textarea></div>
+      <div class="form-group full"><label><input type="checkbox" name="is_active" ${s.is_active?'checked':''}> Slot aktif</label></div>
+    </div>`,
+    async()=>{
+      const name=formValue('name').trim(),placement=formValue('placement').trim();
+      if(!name||!placement)throw new Error('Nama dan penempatan wajib diisi.');
+      await updateRow('ad_slots',id,{
+        name,placement,description:formValue('description').trim()||null,
+        is_active:$('modal-content').querySelector('[name="is_active"]').checked
+      });
+      closeModal();
+    });
+}
+function newSlot(){
+  openModal('Tambah Slot Iklan',`
+    <div class="form-grid">
+      <div class="form-group full"><label>Nama slot</label><input class="field" name="name" required></div>
+      <div class="form-group full"><label>Penempatan</label><input class="field" name="placement" placeholder="Contoh: homepage_banner" required></div>
+      <div class="form-group full"><label>Deskripsi</label><textarea class="field" name="description"></textarea></div>
+      <div class="form-group full"><label><input type="checkbox" name="is_active" checked> Slot aktif</label></div>
+    </div>`,
+    async()=>{
+      const name=formValue('name').trim(),placement=formValue('placement').trim();
+      if(!name||!placement)throw new Error('Nama dan penempatan wajib diisi.');
+      await insertRow('ad_slots',{
+        name,placement,description:formValue('description').trim()||null,
+        is_active:$('modal-content').querySelector('[name="is_active"]').checked
+      });
+      closeModal();
+    });
+}
+function editUser(id){
+  const u=state.data.users.find(x=>x.id===id);
+  if(!u)return;
+  openModal('Edit Profil Pengguna',`
+    <div class="form-grid">
+      <div class="form-group full"><label>Nama lengkap</label><input class="field" name="full_name" value="${esc(u.full_name||'')}"></div>
+      <div class="form-group full"><label>Email profil</label><input class="field" value="${esc(u.email||'')}" disabled></div>
+      <div class="form-group full"><label>Nomor telepon</label><input class="field" name="phone" value="${esc(u.phone||'')}"></div>
+      <div class="form-group full"><label>Role (tidak dapat diubah dari halaman ini)</label><input class="field" value="${esc(u.role)}" disabled></div>
+    </div>
+    <p class="muted small" style="margin-top:10px">UUID: ${esc(u.id)}</p>`,
+    async()=>{
+      await updateRow('ngebelusers',id,{
+        full_name:formValue('full_name').trim()||null,
+        phone:formValue('phone').trim()||null
+      });
+      closeModal();
+    });
+}
+
+/* =========================================================
+   18. CLICK HANDLERS
+========================================================= */
+document.addEventListener('click',async event=>{
+  const nav=event.target.closest('[data-page]');
+  if(nav){showPage(nav.dataset.page);return}
+
+  const action=event.target.closest('[data-action]');
+  if(!action)return;
+  const {action:act,id,value}=action.dataset;
+
+  try{
+    switch(act){
+      case 'refresh': await loadAll(); toast('Data diperbarui','success'); break;
+      case 'business-detail': businessDetail(id); break;
+      case 'verify-business': await verifyBusiness(id,value==='true'); break;
+      case 'campaign-detail': campaignDetail(id); break;
+      case 'campaign-status': changeCampaignStatus(id); break;
+      case 'new-package': newPackage(); break;
+      case 'edit-package': editPackage(id); break;
+      case 'toggle-package': await updateRow('ad_packages',id,{is_active:value==='true'}); break;
+      case 'new-slot': newSlot(); break;
+      case 'edit-slot': editSlot(id); break;
+      case 'toggle-slot': await updateRow('ad_slots',id,{is_active:value==='true'}); break;
+      case 'edit-user': editUser(id); break;
+    }
+  }catch(error){
+    console.error(error);
+    toast(error.message||'Operasi gagal','error');
+  }
+});
+
+$('modal-save').addEventListener('click',async()=>{
+  if(!state.modalSave)return;
+  const btn=$('modal-save');
+  btn.disabled=true;btn.textContent='Menyimpan...';
+  try{await state.modalSave()}
+  catch(error){toast(error.message||'Gagal menyimpan','error')}
+  finally{btn.disabled=false;btn.textContent='Simpan'}
+});
+$('modal-close').addEventListener('click',closeModal);
+$('modal-cancel').addEventListener('click',closeModal);
+$('modal-backdrop').addEventListener('click',e=>{
+  if(e.target===$('modal-backdrop'))closeModal();
+});
+$('mobile-menu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+$('refresh-btn').addEventListener('click',async()=>{
+  await loadAll();toast('Data diperbarui','success');
+});
+$('logout-btn').addEventListener('click',logout);
+
+async function logout(){
+  if(!confirm('Keluar dari akun administrator?'))return;
+  const {error}=await sb.auth.signOut();
+  if(error){toast(error.message,'error');return}
+  location.replace('/login.html');
+}
+
+/* =========================================================
+   19. AUTH SESSION LISTENER
+========================================================= */
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT') location.replace('/login.html');
+});
+
+/* =========================================================
+   20. START
+========================================================= */
+document.addEventListener('DOMContentLoaded',boot);
+
+})();
+</script>
+</body>
+</html>
