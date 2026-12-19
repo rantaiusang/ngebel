@@ -2,322 +2,543 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0f766e">
-  <meta name="description" content="Masuk ke Ngebel Smart Tourism untuk mengakses layanan dan dashboard.">
-  <title>Masuk | Ngebel Smart Tourism</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b2e">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Masuk Sistem | NGEBEL</title>
+
+  <meta name="description" content="Masuk ke ekosistem digital NGEBEL.">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
-      --primary:#0f766e; --primary-light:#14b8a6; --primary-dark:#0d5f58;
-      --bg:#f4f8f8; --ink:#1e293b; --muted:#64748b;
-      --line:#e2e8f0; --radius:24px;
-      --shadow:0 18px 55px rgba(15, 40, 55, .09);
+      --navy: #071b2e;
+      --navy-light: #102d46;
+      --green: #12a878;
+      --green-light: #e8f8f1;
+      --text: #172b3d;
+      --muted: #718096;
+      --line: #e5edf2;
+      --white: #ffffff;
     }
-    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      min-height:100vh; display:flex; flex-direction:column;
-      background:radial-gradient(circle at 80% 10%, rgba(20,184,166,.10), transparent 30%), var(--bg);
-      color:var(--ink); font-family:'Plus Jakarta Sans',sans-serif; line-height:1.6;
+      min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(18,168,120,.18), transparent 32%),
+        radial-gradient(circle at 90% 85%, rgba(33,112,157,.20), transparent 35%),
+        var(--navy);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
     }
-    h1,h2,h3 { font-family:'Outfit',sans-serif; letter-spacing:-.025em; }
-    a { color:inherit; text-decoration:none; }
-    .topbar {
-      height:70px; display:flex; align-items:center;
-      background:rgba(255,255,255,.88); backdrop-filter:blur(14px);
-      border-bottom:1px solid rgba(15,23,42,.06);
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 440px;
     }
-    .nav { width:min(1120px,100%); padding:0 22px; margin:auto; display:flex; align-items:center; justify-content:space-between; }
-    .back {
-      display:inline-flex; align-items:center; gap:9px; padding:9px 15px;
-      border:1px solid var(--line); border-radius:30px; background:white;
-      color:var(--muted); font-size:.9rem; font-weight:700; cursor:pointer;
-      transition:.2s;
+
+    .brand {
+      text-align: center;
+      color: white;
+      margin-bottom: 25px;
     }
-    .back:hover { color:white; background:var(--primary); border-color:var(--primary); }
-    .brand { color:var(--primary); font-family:'Outfit',sans-serif; font-size:1.05rem; font-weight:800; letter-spacing:.02em; }
-    main { width:min(1120px,100%); margin:auto; padding:44px 22px 64px; }
-    .hero { text-align:center; margin:8px auto 34px; }
-    .eyebrow {
-      display:inline-flex; align-items:center; gap:8px; margin-bottom:14px;
-      padding:7px 12px; border-radius:30px; background:#e5f5f2;
-      color:var(--primary-dark); font-size:.76rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+
+    .brand-logo {
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #16b985, #087c61);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 29px;
+      font-weight: 900;
+      color: white;
+      box-shadow: 0 12px 35px rgba(18,168,120,.25);
+      margin-bottom: 13px;
     }
-    .eyebrow:before { content:""; width:7px; height:7px; border-radius:50%; background:var(--primary-light); }
-    .hero h1 { color:var(--primary-dark); font-size:clamp(2rem,5vw,2.8rem); line-height:1.12; margin-bottom:12px; }
-    .hero p { max-width:540px; margin:auto; color:var(--muted); }
-    .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.9fr); gap:28px; align-items:stretch; }
-    .login-card,.info-card { border-radius:var(--radius); box-shadow:var(--shadow); }
-    .login-card { padding:clamp(26px,4vw,42px); background:white; border:1px solid rgba(15,23,42,.05); text-align:center; }
-    .card-icon {
-      width:58px; height:58px; display:grid; place-items:center; margin:0 auto 18px;
-      border-radius:18px; color:var(--primary); background:#e8f7f4;
+
+    .brand h1 {
+      font-size: 27px;
+      letter-spacing: 3px;
+      font-weight: 850;
     }
-    .login-card h2 { color:var(--primary-dark); font-size:1.55rem; margin-bottom:7px; }
-    .subtext { color:var(--muted); font-size:.9rem; margin-bottom:26px; }
-    .google-btn {
-      width:100%; min-height:58px; display:flex; justify-content:center; align-items:center; gap:12px;
-      padding:14px 18px; border:1px solid #dbe3e8; border-radius:15px;
-      background:#fff; color:var(--ink); font:700 .96rem 'Plus Jakarta Sans',sans-serif;
-      cursor:pointer; box-shadow:0 5px 14px rgba(15,23,42,.04); transition:.2s;
+
+    .brand p {
+      color: #b7c9d7;
+      font-size: 13px;
+      margin-top: 7px;
     }
-    .google-btn:hover:not(:disabled) { border-color:var(--primary-light); transform:translateY(-2px); box-shadow:0 10px 22px rgba(15,118,110,.10); }
-    .google-btn:disabled { opacity:.65; cursor:wait; }
-    .google-btn svg { width:22px; height:22px; flex:none; }
-    .helper { margin:20px 0 0; color:var(--muted); font-size:.82rem; }
-    .secure-note { display:flex; justify-content:center; align-items:center; gap:7px; margin-top:24px; color:#718096; font-size:.76rem; }
-    .info-card {
-      padding:38px 34px; color:white; text-align:left;
-      background:linear-gradient(145deg,#0f766e,#0b5551);
-      position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:center;
+
+    .login-card {
+      background: white;
+      border-radius: 23px;
+      padding: 35px 30px;
+      box-shadow: 0 25px 80px rgba(0,0,0,.25);
     }
-    .info-card:after {
-      content:""; position:absolute; width:260px; height:260px; right:-100px; top:-110px;
-      border:1px solid rgba(255,255,255,.14); border-radius:50%;
-      box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);
+
+    .card-heading {
+      text-align: center;
+      margin-bottom: 28px;
     }
-    .mountain { font-size:3.7rem; margin-bottom:18px; position:relative; z-index:1; }
-    .info-card h2 { font-size:1.85rem; margin-bottom:10px; position:relative; z-index:1; }
-    .info-card>p { color:rgba(255,255,255,.78); margin-bottom:25px; max-width:390px; font-size:.94rem; position:relative; z-index:1; }
-    .features { list-style:none; display:grid; gap:13px; padding:20px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.08); border-radius:17px; position:relative; z-index:1; }
-    .features li { display:flex; gap:11px; align-items:center; font-size:.88rem; font-weight:600; }
-    .check { width:21px; height:21px; flex:none; display:grid; place-items:center; color:#fbbf24; }
-    .toast {
-      position:fixed; z-index:20; top:18px; left:50%; transform:translate(-50%,-12px);
-      width:max-content; max-width:calc(100% - 32px); padding:12px 18px;
-      border-radius:12px; background:#172b35; color:white; font-size:.86rem;
-      box-shadow:0 12px 30px rgba(0,0,0,.18); opacity:0; pointer-events:none; transition:.25s;
+
+    .card-heading h2 {
+      color: var(--text);
+      font-size: 23px;
+      font-weight: 800;
     }
-    .toast.show { opacity:1; transform:translate(-50%,0); }
-    .spinner { width:18px; height:18px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .7s linear infinite; }
-    @keyframes spin { to { transform:rotate(360deg); } }
-    @media(max-width:760px) {
-      main { padding:30px 18px 44px; }
-      .hero { margin-bottom:25px; }
-      .grid { grid-template-columns:1fr; }
-      .info-card { display:none; }
-      .login-card { padding:30px 23px; }
-      .brand { font-size:.95rem; }
+
+    .card-heading p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 9px;
     }
-    @media(prefers-reduced-motion:reduce) { *,*:before,*:after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+
+    .google-button {
+      width: 100%;
+      min-height: 54px;
+      border: 1px solid #dce5eb;
+      border-radius: 12px;
+      background: white;
+      color: #263746;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .google-button:hover {
+      border-color: #a8bac7;
+      background: #f8fafb;
+      transform: translateY(-1px);
+    }
+
+    .google-button:disabled {
+      opacity: .6;
+      cursor: wait;
+      transform: none;
+    }
+
+    .google-icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 25px 0;
+      color: #9aa9b5;
+      font-size: 11px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .secure-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 13px;
+      background: #f4f8fa;
+      border-radius: 11px;
+      color: #647789;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .secure-note span:first-child {
+      font-size: 16px;
+    }
+
+    .message {
+      display: none;
+      margin-top: 18px;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .message.error {
+      display: block;
+      background: #fff0f0;
+      color: #b42318;
+      border: 1px solid #ffd5d2;
+    }
+
+    .message.info {
+      display: block;
+      background: #edf7ff;
+      color: #175a83;
+      border: 1px solid #d1eaff;
+    }
+
+    .footer {
+      text-align: center;
+      color: #a9bdcc;
+      font-size: 11px;
+      margin-top: 22px;
+      line-height: 1.7;
+    }
+
+    .footer a {
+      color: #64d8b1;
+      text-decoration: none;
+    }
+
+    .loading-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: currentColor;
+      border-radius: 50%;
+      margin-right: 5px;
+      animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { opacity: .25; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 18px;
+      }
+
+      .login-card {
+        padding: 29px 22px;
+        border-radius: 19px;
+      }
+
+      .brand h1 {
+        font-size: 24px;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <header class="topbar">
-    <nav class="nav" aria-label="Navigasi utama">
-      <button class="back" type="button" onclick="goBack()">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h12"/></svg>
-        Kembali
-      </button>
-      <a class="brand" href="index.html">NGEBEL SMART TOURISM</a>
-    </nav>
-  </header>
+  <main class="login-wrapper">
 
-  <main>
-    <section class="hero">
-      <div class="eyebrow">Satu akun untuk layanan Ngebel</div>
-      <h1>Selamat Datang Kembali</h1>
-      <p>Masuk untuk mengakses layanan, informasi, dan dashboard Ngebel Smart Tourism.</p>
-    </section>
+    <header class="brand">
+      <div class="brand-logo">N</div>
+      <h1>NGEBEL</h1>
+      <p>SMART TOURISM & DIGITAL ECOSYSTEM</p>
+    </header>
 
-    <section class="grid" aria-label="Login Ngebel">
-      <div class="login-card">
-        <div class="card-icon" aria-hidden="true">
-          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </div>
-        <h2>Login Akun</h2>
-        <p class="subtext">Gunakan akun Google untuk masuk dengan aman.</p>
+    <section class="login-card">
 
-        <button type="button" class="google-btn" id="btn-google" onclick="handleGoogleLogin()">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.65 5.93c4.46-4.12 7.12-10.18 7.12-17.58z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.65-5.93c-2.13 1.43-4.86 2.28-8.25 2.28-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          <span>Masuk dengan Google</span>
-        </button>
-
-        <p class="helper">Akun yang baru pertama kali masuk akan dibuatkan profil dasar secara otomatis. Lengkapi profil jika diminta oleh sistem.</p>
-        <div class="secure-note">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-          Login diamankan oleh Supabase Auth dan Google
-        </div>
+      <div class="card-heading">
+        <h2>Masuk ke Sistem</h2>
+        <p>
+          Selamat datang di NGEBEL.<br>
+          Gunakan akun Google untuk mengakses layanan digital.
+        </p>
       </div>
 
-      <aside class="info-card">
-        <div class="mountain" aria-hidden="true">🏔️</div>
-        <h2>Sistem Terintegrasi</h2>
-        <p>Akses layanan dan informasi kawasan Ngebel melalui satu akun dan satu ekosistem digital.</p>
-        <ul class="features">
-          <li><span class="check">✓</span> Akun terpusat dan aman</li>
-          <li><span class="check">✓</span> Akses layanan sesuai peran</li>
-          <li><span class="check">✓</span> Terhubung melalui web dan perangkat mobile</li>
-        </ul>
-      </aside>
+      <button
+        type="button"
+        class="google-button"
+        id="googleLogin"
+        onclick="loginWithGoogle()"
+      >
+        <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" transform="translate(0 4)"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.62 5.91c4.45-4.11 7.14-10.16 7.14-17.56z"/>
+          <path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19z" transform="translate(0 4)"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.84 2.26-8.28 2.26-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+
+        <span id="buttonText">Lanjutkan dengan Google</span>
+      </button>
+
+      <div class="divider">AKSES AMAN</div>
+
+      <div class="secure-note">
+        <span>🔐</span>
+        <span>
+          Login menggunakan Google OAuth melalui Supabase.
+          NGEBEL tidak meminta atau menyimpan kata sandi Google Anda.
+        </span>
+      </div>
+
+      <div id="message" class="message"></div>
+
     </section>
+
+    <footer class="footer">
+      © <span id="year"></span> NGEBEL Digital Ecosystem<br>
+      <a href="https://ngebel.com/">Kembali ke NGEBEL</a>
+    </footer>
+
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    'use strict';
+    // =====================================================
+    // 1. KONFIGURASI SUPABASE
+    // =====================================================
 
-    // Gunakan project Supabase NGEBEL yang baru.
-    const SUPABASE_URL = 'https://renfwkjadjokdsruwrgo.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_2sCeF_pYZTIV_RO0lFO0lFOzOQ_3J89t7NM';
+    const SUPABASE_URL = "https://renfwkjadjokdsruwrgo.supabase.co";
 
-    const { createClient } = window.supabase;
-    const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_2sCeF_pYZTIV_RO0lFOzOQ_3J89t7NM";
 
-    const btn = document.getElementById('btn-google');
-    const originalButton = btn.innerHTML;
-    let checkingSession = false;
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
 
-    function goBack() {
-      if (window.history.length > 1) window.history.back();
-      else window.location.href = 'index.html';
+
+    // =====================================================
+    // 2. ELEMEN HALAMAN
+    // =====================================================
+
+    const loginButton = document.getElementById("googleLogin");
+    const buttonText = document.getElementById("buttonText");
+    const messageBox = document.getElementById("message");
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    let processing = false;
+
+
+    // =====================================================
+    // 3. TAMPILAN PESAN
+    // =====================================================
+
+    function showMessage(message, type = "info") {
+      messageBox.className = "message " + type;
+      messageBox.textContent = message;
     }
 
-    let toastTimer;
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+    function hideMessage() {
+      messageBox.className = "message";
+      messageBox.textContent = "";
     }
 
-    function setLoading(message) {
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>' + message + '</span>';
-    }
+    function setLoading(status, text) {
+      loginButton.disabled = status;
 
-    function restoreButton() {
-      btn.disabled = false;
-      btn.innerHTML = originalButton;
-    }
-
-    // Hanya izinkan tujuan berupa file HTML lokal, bukan URL eksternal atau javascript:.
-    function getSafeNextPage() {
-      const stored = sessionStorage.getItem('ngebel_next');
-      sessionStorage.removeItem('ngebel_next');
-      if (!stored) return null;
-
-      try {
-        const parsed = new URL(stored, window.location.origin);
-        if (parsed.origin !== window.location.origin) return null;
-        if (!/^[a-z0-9_-]+\.html$/i.test(parsed.pathname.split('/').pop())) return null;
-        return parsed.pathname + parsed.search + parsed.hash;
-      } catch (_) {
-        return null;
+      if (status) {
+        buttonText.innerHTML =
+          '<span class="loading-dot"></span>' + text;
+      } else {
+        buttonText.textContent = "Lanjutkan dengan Google";
       }
     }
 
-    function redirectByRole(role) {
-      const requestedPage = getSafeNextPage();
 
-      // Tujuan khusus sesuai peran; customer menjadi tujuan default.
-      let destination = 'dashboard.html';
-      if (role === 'admin') destination = 'admin.html';
-      else if (role === 'partner') destination = 'portal-mitra.html';
+    // =====================================================
+    // 4. TUJUAN REDIRECT BERDASARKAN ROLE
+    // =====================================================
 
-      // Jangan biarkan parameter next mengarahkan admin/mitra ke dashboard peran lain.
-      if (requestedPage) {
-        const allowedForRole = role === 'admin'
-          ? !['admin.html', 'portal-mitra.html', 'signup.html'].includes(requestedPage.split('?')[0])
-          : role === 'partner'
-            ? !['admin.html', 'portal-mitra.html', 'signup.html'].includes(requestedPage.split('?')[0])
-            : !['admin.html', 'portal-mitra.html', 'signup.html'].includes(requestedPage.split('?')[0]);
+    function getDashboardByRole(role) {
+      const destinations = {
+        admin: "admin.html",
+        partner: "portal-mitra.html",
+        customer: "dashboard.html"
+      };
 
-        if (allowedForRole) destination = requestedPage;
-      }
-
-      window.location.replace(destination);
+      return destinations[String(role || "").toLowerCase()] || null;
     }
 
-    async function handleGoogleLogin() {
-      if (btn.disabled) return;
-      setLoading('Menghubungkan ke Google...');
+
+    // =====================================================
+    // 5. PROSES PEMERIKSAAN PROFIL DAN ROLE
+    // =====================================================
+
+    async function handleAuthenticatedUser(user) {
+      if (processing) return;
+
+      processing = true;
+      setLoading(true, "Memeriksa akun...");
+      showMessage("Memeriksa data akun Anda...", "info");
 
       try {
-        const callbackUrl = new URL(window.location.pathname, window.location.origin).toString();
-        const { error } = await sb.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: callbackUrl,
-            queryParams: { prompt: 'select_account' }
-          }
-        });
-        if (error) throw error;
-        // Supabase akan mengalihkan browser ke Google jika OAuth berhasil dimulai.
-      } catch (error) {
-        console.error('Google OAuth error:', error);
-        showToast('Login Google gagal dimulai. Periksa konfigurasi OAuth dan coba lagi.');
-        restoreButton();
-      }
-    }
+        if (!user || !user.id) {
+          throw new Error("Sesi pengguna tidak ditemukan.");
+        }
 
-    async function checkSession() {
-      if (checkingSession) return;
-      checkingSession = true;
-
-      try {
-        const { data, error: sessionError } = await sb.auth.getSession();
-        if (sessionError) throw sessionError;
-
-        const session = data.session;
-        if (!session) return;
-
-        setLoading('Memeriksa akun...');
-
-        // Trigger ngebel_handle_new_user() seharusnya membuat profil saat signup Auth.
-        const { data: userData, error } = await sb
-          .from('ngebelusers')
-          .select('id, role, full_name, email')
-          .eq('id', session.user.id)
+        // Periksa apakah pengguna sudah memiliki profil.
+        const { data: profile, error: profileError } = await db
+          .from("ngebelusers")
+          .select("id, email, full_name, role")
+          .eq("id", user.id)
           .maybeSingle();
 
-        if (error) {
-          console.error('Gagal membaca ngebelusers:', error);
-          showToast('Profil belum dapat diperiksa. Coba muat ulang atau hubungi admin.');
-          restoreButton();
+        // Kesalahan database tidak boleh dianggap sebagai akun baru.
+        if (profileError) {
+          console.error("Profile lookup error:", profileError);
+          throw new Error(
+            "Gagal memeriksa profil akun. Silakan coba kembali. " +
+            profileError.message
+          );
+        }
+
+        // Akun Google sudah terautentikasi tetapi profil belum dibuat.
+        if (!profile) {
+          window.location.replace("signup.html");
           return;
         }
 
-        if (!userData) {
-          // Tidak membuat role atau profil dari browser. Arahkan ke alur pelengkapan profil.
-          showToast('Profil akun belum tersedia. Silakan lengkapi pendaftaran.');
-          setTimeout(() => window.location.replace('signup.html'), 900);
-          return;
+        // Pengguna lama diarahkan sesuai role.
+        const destination = getDashboardByRole(profile.role);
+
+        if (!destination) {
+          throw new Error(
+            "Role akun belum dikenali. Silakan hubungi administrator NGEBEL."
+          );
         }
 
-        const role = String(userData.role || 'customer').toLowerCase();
-        if (!['customer', 'partner', 'admin'].includes(role)) {
-          console.error('Role tidak dikenal:', role);
-          showToast('Peran akun belum valid. Hubungi administrator.');
-          restoreButton();
-          return;
-        }
+        window.location.replace(destination);
 
-        redirectByRole(role);
       } catch (error) {
-        console.error('Pengecekan sesi gagal:', error);
-        showToast('Terjadi gangguan saat memeriksa sesi. Silakan coba lagi.');
-        restoreButton();
-      } finally {
-        checkingSession = false;
+        console.error("Authentication routing error:", error);
+
+        processing = false;
+        setLoading(false);
+
+        showMessage(
+          error.message || "Terjadi kesalahan saat memeriksa akun.",
+          "error"
+        );
       }
     }
 
-    // Deteksi sesi saat halaman pertama kali dibuka dan setelah OAuth kembali.
-    window.addEventListener('load', checkSession);
-    sb.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' && session) {
-        // Beri waktu agar callback Auth dan trigger profil selesai diproses.
-        setTimeout(checkSession, 300);
+
+    // =====================================================
+    // 6. LOGIN GOOGLE
+    // =====================================================
+
+    async function loginWithGoogle() {
+      if (processing) return;
+
+      hideMessage();
+      processing = true;
+      setLoading(true, "Menghubungkan ke Google...");
+
+      try {
+        // Callback kembali ke halaman login ini.
+        const callbackUrl =
+          window.location.origin + window.location.pathname;
+
+        const { data, error } = await db.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: callbackUrl,
+            queryParams: {
+              prompt: "select_account"
+            }
+          }
+        });
+
+        if (error) {
+          throw error;
+        }
+
+        // Biasanya browser akan diarahkan otomatis ke Google.
+        if (data && data.url) {
+          window.location.assign(data.url);
+        }
+
+      } catch (error) {
+        console.error("Google login error:", error);
+
+        processing = false;
+        setLoading(false);
+
+        showMessage(
+          error.message || "Tidak dapat menghubungkan akun Google.",
+          "error"
+        );
       }
+    }
+
+
+    // =====================================================
+    // 7. PERIKSA SESI SAAT HALAMAN DIBUKA
+    // =====================================================
+
+    async function checkExistingSession() {
+      setLoading(true, "Memeriksa sesi...");
+
+      try {
+        const { data, error } = await db.auth.getSession();
+
+        if (error) {
+          throw error;
+        }
+
+        const session = data.session;
+
+        if (session && session.user) {
+          await handleAuthenticatedUser(session.user);
+        } else {
+          setLoading(false);
+        }
+
+      } catch (error) {
+        console.error("Session check error:", error);
+
+        setLoading(false);
+
+        showMessage(
+          "Tidak dapat memeriksa sesi login. " + error.message,
+          "error"
+        );
+      }
+    }
+
+
+    // =====================================================
+    // 8. JALANKAN SAAT HALAMAN SELESAI DIMUAT
+    // =====================================================
+
+    document.addEventListener("DOMContentLoaded", () => {
+      checkExistingSession();
     });
+
+    // Jika script dijalankan setelah DOMContentLoaded.
+    if (document.readyState !== "loading") {
+      checkExistingSession();
+    }
+
   </script>
+
 </body>
 </html>
