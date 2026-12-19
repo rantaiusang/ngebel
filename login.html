@@ -297,7 +297,7 @@
 
     <footer class="footer">
       © <span id="year"></span> NGEBEL Digital Ecosystem<br>
-      <a href="ngebel.vercel.app">Kembali ke NGEBEL</a>
+      <a href="https://ngebel.vercel.app/">Kembali ke NGEBEL</a>
     </footer>
 
   </main>
@@ -306,7 +306,7 @@
     "use strict";
 
     // ==========================================
-    // 1. KONFIGURASI
+    // 1. KONFIGURASI SUPABASE
     // ==========================================
 
     const SUPABASE_URL =
@@ -324,8 +324,13 @@
     const SIGNUP_URL =
       BASE_URL + "/signup.html";
 
-    const PORTAL_URL =
-      BASE_URL + "/portal-mitra.html";
+    // Tujuan dashboard berdasarkan role.
+    const DASHBOARDS = {
+      master_admin: BASE_URL + "/master-admin.html",
+      admin: BASE_URL + "/admin.html",
+      partner: BASE_URL + "/portal-mitra.html",
+      customer: BASE_URL + "/dashboard.html"
+    };
 
     const { createClient } = window.supabase;
 
@@ -336,17 +341,23 @@
         auth: {
           persistSession: true,
           autoRefreshToken: true,
-
-          // Callback diproses manual di bawah.
           detectSessionInUrl: false,
-
           flowType: "pkce"
         }
       }
     );
 
     // ==========================================
-    // 2. ELEMEN HALAMAN
+    // 2. IDENTITAS MASTER ADMIN
+    // ==========================================
+
+    // UUID ini merupakan identitas akun Master Admin
+    // yang telah didaftarkan di public.admin_roles.
+    const MASTER_ADMIN_ID =
+      "657b1400-bc4f-4589-a035-42e2ffec6403";
+
+    // ==========================================
+    // 3. ELEMEN HALAMAN
     // ==========================================
 
     const loginButton =
@@ -364,7 +375,7 @@
     let processing = false;
 
     // ==========================================
-    // 3. FUNGSI TAMPILAN
+    // 4. TAMPILAN
     // ==========================================
 
     function showMessage(message, type = "info") {
@@ -390,23 +401,132 @@
       }
     }
 
-    // ==========================================
-    // 4. ARAHKAN KE HALAMAN TUJUAN
-    // ==========================================
-
-    function goToSignup() {
-      window.location.replace(SIGNUP_URL);
-    }
-
-    function goToPortal() {
-      window.location.replace(PORTAL_URL);
+    function redirectTo(url) {
+      window.location.replace(url);
     }
 
     // ==========================================
-    // 5. PERIKSA PROFIL DATABASE
+    // 5. DETEKSI ROLE PENGGUNA
+    // ==========================================
+
+    async function detectUserRole(user) {
+
+      if (!user || !user.id) {
+        throw new Error(
+          "Identitas pengguna tidak ditemukan."
+        );
+      }
+
+      const userId = user.id;
+
+      // ----------------------------------------
+      // A. PERIKSA ADMIN DAN MASTER ADMIN
+      // ----------------------------------------
+
+      const {
+        data: adminData,
+        error: adminError
+      } = await db
+        .from("admin_roles")
+        .select("user_id, role")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (adminError) {
+        console.error(
+          "Admin role verification error:",
+          adminError
+        );
+
+        throw new Error(
+          "Gagal memverifikasi hak administrator. " +
+          adminError.message
+        );
+      }
+
+      if (adminData) {
+
+        const adminRole =
+          String(adminData.role || "")
+            .trim()
+            .toLowerCase();
+
+        // Master Admin harus cocok dengan UUID
+        // yang sudah ditetapkan.
+        if (adminRole === "master_admin") {
+
+          if (userId !== MASTER_ADMIN_ID) {
+            throw new Error(
+              "Akun tidak sesuai dengan identitas Master Admin yang ditetapkan."
+            );
+          }
+
+          return "master_admin";
+        }
+
+        if (adminRole === "admin") {
+          return "admin";
+        }
+
+        throw new Error(
+          "Role administrator tidak valid."
+        );
+      }
+
+      // ----------------------------------------
+      // B. PERIKSA PROFIL NGEBEL
+      // ----------------------------------------
+
+      const {
+        data: profile,
+        error: profileError
+      } = await db
+        .from("ngebelusers")
+        .select("id, role, full_name, email")
+        .eq("id", userId)
+        .maybeSingle();
+
+      if (profileError) {
+        console.error(
+          "Profile verification error:",
+          profileError
+        );
+
+        throw new Error(
+          "Gagal membaca profil NGEBEL. " +
+          profileError.message
+        );
+      }
+
+      // Belum memiliki profil NGEBEL.
+      if (!profile) {
+        return "unregistered";
+      }
+
+      const role =
+        String(profile.role || "")
+          .trim()
+          .toLowerCase();
+
+      if (role === "customer") {
+        return "customer";
+      }
+
+      if (role === "partner") {
+        return "partner";
+      }
+
+      throw new Error(
+        "Role akun tidak dikenali. Hubungi pengelola NGEBEL."
+      );
+    }
+
+    // ==========================================
+    // 6. PROSES PENGGUNA SETELAH LOGIN
     // ==========================================
 
     async function handleAuthenticatedUser(user) {
+
       if (!user || !user.id) {
         throw new Error(
           "Identitas pengguna tidak ditemukan."
@@ -417,51 +537,103 @@
 
       processing = true;
 
-      setLoading(true, "Memeriksa akun...");
+      setLoading(true, "Memeriksa hak akses...");
 
       showMessage(
-        "Login berhasil. Memeriksa data akun NGEBEL...",
+        "Login berhasil. Memverifikasi akun dan hak akses...",
         "info"
       );
 
       try {
 
-        const { data: profile, error } = await db
-          .from("ngebelusers")
-          .select("id")
-          .eq("id", user.id)
-          .maybeSingle();
+        const role =
+          await detectUserRole(user);
 
-        if (error) {
-          console.error(
-            "Database profile error:",
-            error
-          );
+        // --------------------------------------
+        // A. MASTER ADMIN
+        // --------------------------------------
 
-          throw new Error(
-            "Gagal membaca data akun di database: " +
-            error.message
-          );
-        }
+        if (role === "master_admin") {
 
-        // Belum terdaftar di tabel ngebelusers.
-        if (!profile) {
           showMessage(
-            "Akun Google belum terdaftar. Membuka halaman pendaftaran...",
-            "info"
+            "Master Admin terverifikasi. Membuka dashboard utama...",
+            "success"
           );
 
-          goToSignup();
+          redirectTo(DASHBOARDS.master_admin);
           return;
         }
 
-        // Sudah terdaftar.
-        showMessage(
-          "Akun terverifikasi. Membuka Portal Mitra...",
-          "success"
-        );
+        // --------------------------------------
+        // B. ADMIN
+        // --------------------------------------
 
-        goToPortal();
+        if (role === "admin") {
+
+          showMessage(
+            "Administrator terverifikasi. Membuka dashboard...",
+            "success"
+          );
+
+          redirectTo(DASHBOARDS.admin);
+          return;
+        }
+
+        // --------------------------------------
+        // C. PARTNER
+        // --------------------------------------
+
+        if (role === "partner") {
+
+          showMessage(
+            "Akun mitra terverifikasi. Membuka Portal Mitra...",
+            "success"
+          );
+
+          redirectTo(DASHBOARDS.partner);
+          return;
+        }
+
+        // --------------------------------------
+        // D. CUSTOMER
+        // --------------------------------------
+
+        if (role === "customer") {
+
+          showMessage(
+            "Akun pelanggan terverifikasi. Membuka dashboard...",
+            "success"
+          );
+
+          redirectTo(DASHBOARDS.customer);
+          return;
+        }
+
+        // --------------------------------------
+        // E. BELUM TERDAFTAR
+        // --------------------------------------
+
+        if (role === "unregistered") {
+
+          processing = false;
+
+          setLoading(false);
+
+          showMessage(
+            "Akun Google belum terdaftar di NGEBEL. Silakan melakukan pendaftaran terlebih dahulu.",
+            "info"
+          );
+
+          setTimeout(() => {
+            redirectTo(SIGNUP_URL);
+          }, 1200);
+
+          return;
+        }
+
+        throw new Error(
+          "Akses akun tidak dapat ditentukan."
+        );
 
       } catch (error) {
 
@@ -483,10 +655,11 @@
     }
 
     // ==========================================
-    // 6. LOGIN GOOGLE
+    // 7. LOGIN GOOGLE
     // ==========================================
 
     async function loginWithGoogle() {
+
       if (processing) return;
 
       processing = true;
@@ -541,7 +714,7 @@
     );
 
     // ==========================================
-    // 7. PROSES CALLBACK OAUTH
+    // 8. INISIALISASI DAN CALLBACK OAUTH
     // ==========================================
 
     async function initializeLogin() {
@@ -553,7 +726,10 @@
             window.location.search
           );
 
-        // Periksa error dari Google atau Supabase.
+        // --------------------------------------
+        // A. PERIKSA ERROR OAUTH
+        // --------------------------------------
+
         const oauthError =
           params.get("error_description") ||
           params.get("error");
@@ -577,7 +753,7 @@
         );
 
         // --------------------------------------
-        // A. PROSES KODE CALLBACK PKCE
+        // B. PROSES CALLBACK PKCE
         // --------------------------------------
 
         const code = params.get("code");
@@ -596,7 +772,7 @@
             );
           }
 
-          // Hapus kode OAuth dari URL.
+          // Bersihkan kode OAuth dari alamat browser.
           window.history.replaceState(
             {},
             document.title,
@@ -614,7 +790,7 @@
         }
 
         // --------------------------------------
-        // B. PERIKSA SESI TERSIMPAN
+        // C. PERIKSA SESI TERSIMPAN
         // --------------------------------------
 
         const {
@@ -636,7 +812,7 @@
         }
 
         // --------------------------------------
-        // C. BELUM LOGIN
+        // D. BELUM LOGIN
         // --------------------------------------
 
         setLoading(false);
@@ -659,7 +835,7 @@
     }
 
     // ==========================================
-    // 8. JALANKAN INISIALISASI
+    // 9. JALANKAN LOGIN
     // ==========================================
 
     initializeLogin();
