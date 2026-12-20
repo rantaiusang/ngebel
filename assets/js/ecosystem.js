@@ -18,6 +18,15 @@ window.ECOSYSTEM_APPS = [
     status: 'live',
     logo: ''
   },
+{
+    name: 'AURORRA PARFUM',
+    url: 'https://aurorra.my.id',
+    desc: 'Platform aplikasi digital dalam ekosistem NGEBEL.',
+    status: 'live',
+    logo: ''
+  },
+   
+   
   {
     name: 'Radar Investor',
     url: 'https://radarinvestor.com',
