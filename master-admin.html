@@ -128,7 +128,22 @@ a{color:inherit;text-decoration:none}
   background:#effaf2;padding:9px 12px;border-radius:20px;
 }
 .connection i{width:7px;height:7px;border-radius:50%;background:currentColor}
-.mobile-menu{display:none}
+.mobile-menu{display:inline-grid;place-items:center}
+.sidebar{transition:transform .25s ease}
+.main{transition:margin-left .25s ease}
+.sidebar-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:90;
+  opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease;
+}
+.sidebar-close{
+  display:none;margin-left:auto;width:38px;height:38px;flex-shrink:0;
+  border:1px solid var(--line);border-radius:10px;background:#fff;
+  color:var(--ink);font-size:16px;place-items:center;
+}
+@media(min-width:761px){
+  body.nav-collapsed .sidebar{transform:translateX(-105%)}
+  body.nav-collapsed .main{margin-left:0}
+}
 .content{padding:28px 30px 55px;max-width:1600px;margin:auto}
 .page-head{
   display:flex;justify-content:space-between;align-items:flex-start;
@@ -279,7 +294,9 @@ textarea.field{min-height:90px;resize:vertical}
   .sidebar.open{transform:translateX(0)}
   .main{margin-left:0}
   .topbar{height:65px;padding:0 15px}
-  .mobile-menu{display:inline-grid;place-items:center}
+  .sidebar-close{display:inline-grid}
+  body.nav-open{overflow:hidden}
+  body.nav-open .sidebar-overlay{opacity:1;visibility:visible}
   .content{padding:21px 14px 35px}
   .page-head h1{font-size:23px}
   .metrics{gap:10px}
@@ -308,10 +325,12 @@ textarea.field{min-height:90px;resize:vertical}
 </div>
 
 <div id="app">
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-mark">N</div>
       <span>NGEBEL</span>
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Tutup menu">✕</button>
     </div>
     <div class="admin-label">MASTER CONTROL CENTER</div>
     <nav class="nav-list">
@@ -352,7 +371,7 @@ textarea.field{min-height:90px;resize:vertical}
   <div class="main">
     <header class="topbar">
       <div class="top-left">
-        <button class="icon-btn mobile-menu" id="mobile-menu">☰</button>
+        <button type="button" class="icon-btn mobile-menu" id="mobile-menu" aria-label="Buka atau tutup menu" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div>
           <div class="top-title" id="top-title">Dashboard</div>
           <div class="top-subtitle">NGEBEL Smart Tourism Ecosystem</div>
@@ -619,7 +638,7 @@ function showPage(page){
     btn.classList.toggle('active',btn.dataset.page===page);
   });
   $('top-title').textContent=PAGE_TITLES[page];
-  $('sidebar').classList.remove('open');
+  closeMobileNav();
   renderCurrentPage();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -1255,7 +1274,45 @@ $('modal-cancel').addEventListener('click',closeModal);
 $('modal-backdrop').addEventListener('click',e=>{
   if(e.target===$('modal-backdrop'))closeModal();
 });
-$('mobile-menu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+/* ---------- Menu samping: buka/tutup (HP) dan kecilkan (desktop) ---------- */
+const mqMobile=window.matchMedia('(max-width:760px)');
+function isNavOpen(){
+  return mqMobile.matches
+    ? $('sidebar').classList.contains('open')
+    : !document.body.classList.contains('nav-collapsed');
+}
+function setNav(open){
+  if(mqMobile.matches){
+    $('sidebar').classList.toggle('open',open);
+    document.body.classList.toggle('nav-open',open);
+    (open?$('sidebar-close'):$('mobile-menu')).focus({preventScroll:true});
+  }else{
+    document.body.classList.toggle('nav-collapsed',!open);
+    try{localStorage.setItem('ngebel_admin_nav',open?'open':'collapsed')}catch(e){}
+  }
+  $('mobile-menu').setAttribute('aria-expanded',String(open));
+}
+function closeMobileNav(){
+  $('sidebar').classList.remove('open');
+  document.body.classList.remove('nav-open');
+  if(mqMobile.matches) $('mobile-menu').setAttribute('aria-expanded','false');
+}
+function syncNavToViewport(){
+  closeMobileNav();
+  let collapsed=false;
+  try{collapsed=localStorage.getItem('ngebel_admin_nav')==='collapsed'}catch(e){}
+  document.body.classList.toggle('nav-collapsed',!mqMobile.matches && collapsed);
+  $('mobile-menu').setAttribute('aria-expanded',String(!mqMobile.matches && !collapsed));
+}
+$('mobile-menu').addEventListener('click',()=>setNav(!isNavOpen()));
+$('sidebar-overlay').addEventListener('click',()=>setNav(false));
+$('sidebar-close').addEventListener('click',()=>setNav(false));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && mqMobile.matches && isNavOpen()) setNav(false);
+});
+if(mqMobile.addEventListener) mqMobile.addEventListener('change',syncNavToViewport);
+else if(mqMobile.addListener) mqMobile.addListener(syncNavToViewport);
+syncNavToViewport();
 $('refresh-btn').addEventListener('click',async()=>{
   await loadAll();toast('Data diperbarui','success');
 });
