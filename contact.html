@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -23,6 +22,40 @@
 
   <link rel="stylesheet" href="assets/css/ngebel.css?v=20261219b">
 
+  <style id="base-theme">
+/* Gaya dasar tema NGEBEL — sama dengan halaman lain (about, explore, map, panduan) */
+:root{--bg:#071a22;--bg-soft:#0b242d;--surface:#102c36;--primary:#21c6b7;--cyan:#67e8f9;--gold:#e9c779;--white:#f3f8f8;--muted:#9bb1b8;--border:rgba(255,255,255,.10);--container:1180px;--radius:22px}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;line-height:1.7;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.site-header,.site-footer{box-sizing:border-box}
+.site-header *,.site-footer *{box-sizing:border-box}
+.brand-mark{position:relative;overflow:hidden}
+.brand-mark::after{content:"";position:absolute;inset:-50%;background:conic-gradient(transparent,rgba(103,232,249,.45),transparent 35%);animation:logoSpin 5s linear infinite;pointer-events:none}
+.brand-sub{white-space:nowrap}
+.site-header .site-menu-toggle{padding:0}
+.site-footer p{margin:0}
+@keyframes logoSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.brand-mark::after{animation:none}}
+  </style>
+  <style id="hdr-fix">
+/* Header seragam dengan beranda: logo kiri, tombol menu kanan */
+.site-header{position:sticky;top:0;z-index:1000;background:rgba(7,26,34,.90);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.10)}
+.site-header .site-header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px;width:min(1180px,calc(100% - 2rem));margin-inline:auto}
+.site-header .brand{display:flex;align-items:center;gap:11px;flex-shrink:0;text-decoration:none;color:inherit}
+.site-header .brand-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(33,198,183,.5);border-radius:12px;color:#21c6b7;background:rgba(33,198,183,.08);font:800 21px 'Outfit',sans-serif;position:relative;overflow:hidden}
+.site-header .brand-name{font:800 21px/1.2 'Outfit',sans-serif;letter-spacing:1px}
+.site-header .brand-sub{display:block;color:#9bb1b8;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-top:-3px}
+.site-header .site-menu-toggle{display:none;margin-left:auto;min-width:44px;min-height:44px;background:none;border:1px solid rgba(255,255,255,.10);color:#f3f8f8;border-radius:12px;font-size:1.2rem;cursor:pointer;place-items:center}
+.site-header .site-nav{display:flex;align-items:center;margin-left:auto}
+@media (max-width:1180px){
+  .site-header .site-menu-toggle{display:inline-grid}
+  .site-header .site-nav{display:none;position:absolute;top:76px;left:0;right:0;margin:0;flex-direction:column;align-items:stretch;background:#071a22;border-bottom:1px solid rgba(255,255,255,.10);padding:.75rem 1rem 1.25rem;max-height:calc(100vh - 76px);overflow-y:auto}
+  .site-header .site-nav.open{display:flex}
+}
+@media (min-width:1181px){.nav-drop>.drop-menu:not(.eco-menu){left:0;right:auto}}
+</style>
   <style>
     /* =========================================
        NGEBEL CONTACT PAGE
@@ -57,127 +90,6 @@
     .contact-container {
       width: min(1180px, calc(100% - 40px));
       margin-inline: auto;
-    }
-
-    /* HEADER */
-
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: rgba(7,26,34,.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid rgba(255,255,255,.10);
-    }
-
-    .site-header .site-header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      min-height: 76px;
-      width: min(1180px, calc(100% - 2rem));
-      margin-inline: auto;
-    }
-
-    .site-header .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      flex-shrink: 0;
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .site-header .brand-mark {
-      width: 39px;
-      height: 39px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(33,198,183,.5);
-      border-radius: 12px;
-      color: #21c6b7;
-      background: rgba(33,198,183,.08);
-      font: 800 21px 'Outfit', sans-serif;
-    }
-
-    .site-header .brand-name {
-      font: 800 21px/1.2 'Outfit', sans-serif;
-      letter-spacing: 1px;
-    }
-
-    .site-header .brand-sub {
-      display: block;
-      color: #9bb1b8;
-      font-size: 9px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-top: -3px;
-    }
-
-    .site-header .site-menu-toggle {
-      display: none;
-      margin-left: auto;
-      min-width: 44px;
-      min-height: 44px;
-      background: none;
-      border: 1px solid rgba(255,255,255,.12);
-      color: #f3f8f8;
-      border-radius: 12px;
-      font-size: 1.2rem;
-      cursor: pointer;
-      place-items: center;
-    }
-
-    .site-header .site-nav {
-      display: flex;
-      align-items: center;
-      margin-left: auto;
-    }
-
-    .site-header .site-nav > a[aria-current="page"] {
-      color: #21c6b7;
-    }
-
-    .site-header .site-menu-toggle:focus-visible,
-    .site-header .site-nav a:focus-visible,
-    .site-header .site-nav button:focus-visible {
-      outline: 2px solid #67e8f9;
-      outline-offset: 4px;
-    }
-
-    @media (max-width: 1180px) {
-      .site-header .site-menu-toggle {
-        display: inline-grid;
-      }
-
-      .site-header .site-nav {
-        display: none;
-        position: absolute;
-        top: 76px;
-        left: 0;
-        right: 0;
-        margin: 0;
-        flex-direction: column;
-        align-items: stretch;
-        background: #071a22;
-        border-bottom: 1px solid rgba(255,255,255,.10);
-        padding: .75rem 1rem 1.25rem;
-        max-height: calc(100vh - 76px);
-        overflow-y: auto;
-      }
-
-      .site-header .site-nav.open {
-        display: flex;
-      }
-    }
-
-    @media (min-width: 1181px) {
-      .site-header .nav-drop > .drop-menu:not(.eco-menu) {
-        left: 0;
-        right: auto;
-      }
     }
 
     /* HERO */
@@ -615,85 +527,6 @@
       outline-offset: 4px;
     }
 
-    /* FOOTER */
-
-    .site-footer {
-      border-top: 1px solid rgba(255,255,255,.10);
-      padding: 62px 0 24px;
-      background: #041219;
-    }
-
-    .site-footer .sf-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr 1fr;
-      gap: 35px;
-      margin-bottom: 42px;
-    }
-
-    .site-footer .sf-about p {
-      max-width: 350px;
-      color: #9bb1b8;
-      font-size: 13px;
-      line-height: 1.8;
-      margin-top: 17px;
-    }
-
-    .site-footer .sf-grid > div:not(.sf-about) h4 {
-      font: 700 14px 'Outfit', sans-serif;
-      color: #f3f8f8;
-      margin-bottom: 17px;
-    }
-
-    .site-footer .sf-grid > div:not(.sf-about) > a {
-      display: block;
-      width: fit-content;
-      color: #9bb1b8;
-      font-size: 13px;
-      margin-bottom: 11px;
-      transition: color .2s;
-    }
-
-    .site-footer .sf-grid > div:not(.sf-about) > a:hover {
-      color: #21c6b7;
-    }
-
-    .site-footer .sf-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 18px;
-      padding-top: 21px;
-      border-top: 1px solid rgba(255,255,255,.09);
-      color: #849da5;
-      font-size: 11px;
-      line-height: 1.7;
-    }
-
-    .site-footer .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .site-footer .brand-mark {
-      width: 39px;
-      height: 39px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(33,198,183,.5);
-      border-radius: 12px;
-      color: #21c6b7;
-      background: rgba(33,198,183,.08);
-      font: 800 21px 'Outfit', sans-serif;
-    }
-
-    .site-footer .brand-name {
-      font: 800 21px 'Outfit', sans-serif;
-      letter-spacing: 1px;
-    }
-
     /* BACK TO TOP */
 
     .contact-back-top {
@@ -733,13 +566,7 @@
         grid-template-columns: 1fr 1fr;
       }
 
-      .site-footer .sf-grid {
-        grid-template-columns: 1.3fr 1fr 1fr;
-      }
 
-      .site-footer .sf-about {
-        grid-column: 1 / -1;
-      }
     }
 
     @media (max-width: 720px) {
@@ -783,19 +610,8 @@
         border-radius: 15px;
       }
 
-      .site-footer .sf-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 32px 22px;
-      }
 
-      .site-footer .sf-about {
-        grid-column: 1 / -1;
-      }
 
-      .site-footer .sf-bottom {
-        flex-direction: column;
-        align-items: flex-start;
-      }
     }
 
     @media (max-width: 420px) {
@@ -812,13 +628,7 @@
         width: 100%;
       }
 
-      .site-footer .sf-grid {
-        grid-template-columns: 1fr;
-      }
 
-      .site-footer .sf-about {
-        grid-column: auto;
-      }
 
       .contact-map-frame {
         height: 285px;
@@ -899,6 +709,7 @@
 
         <a href="about.html">Tentang</a>
         <a href="contact.html" aria-current="page">Kontak</a>
+        <a href="disqus.html" class="nav-cta">Diskusi</a>
       </nav>
     </div>
   </header>
@@ -1171,6 +982,7 @@
           <h4>Informasi</h4>
           <a href="about.html">Tentang Ngebel</a>
           <a href="contact.html" aria-current="page">Kontak</a>
+          <a href="disqus.html">Diskusi</a>
         </div>
 
       </div>
