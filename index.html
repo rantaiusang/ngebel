@@ -533,7 +533,8 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   };
   var $=function(id){return document.getElementById(id)};
   function esc(s){return window.NGEBEL?NGEBEL.esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function sb(){try{return window.supabase&&window.NGEBEL?NGEBEL.sb():null}catch(e){return null}}
+  var sbWarned=false;
+  function sb(){try{return window.supabase&&window.NGEBEL?NGEBEL.sb():null}catch(e){if(!sbWarned){sbWarned=true;console.warn('[NGEBEL Live] NGEBEL.sb() gagal:',e&&e.message)}return null}}
   function pick(o,keys){for(var i=0;i<keys.length;i++){var v=o[keys[i]];if(v!=null&&v!=='')return v}return null}
   function num(v){if(v==null||v===''||typeof v==='boolean')return null;if(typeof v==='string'&&!v.trim())return null;var n=Number(v);return isFinite(n)?n:null} // null/undefined/''/NaN => null (bukan 0)
 
@@ -554,9 +555,14 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   function ago(t){var m=Math.max(0,Math.round((Date.now()-t)/6e4));if(m<1)return 'baru saja';if(m<60)return m+' menit lalu';var h=Math.round(m/60);return h<24?h+' jam lalu':Math.round(h/24)+' hari lalu'}
 
   /* ================= NOTIFIKASI ================= */
+  /* PENTING: semua fungsi di dalam IIFE ini berbagi SATU scope. Render panel pengumuman memakai nama paintNb.
+     Jangan memakai nama paintPanel: itu nama fungsi cuaca. Pada versi lama kedua fungsi bernama paintPanel,
+     deklarasi cuaca (yang terakhir) menimpa milik pengumuman, sehingga panel dan lencana lonceng tidak pernah
+     dirender dan teks "Memuat pemberitahuan..." tidak pernah berganti. */
   var btn=$('nbBtn'),panel=$('nbPanel'),body=$('nbBody'),badge=$('nbBadge'),allBtn=$('nbAll'),title=$('nbTitle');
-  var anns=[],annState='loading',detailId=null,annAt=0;
-  function readSet(){try{var a=JSON.parse(localStorage.getItem(READ_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+  var ANN_TIMEOUT=12000,ANN_STALE=5000; // batas tunggu kueri (ms); umur data (ms) sebelum dimuat ulang saat panel dibuka
+  var anns=[],annState='loading',annErr='',detailId=null,annAt=0,annBusy=null,started=false;
+  function readSet(){try{var a=JSON.parse(localStorage.getItem(READ_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}} // localStorage hanya menyimpan penanda "sudah dibaca", bukan isi pengumuman
   function saveRead(a){try{localStorage.setItem(READ_KEY,JSON.stringify(a.slice(-300)))}catch(e){}}
   function prio(v){if(v==null)return 0;var n=Number(v);if(isFinite(n))return n;var s=String(v).toLowerCase();
     return /urgent|penting|darurat|tinggi|high|kritis/.test(s)?3:/normal|sedang|medium/.test(s)?2:/rendah|low/.test(s)?1:0}
@@ -565,46 +571,71 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     var text=body==null?'':String(body),short=ex!=null?String(ex):text.replace(/\s+/g,' ').slice(0,120)+(text.length>120?'\u2026':'');
     return{id:String(pick(r,F.ann.id)!=null?pick(r,F.ann.id):pick(r,F.ann.title)),title:String(pick(r,F.ann.title)||'Pemberitahuan'),text:text||short,short:short,cat:pick(r,F.ann.category),pr:prio(pick(r,F.ann.priority)),t:dt?dt.d.getTime():0,s:s?s.d.getTime():null,e:e?e.getTime():null};
   }
-  function activeAnn(list){var now=Date.now();return list.filter(function(a){return(a.s==null||a.s<=now)&&(a.e==null||a.e>=now)}).sort(function(a,b){return b.pr-a.pr||b.t-a.t})}
+  function activeAnn(list){var now=Date.now();return list.filter(function(a){return(a.s==null||a.s<=now)&&(a.e==null||a.e>=now)}).sort(function(a,b){return b.pr-a.pr||b.t-a.t})} // tanggal NULL = tidak dibatasi
   function unreadCount(){var r=readSet();return anns.filter(function(a){return r.indexOf(a.id)<0}).length}
   function paintBadge(){var n=unreadCount();badge.hidden=!n;badge.textContent=n>9?'9+':String(n);btn.setAttribute('aria-label',n?'Pemberitahuan, '+n+' belum dibaca':'Pemberitahuan');allBtn.hidden=!n||detailId!=null}
-  function paintPanel(){
+  var ANN_MSG={
+    offline:'Tidak ada koneksi internet. Pemberitahuan dimuat ulang otomatis saat Anda kembali online.',
+    network:'Tidak dapat terhubung ke server. Periksa koneksi Anda, lalu coba lagi.',
+    timeout:'Server terlalu lama merespons. Periksa koneksi Anda, lalu coba lagi.',
+    sdk:'Layanan data belum termuat. Muat ulang halaman atau coba lagi.',
+    error:'Pemberitahuan belum dapat dimuat. Coba lagi beberapa saat lagi.'
+  };
+  function paintNb(){ // render lencana + isi panel pengumuman (JANGAN diberi nama paintPanel, lihat catatan di atas)
     paintBadge();
     if(detailId!=null){
       var a=anns.filter(function(x){return x.id===detailId})[0];
       if(a){title.textContent='Pemberitahuan';
-        body.innerHTML='<div class="nb-det"><button type="button" class="nb-link" id="nbBack" style="padding-left:0">&larr; Kembali</button><div class="nb-meta" style="margin-top:.6rem">'+(a.cat?'<span class="nb-cat">'+esc(a.cat)+'</span>':'')+(a.t?'<span>'+esc(fDate.format(new Date(a.t)))+'</span>':'')+'</div><h3>'+esc(a.title)+'</h3><p class="nb-txt">'+esc(a.text)+'</p></div>';
-        $('nbBack').onclick=function(){detailId=null;paintPanel();var f=body.querySelector('.nb-item');f&&f.focus()};return}
+        body.innerHTML='<div class="nb-det"><button type="button" class="nb-link" id="nbBack" style="padding-left:0">&larr; Kembali</button><div class="nb-meta" style="margin-top:.6rem">'+(a.cat?'<span class="nb-cat">'+esc(a.cat)+'</span>':'')+(a.t?'<span>'+esc(fDate.format(new Date(a.t)))+'</span>':'')+'</div><h3>'+esc(a.title)+'</h3><p class="nb-txt">'+esc(a.text||'Tidak ada keterangan tambahan untuk pengumuman ini.')+'</p></div>';
+        $('nbBack').onclick=function(){detailId=null;paintNb();var f=body.querySelector('.nb-item');f&&f.focus()};return}
       detailId=null;
     }
     if(annState==='loading'&&!anns.length){body.innerHTML='<div class="nb-msg">Memuat pemberitahuan&hellip;</div>';return}
-    if(annState==='error'&&!anns.length){body.innerHTML='<div class="nb-msg"><b>Gagal memuat</b>Periksa koneksi Anda.<br><button type="button" class="nb-link" id="nbRetry">Coba lagi</button></div>';$('nbRetry').onclick=loadAnn;return}
+    if(annState==='error'&&!anns.length){body.innerHTML='<div class="nb-msg"><b>Gagal memuat pemberitahuan</b>'+esc(ANN_MSG[annErr]||ANN_MSG.error)+'<br><button type="button" class="nb-link" id="nbRetry">Coba lagi</button></div>';$('nbRetry').onclick=retryAnn;return}
     if(!anns.length){body.innerHTML='<div class="nb-msg"><b>Belum ada pemberitahuan</b>Pengumuman terbaru dari NGEBEL akan muncul di sini.</div>';return}
-    var r=readSet();
-    body.innerHTML=anns.map(function(a){var un=r.indexOf(a.id)<0;
+    var r=readSet(),stale=annState==='error'?'<div class="nb-msg" id="nbStale" style="padding:.7rem 1rem;border-bottom:1px solid var(--bd)">Gagal memperbarui. Menampilkan data terakhir. <button type="button" class="nb-link" id="nbRetry">Coba lagi</button></div>':'';
+    body.innerHTML=stale+anns.map(function(a){var un=r.indexOf(a.id)<0;
       return '<button type="button" class="nb-item'+(un?' unread':'')+(a.pr>=3?' hi':'')+'" data-id="'+esc(a.id)+'"><div class="nb-meta">'+(a.cat?'<span class="nb-cat">'+esc(a.cat)+'</span>':'')+(a.t?'<span>'+esc(fDate.format(new Date(a.t)))+'</span>':'')+'</div><b>'+esc(a.title)+'</b>'+(a.short?'<p>'+esc(a.short)+'</p>':'')+'</button>'}).join('');
+    var rb=$('nbRetry');if(rb)rb.onclick=retryAnn;
   }
   function markRead(id){var r=readSet();if(r.indexOf(id)<0){r.push(id);saveRead(r)}}
-  function loadAnn(){
-    var c=sb();if(!c){annState='error';paintPanel();return}
-    annAt=Date.now();
-    c.from('ngebel_announcements').select('*').eq('is_published',true).limit(100).then(function(r){
-      if(r.error){console.warn('[NGEBEL Live] pengumuman:',r.error.message);annState='error';paintPanel();return}
-      var rows=r.data||[];if(rows.length&&!pick(rows[0],F.ann.title))console.warn('[NGEBEL Live] kolom judul pengumuman tidak dikenali. Kolom tersedia:',Object.keys(rows[0]).join(', '));
-      anns=activeAnn(rows.map(normAnn));annState='ok';
-      var ids=anns.map(function(a){return a.id});saveRead(readSet().filter(function(i){return ids.indexOf(i)>=0})); // bersihkan id lama
-      paintPanel();
-    },function(e){console.warn('[NGEBEL Live] pengumuman:',e);annState='error';paintPanel()});
+  function annKind(msg){return navigator.onLine===false?'offline':/timeout/i.test(msg)?'timeout':/failed to fetch|networkerror|load failed|network request failed|fetch failed|typeerror/i.test(msg)?'network':'error'}
+  function annFail(kind,detail){ // selalu keluar dari status "memuat": tampilkan galat yang jelas; log hanya kode/pesan (tanpa token atau isi data)
+    annBusy=null;annErr=kind;annState='error';
+    console.warn('[NGEBEL Live] pengumuman gagal ('+kind+')'+(detail?': '+String(detail).slice(0,160):''));
+    paintNb();
   }
-  function openPanel(){closeWx(false);panel.classList.add('open');btn.setAttribute('aria-expanded','true');paintPanel();$('nbClose').focus();if(Date.now()-annAt>6e4)loadAnn()}
+  function loadAnn(){
+    if(annBusy)return annBusy; // hindari request ganda
+    var c=sb();if(!c){annFail('sdk','Supabase SDK atau NGEBEL.sb() belum siap');return Promise.resolve()}
+    annAt=Date.now();
+    if(annState==='error'){annState='loading';paintNb()} // umpan balik saat "Coba lagi"
+    var req;
+    try{req=withTimeout(Promise.resolve(c.from('ngebel_announcements').select('*').eq('is_published',true).limit(100)),ANN_TIMEOUT)}
+    catch(e){annFail('error',e&&e.message);return Promise.resolve()}
+    annBusy=req.then(function(r){
+      if(r&&r.error){annFail(annKind(r.error.message||''),(r.error.code||'')+' '+(r.error.message||''));return}
+      var rows=(r&&r.data)||[];
+      if(rows.length&&!pick(rows[0],F.ann.title))console.warn('[NGEBEL Live] kolom judul pengumuman tidak dikenali. Kolom tersedia:',Object.keys(rows[0]).join(', '));
+      var all=rows.map(normAnn),now=Date.now();
+      anns=activeAnn(all);annState='ok';annErr='';annBusy=null;
+      console.info('[NGEBEL Live] pengumuman: '+rows.length+' terbit, '+anns.length+' aktif, '+all.filter(function(a){return a.s!=null&&a.s>now}).length+' belum mulai, '+all.filter(function(a){return a.e!=null&&a.e<now}).length+' berakhir');
+      var ids=anns.map(function(a){return a.id});saveRead(readSet().filter(function(i){return ids.indexOf(i)>=0})); // bersihkan id lama
+      paintNb();
+    }).catch(function(e){annFail(annKind(e&&e.message||''),e&&e.message)});
+    return annBusy;
+  }
+  function retryAnn(){if(!started&&sb()){start();return}loadAnn()}
+  function openPanel(){closeWx(false);panel.classList.add('open');btn.setAttribute('aria-expanded','true');paintNb();$('nbClose').focus();if(!annBusy&&Date.now()-annAt>ANN_STALE)retryAnn()} // selalu menyegarkan data bila sudah > 5 dtk
   function closePanel(ret){panel.classList.remove('open');btn.setAttribute('aria-expanded','false');detailId=null;if(ret)btn.focus()}
   btn.addEventListener('click',function(e){e.stopPropagation();panel.classList.contains('open')?closePanel(true):openPanel()});
   $('nbClose').addEventListener('click',function(){closePanel(true)});
-  panel.addEventListener('click',function(e){e.stopPropagation();var it=e.target.closest&&e.target.closest('.nb-item');if(it){detailId=it.getAttribute('data-id');markRead(detailId);paintPanel();var b=$('nbBack');b&&b.focus()}});
-  allBtn.addEventListener('click',function(){var r=readSet();anns.forEach(function(a){if(r.indexOf(a.id)<0)r.push(a.id)});saveRead(r);paintPanel()});
+  panel.addEventListener('click',function(e){e.stopPropagation();var it=e.target.closest&&e.target.closest('.nb-item');if(it){detailId=it.getAttribute('data-id');markRead(detailId);paintNb();var b=$('nbBack');b&&b.focus()}});
+  allBtn.addEventListener('click',function(){var r=readSet();anns.forEach(function(a){if(r.indexOf(a.id)<0)r.push(a.id)});saveRead(r);paintNb()});
   document.addEventListener('click',function(e){if(panel.classList.contains('open')&&!panel.contains(e.target)&&!btn.contains(e.target))closePanel(false)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))closePanel(true)});
-  window.addEventListener('storage',function(e){if(e.key===READ_KEY)paintPanel()});
+  window.addEventListener('storage',function(e){if(e.key===READ_KEY)paintNb()});
+  window.addEventListener('online',function(){if(annState==='error')retryAnn()});
 
   /* ================= AGENDA (slider) ================= */
   var evGrid=$('evGrid'),evOk=false,evSig='',evAt=0,evAlign=null,BATCH=6,DOTS_MAX=8,EV_MAX=36;
@@ -958,19 +989,22 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 
   /* ================= start + penyegaran berkala ================= */
   function start(){ // butuh Supabase: pengumuman & agenda
+    if(started)return;started=true;
     loadAnn();loadEvents();
-    setInterval(loadAnn,5*6e4);       // pengumuman tiap 5 menit
+    setInterval(loadAnn,2*6e4);       // pengumuman tiap 2 menit
     setInterval(loadEvents,10*6e4);   // agenda tiap 10 menit
   }
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState!=='visible')return;
-    if(sb()&&Date.now()-annAt>2*6e4)loadAnn();
-    if(sb()&&Date.now()-evAt>5*6e4)loadEvents();
+    if(sb()){
+      if(!started)start();
+      else{if(Date.now()-annAt>3e4)loadAnn();if(Date.now()-evAt>5*6e4)loadEvents()}
+    }
     if(Date.now()-wxAt>5*6e4)loadWeather();
   });
-  function whenReady(n){ // Supabase SDK belum siap? coba lagi (maks. 10x, 0,8 dtk) sebelum menampilkan pesan galat
+  function whenReady(n){ // Supabase SDK belum siap? coba lagi (maks. 10x, 0,8 dtk), lalu tampilkan galat yang jelas (bukan "Memuat" selamanya)
     if(sb()){start();return}
-    if(n>=10){annState='error';evEmpty('Agenda belum dapat dimuat','Silakan muat ulang halaman beberapa saat lagi.',true);paintBadge();return}
+    if(n>=10){annFail('sdk','Supabase SDK atau assets/js/ngebel.js tidak termuat');evEmpty('Agenda belum dapat dimuat','Silakan muat ulang halaman beberapa saat lagi.',true);return}
     setTimeout(function(){whenReady(n+1)},800);
   }
   function boot(){startWeather();whenReady(0)} // cuaca mandiri: tetap jalan lewat Open-Meteo walau Supabase gagal dimuat
