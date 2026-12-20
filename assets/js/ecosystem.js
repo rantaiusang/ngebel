@@ -21,7 +21,7 @@ window.ECOSYSTEM_APPS = [
 {
     name: 'AURORRA PARFUM',
     url: 'https://aurorra.my.id',
-    desc: 'Platform aplikasi digital dalam ekosistem NGEBEL.',
+    desc: 'Platform E-Comerce Parfum dalam ekosistem NGEBEL.',
     status: 'live',
     logo: ''
   },
