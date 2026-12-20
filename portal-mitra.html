@@ -204,6 +204,22 @@
     .pm-range select{min-height:44px;padding:.4rem .7rem;border-radius:10px}
     .pm-linkbtn{min-height:40px}
     #view{overflow-wrap:anywhere}
+    .pm-up{display:grid;gap:.75rem;max-width:100%}
+    .pm-up-drop{display:grid;gap:.6rem;justify-items:center;text-align:center;padding:1.25rem 1rem;border:2px dashed var(--border);border-radius:14px;background:var(--bg-soft);cursor:pointer;transition:border-color .15s,background .15s}
+    .pm-up-drop:hover,.pm-up-drop:focus-visible,.pm-up-over{border-color:var(--primary);outline:none}
+    .pm-up-over{background:rgba(33,198,183,.08)}
+    .pm-up-icon{font-size:2rem;line-height:1}
+    .pm-up-actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+    .pm-up-actions .btn{min-height:44px}
+    .pm-up-hint{font-size:var(--fs-xs);color:var(--muted)}
+    .pm-up-preview{display:grid;gap:.6rem;padding:.75rem;border:1px solid var(--border);border-radius:14px;background:var(--bg-soft)}
+    .pm-up-preview img{width:100%;max-height:320px;object-fit:contain;border-radius:10px;background:rgba(0,0,0,.25)}
+    .pm-up-meta{font-size:var(--fs-sm);line-height:1.5}
+    .pm-up-preview .pm-up-actions{justify-content:flex-start}
+    .pm-up-status{display:grid;gap:.5rem;font-size:var(--fs-sm)}
+    .pm-up-status progress{width:100%;height:10px;accent-color:var(--primary)}
+    .pm-up-error{color:var(--danger)}
+    .pm-up-status .pm-up-actions{justify-content:flex-start}
   </style>
 </head>
 
@@ -447,6 +463,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="assets/js/ngebel.js?v=20261219c"></script>
   <script src="assets/js/ecosystem.js?v=20261219c"></script>
+  <script src="assets/js/ngebel-upload.js?v=20261220a"></script>
 
 
   <!-- PORTAL MITRA APPLICATION -->
@@ -650,79 +667,61 @@
        IMAGE UPLOAD
     ========================================= */
 
-    /* Deteksi tipe sebenarnya dari isi file (magic bytes), bukan hanya file.type */
-    function sniffImage(file) {
-      return new Promise(function (resolve) {
-        var reader = new FileReader();
+    /* Uploader foto (kompresi + preview + progres): assets/js/ngebel-upload.js */
+    var activeUploaders = [];
 
-        reader.onload = function () {
-          var b = new Uint8Array(reader.result);
-          var mime = null;
-
-          if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) {
-            mime = 'image/jpeg';
-          } else if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) {
-            mime = 'image/png';
-          } else if (
-            b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
-            b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50
-          ) {
-            mime = 'image/webp';
-          }
-
-          resolve(mime);
-        };
-
-        reader.onerror = function () { resolve(null); };
-        reader.readAsArrayBuffer(file.slice(0, 12));
-      });
+    function mountUploader(options) {
+      var u = NgebelUpload.create(options);
+      activeUploaders.push(u);
+      return u;
     }
 
-    function uploadImage(file) {
-      if (!file) return Promise.resolve(null);
+    function destroyUploaders() {
+      activeUploaders.forEach(function (u) { u.destroy(); });
+      activeUploaders = [];
+    }
 
-      return sniffImage(file).then(function (mime) {
-        if (!mime || mime !== file.type) {
-          throw new Error('Isi file bukan gambar JPG, PNG, atau WebP yang valid.');
-        }
+    /* Hapus file lama di business-media HANYA jika milik pengguna ini
+       dan tidak dipakai lagi oleh usaha/kampanye lain (renew_campaign menyalin image_url). */
+    function deleteIfUnused(url) {
+      var path = NgebelUpload.pathFromPublicUrl(url, 'business-media');
 
-        return uploadImageRaw(file);
-      });
+      if (!path || path.indexOf(user.id + '/') !== 0) return Promise.resolve();
+
+      function count(table) {
+        return sb.from(table).select('id', { count: 'exact', head: true }).eq('image_url', url);
+      }
+
+      return Promise.all([count('business_profiles'), count('ad_campaigns')])
+        .then(function (r) {
+          if (r[0].error || r[1].error) return;               /* ragu: jangan hapus */
+          if ((r[0].count || 0) + (r[1].count || 0) > 0) return;
+
+          return sb.storage.from('business-media').remove([path]).then(function (res) {
+            if (res.error) console.warn('[NGEBEL] hapus foto lama gagal:', res.error.message);
+          });
+        })
+        .catch(function (error) {
+          console.warn('[NGEBEL] hapus foto lama gagal:', error);
+        });
     }
 
     /* Bukti pembayaran: bucket PRIVAT payment-proofs, path <user_id>/<payment_id>/<file>.
        Yang disimpan di database hanya object path; tampilkan lewat signed URL. */
-    var PROOF_MAX = 5 * 1024 * 1024;
+    function uploadPaymentProof(file, paymentId, onStatus) {
+      return NgebelUpload.compress(file, onStatus).then(function (res) {
 
-    function uploadPaymentProof(file, paymentId) {
-      if (!file) return Promise.reject(new Error('Pilih file bukti transfer.'));
+        var path = user.id + '/' + paymentId + '/' + NgebelUpload.uniqueName(res.ext);
 
-      if (file.size > PROOF_MAX) {
-        return Promise.reject(new Error('Ukuran bukti pembayaran maksimal 5 MB.'));
-      }
+        if (onStatus) onStatus('Mengunggah bukti...');
 
-      if (file.size < 1024) {
-        return Promise.reject(new Error('File bukti terlalu kecil atau rusak.'));
-      }
-
-      return sniffImage(file).then(function (mime) {
-        if (!mime) {
-          throw new Error('Bukti harus berupa gambar JPG, PNG, atau WebP yang valid.');
-        }
-
-        var ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
-
-        var path =
-          user.id + '/' + paymentId + '/' +
-          Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-
-        return sb.storage
-          .from('payment-proofs')
-          .upload(path, file, { contentType: mime, upsert: false })
-          .then(function (result) {
-            if (result.error) throw result.error;
-            return path;
-          });
+        return NgebelUpload.uploadBlob(sb, 'payment-proofs', path, res.blob, {
+          onProgress: function (p) {
+            if (onStatus) onStatus('Mengunggah bukti... ' + Math.round(p * 100) + '%');
+          }
+        }).then(function () {
+          return path;
+        });
       });
     }
 
@@ -759,52 +758,6 @@
           button.disabled = false;
         });
     }
-
-    function uploadImageRaw(file) {
-
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        return Promise.reject(
-          new Error('Foto harus JPG, PNG, atau WebP.')
-        );
-      }
-
-      if (file.size > 2 * 1024 * 1024) {
-        return Promise.reject(
-          new Error('Ukuran foto maksimal 2 MB.')
-        );
-      }
-
-      var ext = file.type === 'image/jpeg'
-        ? 'jpg'
-        : file.type.split('/')[1];
-
-      var path =
-        user.id + '/' +
-        Date.now() + '-' +
-        Math.random().toString(36).slice(2, 8) +
-        '.' + ext;
-
-      return sb.storage
-        .from('business-media')
-        .upload(path, file, {
-          contentType: file.type,
-          upsert: false
-        })
-        .then(function (result) {
-          if (result.error) throw result.error;
-
-          var publicResult = sb.storage
-            .from('business-media')
-            .getPublicUrl(path);
-
-          if (!publicResult.data || !publicResult.data.publicUrl) {
-            throw new Error('URL foto gagal dibuat.');
-          }
-
-          return publicResult.data.publicUrl;
-        });
-    }
-
 
     /* =========================================
        LOAD DATA
@@ -1121,6 +1074,7 @@
     ========================================= */
 
     function render() {
+      destroyUploaders();
 
       var renderers = {
         ringkasan: renderSummary,
@@ -1371,19 +1325,9 @@
           '</div>' +
 
           '<div class="field">' +
-            '<label for="businessImage">Foto utama</label>' +
-            '<input class="portal-file" id="businessImage" type="file" accept="image/jpeg,image/png,image/webp">' +
-            '<span class="hint">JPG, PNG, atau WebP maksimal 2 MB.' +
-              (b.image_url ? ' Kosongkan jika tidak ingin mengganti foto.' : '') +
-            '</span>' +
+            '<label>Foto utama usaha</label>' +
+            '<div id="businessPhotoMount"></div>' +
           '</div>' +
-
-          (
-            b.image_url
-              ? '<p><img src="' + esc(b.image_url) +
-                  '" alt="Foto usaha saat ini" style="max-width:180px;border-radius:12px"></p>'
-              : ''
-          ) +
 
           '<div class="portal-actions">' +
 
@@ -1409,6 +1353,7 @@
     ========================================= */
 
     function renderBusinesses(editId) {
+      destroyUploaders();
 
       var editing = editId
         ? data.biz.find(function (business) {
@@ -1506,19 +1451,29 @@
 
       var form = document.getElementById('businessForm');
 
+      var photo = mountUploader({
+        mount: document.getElementById('businessPhotoMount'),
+        currentUrl: editing && editing.image_url
+      });
+
       form.onsubmit = function (event) {
 
         event.preventDefault();
 
         var submit = form.querySelector('[type="submit"]');
 
+        if (submit.disabled) return;
+
+        if (photo.isBusy()) {
+          notify('Tunggu proses foto selesai.', false);
+          return;
+        }
+
         submit.disabled = true;
 
-        uploadImage(
-          document.getElementById('businessImage').files[0]
-        )
+        photo.upload(sb, 'business-media', 'usaha', user.id)
 
-        .then(function (imageUrl) {
+        .then(function (up) {
 
           var row = {
             business_name: getValue('businessName'),
@@ -1529,8 +1484,10 @@
             whatsapp: getValue('businessWhatsapp')
           };
 
-          if (imageUrl) {
-            row.image_url = imageUrl;
+          if (up) {
+            row.image_url = up.url;
+          } else if (photo.isRemoved()) {
+            row.image_url = null;
           }
 
           if (editing) {
@@ -1543,7 +1500,7 @@
 
           }
 
-          row.owner_id = user.id;
+          row.owner_id = user.id; /* database memaksa owner_id = auth.uid() */
 
           row.slug = (
             N.slugify
@@ -1552,12 +1509,6 @@
                   .toLowerCase()
                   .replace(/[^a-z0-9]+/g, '-')
           ) + '-' + Math.random().toString(36).slice(2, 7);
-
-          /*
-            Trigger database harus tetap mengatur:
-            status = pending
-            is_verified = false
-          */
 
           return sb
             .from('business_profiles')
@@ -1570,6 +1521,28 @@
             throw result.error;
           }
 
+          return result;
+        })
+
+        .catch(function (error) {
+
+          /* Data gagal disimpan: buang file yang sudah terunggah */
+          return photo.discardUploaded(sb, 'business-media').then(function () {
+            throw error;
+          });
+        })
+
+        .then(function () {
+
+          /* Foto lama dihapus hanya setelah data baru tersimpan */
+          var oldUrl = editing && editing.image_url;
+
+          if (oldUrl && (photo.hasNewFile() || photo.isRemoved())) {
+            return deleteIfUnused(oldUrl);
+          }
+        })
+
+        .then(function () {
           return loadData();
         })
 
@@ -1691,9 +1664,8 @@
           '</div>' +
 
           '<div class="field">' +
-            '<label for="campaignImage">Foto iklan</label>' +
-            '<input class="portal-file" id="campaignImage" type="file" accept="image/jpeg,image/png,image/webp" required>' +
-            '<span class="hint">JPG, PNG, atau WebP maksimal 2 MB.</span>' +
+            '<label>Foto iklan</label>' +
+            '<div id="campaignPhotoMount"></div>' +
           '</div>' +
 
           '<button class="btn btn-primary" type="submit">' +
@@ -1710,6 +1682,7 @@
     ========================================= */
 
     function renderAds() {
+      destroyUploaders();
 
       var rows = data.camp.map(function (c) {
 
@@ -1821,6 +1794,11 @@
 
       if (form) {
 
+        var photo = mountUploader({
+          mount: document.getElementById('campaignPhotoMount'),
+          hint: 'Foto iklan wajib. JPG, PNG, atau WebP; dikompres otomatis.'
+        });
+
         form.onsubmit = function (event) {
 
           event.preventDefault();
@@ -1853,13 +1831,23 @@
             }
           }
 
-          uploadImage(
-            document.getElementById('campaignImage').files[0]
-          )
+          if (photo.isBusy()) {
+            notify('Tunggu proses foto selesai.', false);
+            submit.disabled = false;
+            return;
+          }
 
-          .then(function (imageUrl) {
+          if (!photo.hasNewFile()) {
+            notify('Foto iklan wajib diunggah.', false);
+            submit.disabled = false;
+            return;
+          }
 
-            if (!imageUrl) {
+          photo.upload(sb, 'business-media', 'iklan', user.id)
+
+          .then(function (up) {
+
+            if (!up) {
               throw new Error('Foto iklan wajib diunggah.');
             }
 
@@ -1886,12 +1874,9 @@
                   targetUrl,
 
                 image_url:
-                  imageUrl
+                  up.url
 
-                /*
-                  Trigger database mengatur status awal:
-                  pending_review
-                */
+                /* Status awal diatur trigger database: pending_review */
               });
 
           })
@@ -1902,6 +1887,17 @@
               throw result.error;
             }
 
+            return result;
+          })
+
+          .catch(function (error) {
+
+            return photo.discardUploaded(sb, 'business-media').then(function () {
+              throw error;
+            });
+          })
+
+          .then(function () {
             return loadData();
           })
 
@@ -2043,9 +2039,10 @@
               'accept="image/jpeg,image/png,image/webp" ' +
               'data-payment-proof="' + esc(p.id) + '" ' +
               'aria-label="Unggah bukti transfer">' +
-              '<div class="pm-hint">JPG, PNG, atau WebP, maksimal 5 MB.' +
+              '<div class="pm-hint">Foto dikompres otomatis. JPG, PNG, atau WebP.' +
               (p.proof_url ? ' Mengunggah lagi akan menggantikan bukti sebelumnya.' : '') +
               '</div>' +
+              '<div class="pm-hint" role="status" data-proof-status="' + esc(p.id) + '"></div>' +
             '</div>';
 
         } else if (p.proof_url) {
@@ -2132,9 +2129,23 @@
 
           input.disabled = true;
 
-          uploadPaymentProof(file, paymentId)
+          var statusEl = view.querySelector('[data-proof-status="' + paymentId + '"]');
+
+          var previous = data.pay.filter(function (x) { return x.id === paymentId; })[0];
+          var oldRef = previous && previous.proof_url;
+          var newPath = null;
+
+          function setStatus(text) {
+            if (statusEl) statusEl.textContent = text;
+          }
+
+          uploadPaymentProof(file, paymentId, setStatus)
 
           .then(function (path) {
+
+            newPath = path;
+
+            setStatus('Mengirim bukti...');
 
             return sb.rpc('submit_payment_proof', {
               p_payment: paymentId,
@@ -2147,6 +2158,11 @@
 
             if (result.error) {
               throw result.error;
+            }
+
+            /* Bukti lama milik sendiri dibuang setelah yang baru tercatat */
+            if (oldRef && oldRef.indexOf(user.id + '/') === 0) {
+              sb.storage.from('payment-proofs').remove([oldRef]).then(function () {}, function () {});
             }
 
             return loadData();
@@ -2164,1017 +2180,18 @@
           })
 
           .catch(function (error) {
+
             input.value = '';
-            showError(error);
-          })
+            setStatus('');
 
-          .then(function () {
-            input.disabled = false;
-          });
+            var cleanup = newPath
+              ? sb.storage.from('payment-proofs').remove([newPath]).then(function () {}, function () {})
+              : Promise.resolve();
 
-        };
-
-      });
-
-    }
-
-
-    /* =========================================
-       STATISTICS HELPER
-    ========================================= */
-
-    function statsFor(campaignId, ranged) {
-      var src = (ranged ? data.rangeTotals : data.statTotals) || {};
-
-      return Object.keys(src).reduce(function (sum, key) {
-
-        if (!campaignId || key === campaignId) {
-          sum.impressions += src[key].impressions;
-          sum.clicks += src[key].clicks;
-        }
-
-        return sum;
-
-      }, {
-        impressions: 0,
-        clicks: 0
-      });
-    }
-
-    function statNum(value) {
-      return data.statsOk ? String(value) : '-';
-    }
-
-
-    /* =========================================
-       SUMMARY
-    ========================================= */
-
-    function renderSummary() {
-
-      var active = data.camp.filter(function (campaign) {
-        return campaign.status === 'active';
-      });
-
-      var total = statsFor(null);
-
-      var dates = active
-        .map(function (campaign) {
-          return campaign.end_date;
-        })
-        .filter(Boolean)
-        .sort();
-
-      var next = dates.length ? dates[0] : null;
-
-      view.innerHTML =
-
-        '<div class="stat-row">' +
-
-          '<div class="card stat">' +
-            '<b>' + data.biz.length + '</b>' +
-            '<span>Usaha terdaftar</span>' +
-          '</div>' +
-
-          '<div class="card stat">' +
-            '<b>' + active.length + '</b>' +
-            '<span>Iklan aktif</span>' +
-          '</div>' +
-
-          '<div class="card stat">' +
-            '<b>' + statNum(total.impressions) + '</b>' +
-            '<span>Tayangan</span>' +
-          '</div>' +
-
-          '<div class="card stat">' +
-            '<b>' + statNum(total.clicks) + '</b>' +
-            '<span>Klik</span>' +
-          '</div>' +
-
-        '</div>' +
-
-        (
-          next
-            ? '<p class="notice">Iklan aktif terdekat berakhir pada <b>' +
-                date(next) +
-              '</b>.</p>'
-            : ''
-        ) +
-
-        (
-          !data.biz.length
-
-            ? '<div class="state">' +
-                '<strong>Mulai dengan mendaftarkan usaha</strong>' +
-                'Usaha perlu disetujui admin sebelum dapat memasang iklan.' +
-                '<div style="margin-top:1rem">' +
-                  '<button class="btn btn-primary" type="button" data-go-business>' +
-                    'Daftarkan usaha' +
-                  '</button>' +
-                '</div>' +
-              '</div>'
-
-            : '<div class="card card-body">' +
-                '<h3>Aktivitas akun</h3>' +
-                '<p class="muted">Anda memiliki ' +
-                  data.biz.length +
-                  ' usaha dan ' +
-                  data.camp.length +
-                  ' kampanye iklan.</p>' +
-
-                '<div class="portal-actions">' +
-                  '<button class="btn btn-outline" type="button" data-go-business>' +
-                    'Kelola usaha' +
-                  '</button>' +
-
-                  '<button class="btn btn-outline" type="button" data-go-ads>' +
-                    'Kelola iklan' +
-                  '</button>' +
-                '</div>' +
-              '</div>'
-        );
-
-      var businessButton = view.querySelector('[data-go-business]');
-
-      if (businessButton) {
-        businessButton.onclick = function () {
-          go('bisnis');
-        };
-      }
-
-      var adsButton = view.querySelector('[data-go-ads]');
-
-      if (adsButton) {
-        adsButton.onclick = function () {
-          go('iklan');
-        };
-      }
-    }
-
-
-    /* =========================================
-       BUSINESS FORM
-    ========================================= */
-
-    function businessForm(business) {
-
-      var b = business || {};
-      var categories = N.categories || {};
-
-      var options = Object.keys(categories).map(function (key) {
-
-        return '<option value="' + esc(key) + '"' +
-          (b.category === key ? ' selected' : '') +
-          '>' +
-          esc(categories[key]) +
-        '</option>';
-
-      }).join('');
-
-      return (
-
-        '<form id="businessForm" class="card card-body" style="margin-bottom:1.25rem">' +
-
-          '<h3 style="margin-top:0">' +
-            (b.id ? 'Ubah usaha' : 'Daftarkan usaha') +
-          '</h3>' +
-
-          '<div class="field">' +
-            '<label for="businessName">Nama usaha</label>' +
-            '<input id="businessName" required minlength="3" maxlength="120" value="' +
-              esc(b.business_name) +
-            '">' +
-          '</div>' +
-
-          '<div class="field">' +
-            '<label for="businessCategory">Kategori</label>' +
-            '<select id="businessCategory" required>' +
-              '<option value="">Pilih kategori</option>' +
-              options +
-            '</select>' +
-          '</div>' +
-
-          '<div class="field">' +
-            '<label for="businessDescription">Deskripsi usaha</label>' +
-            '<textarea id="businessDescription" maxlength="2000">' +
-              esc(b.description) +
-            '</textarea>' +
-          '</div>' +
-
-          '<div class="field">' +
-            '<label for="businessAddress">Alamat</label>' +
-            '<input id="businessAddress" maxlength="500" value="' +
-              esc(b.address) +
-            '">' +
-          '</div>' +
-
-          '<div class="portal-form-grid">' +
-
-            '<div class="field">' +
-              '<label for="businessPhone">Telepon</label>' +
-              '<input id="businessPhone" type="tel" value="' +
-                esc(b.phone) +
-              '">' +
-            '</div>' +
-
-            '<div class="field">' +
-              '<label for="businessWhatsapp">WhatsApp</label>' +
-              '<input id="businessWhatsapp" type="tel" placeholder="628123456789" value="' +
-                esc(b.whatsapp) +
-              '">' +
-              '<span class="hint">Gunakan kode negara, tanpa tanda +.</span>' +
-            '</div>' +
-
-          '</div>' +
-
-          '<div class="field">' +
-            '<label for="businessImage">Foto utama</label>' +
-            '<input class="portal-file" id="businessImage" type="file" accept="image/jpeg,image/png,image/webp">' +
-            '<span class="hint">JPG, PNG, atau WebP maksimal 2 MB.' +
-              (b.image_url ? ' Kosongkan jika tidak ingin mengganti foto.' : '') +
-            '</span>' +
-          '</div>' +
-
-          (
-            b.image_url
-              ? '<p><img src="' + esc(b.image_url) +
-                  '" alt="Foto usaha saat ini" style="max-width:180px;border-radius:12px"></p>'
-              : ''
-          ) +
-
-          '<div class="portal-actions">' +
-
-            '<button class="btn btn-primary" type="submit">' +
-              (b.id ? 'Simpan perubahan' : 'Kirim untuk ditinjau') +
-            '</button>' +
-
-            (
-              b.id
-                ? '<button class="btn btn-outline" type="button" id="cancelBusinessEdit">Batal</button>'
-                : ''
-            ) +
-
-          '</div>' +
-
-        '</form>'
-      );
-    }
-
-
-    /* =========================================
-       BUSINESS PAGE
-    ========================================= */
-
-    function renderBusinesses(editId) {
-
-      var editing = editId
-        ? data.biz.find(function (business) {
-            return business.id === editId;
-          })
-        : null;
-
-      var rows = data.biz.map(function (business) {
-
-        return (
-
-          '<tr>' +
-
-            '<td>' +
-              '<strong>' + esc(business.business_name) + '</strong>' +
-              (
-                business.is_verified
-                  ? ' <span class="badge badge-verified">Terverifikasi</span>'
-                  : ''
-              ) +
-            '</td>' +
-
-            '<td>' +
-              esc(
-                (N.categories || {})[business.category] ||
-                business.category
-              ) +
-            '</td>' +
-
-            '<td>' +
-              esc(
-                BUSINESS_STATUS[business.status] ||
-                business.status
-              ) +
-            '</td>' +
-
-            '<td>' +
-              '<button class="btn btn-outline btn-sm" type="button" data-edit-business="' +
-                esc(business.id) +
-              '">Ubah</button>' +
-            '</td>' +
-
-          '</tr>'
-        );
-
-      }).join('');
-
-      view.innerHTML =
-
-        businessForm(editing) +
-
-        (
-          data.biz.length
-
-            ? '<div class="table-wrap">' +
-                '<table class="tbl">' +
-                  '<thead>' +
-                    '<tr>' +
-                      '<th>Usaha</th>' +
-                      '<th>Kategori</th>' +
-                      '<th>Status</th>' +
-                      '<th>Aksi</th>' +
-                    '</tr>' +
-                  '</thead>' +
-                  '<tbody>' + rows + '</tbody>' +
-                '</table>' +
-              '</div>'
-
-            : '<div class="state">' +
-                '<strong>Belum ada usaha</strong>' +
-                'Daftarkan usaha untuk mulai menggunakan layanan iklan NGEBEL.' +
-              '</div>'
-        );
-
-      view.querySelectorAll('[data-edit-business]').forEach(function (button) {
-
-        button.onclick = function () {
-
-          renderBusinesses(
-            button.getAttribute('data-edit-business')
-          );
-
-          window.scrollTo(0, 0);
-        };
-
-      });
-
-      var cancel = document.getElementById('cancelBusinessEdit');
-
-      if (cancel) {
-        cancel.onclick = function () {
-          renderBusinesses();
-        };
-      }
-
-      var form = document.getElementById('businessForm');
-
-      form.onsubmit = function (event) {
-
-        event.preventDefault();
-
-        var submit = form.querySelector('[type="submit"]');
-
-        submit.disabled = true;
-
-        uploadImage(
-          document.getElementById('businessImage').files[0]
-        )
-
-        .then(function (imageUrl) {
-
-          var row = {
-            business_name: getValue('businessName'),
-            category: getValue('businessCategory'),
-            description: getValue('businessDescription'),
-            address: getValue('businessAddress'),
-            phone: getValue('businessPhone'),
-            whatsapp: getValue('businessWhatsapp')
-          };
-
-          if (imageUrl) {
-            row.image_url = imageUrl;
-          }
-
-          if (editing) {
-
-            return sb
-              .from('business_profiles')
-              .update(row)
-              .eq('id', editing.id)
-              .eq('owner_id', user.id);
-
-          }
-
-          row.owner_id = user.id;
-
-          row.slug = (
-            N.slugify
-              ? N.slugify(row.business_name)
-              : row.business_name
-                  .toLowerCase()
-                  .replace(/[^a-z0-9]+/g, '-')
-          ) + '-' + Math.random().toString(36).slice(2, 7);
-
-          /*
-            Trigger database harus tetap mengatur:
-            status = pending
-            is_verified = false
-          */
-
-          return sb
-            .from('business_profiles')
-            .insert(row);
-        })
-
-        .then(function (result) {
-
-          if (result && result.error) {
-            throw result.error;
-          }
-
-          return loadData();
-        })
-
-        .then(function () {
-
-          renderBusinesses();
-
-          notify(
-            editing
-              ? 'Perubahan profil usaha berhasil disimpan.'
-              : 'Usaha berhasil dikirim. Menunggu persetujuan admin.',
-            true
-          );
-
-        })
-
-        .catch(showError)
-
-        .then(function () {
-          submit.disabled = false;
-        });
-
-      };
-    }
-
-
-    /* =========================================
-       CAMPAIGN FORM
-    ========================================= */
-
-    function campaignForm() {
-
-      var published = data.biz.filter(function (business) {
-        return business.status === 'published';
-      });
-
-      if (!published.length) {
-
-        return '<div class="state" style="margin-bottom:1.25rem">' +
-          '<strong>Belum ada usaha yang terbit</strong>' +
-          'Iklan dapat diajukan setelah usaha disetujui admin.' +
-        '</div>';
-      }
-
-      if (!data.packages.length || !data.slots.length) {
-
-        return '<div class="state">' +
-          '<strong>Paket atau slot belum tersedia</strong>' +
-          'Admin perlu mengaktifkan paket iklan dan lokasi penayangan terlebih dahulu.' +
-        '</div>';
-      }
-
-      var packageOptions = data.packages.map(function (p) {
-
-        return '<option value="' + esc(p.id) + '">' +
-          esc(p.name) +
-          ' — ' +
-          money(p.price) +
-          ' / ' +
-          Number(p.duration_days) +
-          ' hari' +
-        '</option>';
-
-      }).join('');
-
-      var slotOptions = data.slots.map(function (s) {
-
-        return '<option value="' + esc(s.id) + '">' +
-          esc(s.name) +
-          (s.placement ? ' (' + esc(s.placement) + ')' : '') +
-        '</option>';
-
-      }).join('');
-
-      return (
-
-        '<form id="campaignForm" class="card card-body" style="margin-bottom:1.25rem">' +
-
-          '<h3 style="margin-top:0">Ajukan iklan baru</h3>' +
-
-          '<div class="field">' +
-            '<label for="campaignBusiness">Usaha</label>' +
-            '<select id="campaignBusiness" required>' +
-              published.map(function (b) {
-                return '<option value="' + esc(b.id) + '">' +
-                  esc(b.business_name) +
-                '</option>';
-              }).join('') +
-            '</select>' +
-          '</div>' +
-
-          '<div class="field">' +
-            '<label for="campaignPackage">Paket iklan</label>' +
-            '<select id="campaignPackage" required>' +
-              packageOptions +
-            '</select>' +
-          '</div>' +
-
-          '<div class="field">' +
-            '<label for="campaignSlot">Lokasi tayang</label>' +
-            '<select id="campaignSlot" required>' +
-              slotOptions +
-            '</select>' +
-          '</div>' +
-
-          '<div class="field">' +
-            '<label for="campaignTitle">Judul iklan</label>' +
-            '<input id="campaignTitle" required minlength="3" maxlength="80">' +
-          '</div>' +
-
-          '<div class="field">' +
-            '<label for="campaignDescription">Deskripsi iklan</label>' +
-            '<textarea id="campaignDescription" maxlength="2000" placeholder="Jelaskan promosi atau keunggulan usaha"></textarea>' +
-          '</div>' +
-
-          '<div class="field">' +
-            '<label for="campaignUrl">Tautan tujuan (opsional)</label>' +
-            '<input id="campaignUrl" type="url" placeholder="https://">' +
-          '</div>' +
-
-          '<div class="field">' +
-            '<label for="campaignImage">Foto iklan</label>' +
-            '<input class="portal-file" id="campaignImage" type="file" accept="image/jpeg,image/png,image/webp" required>' +
-            '<span class="hint">JPG, PNG, atau WebP maksimal 2 MB.</span>' +
-          '</div>' +
-
-          '<button class="btn btn-primary" type="submit">' +
-            'Kirim untuk ditinjau' +
-          '</button>' +
-
-        '</form>'
-      );
-    }
-
-
-    /* =========================================
-       ADVERTISEMENTS
-    ========================================= */
-
-    function renderAds() {
-
-      var rows = data.camp.map(function (c) {
-
-        var action = '';
-
-        if (
-          c.status === 'approved' ||
-          c.status === 'awaiting_payment'
-        ) {
-
-          action =
-            '<button class="btn btn-primary btn-sm" type="button" data-create-payment="' +
-              esc(c.id) +
-            '">Buat tagihan</button>';
-
-        } else if (
-          c.status === 'active' ||
-          c.status === 'expired'
-        ) {
-
-          action =
-            '<button class="btn btn-outline btn-sm" type="button" data-renew-campaign="' +
-              esc(c.id) +
-            '">Perpanjang</button>';
-        }
-
-        var businessName =
-          c.business_profiles &&
-          c.business_profiles.business_name;
-
-        var slotName =
-          c.ad_slots &&
-          c.ad_slots.name;
-
-        var packageName =
-          c.ad_packages &&
-          c.ad_packages.name;
-
-        return (
-
-          '<tr>' +
-
-            '<td>' +
-              '<strong>' + esc(c.title) + '</strong>' +
-              '<br>' +
-              '<small class="muted">' +
-                esc(businessName || '') +
-                (slotName ? ' / ' + esc(slotName) : '') +
-              '</small>' +
-            '</td>' +
-
-            '<td>' +
-              esc(packageName || '-') +
-            '</td>' +
-
-            '<td>' +
-              badge(STATUS, c.status) +
-            '</td>' +
-
-            '<td>' +
-              (
-                c.start_date
-                  ? date(c.start_date) + ' – ' + date(c.end_date)
-                  : '-'
-              ) +
-            '</td>' +
-
-            '<td>' +
-              action +
-            '</td>' +
-
-          '</tr>'
-        );
-
-      }).join('');
-
-      view.innerHTML =
-
-        campaignForm() +
-
-        (
-          data.camp.length
-
-            ? '<div class="table-wrap">' +
-                '<table class="tbl">' +
-                  '<thead>' +
-                    '<tr>' +
-                      '<th>Kampanye</th>' +
-                      '<th>Paket</th>' +
-                      '<th>Status</th>' +
-                      '<th>Masa tayang</th>' +
-                      '<th>Aksi</th>' +
-                    '</tr>' +
-                  '</thead>' +
-                  '<tbody>' + rows + '</tbody>' +
-                '</table>' +
-              '</div>'
-
-            : '<div class="state">' +
-                '<strong>Belum ada kampanye</strong>' +
-                'Ajukan iklan pertama Anda melalui formulir di atas.' +
-              '</div>'
-        );
-
-
-      /* Submit campaign */
-
-      var form = document.getElementById('campaignForm');
-
-      if (form) {
-
-        form.onsubmit = function (event) {
-
-          event.preventDefault();
-
-          var submit = form.querySelector('[type="submit"]');
-
-          submit.disabled = true;
-
-          var targetUrl = getValue('campaignUrl');
-
-          if (targetUrl) {
-
-            try {
-
-              var parsedUrl = new URL(targetUrl);
-
-              if (parsedUrl.protocol !== 'https:') {
-                throw new Error('invalid');
-              }
-
-            } catch (error) {
-
-              notify(
-                'Tautan tujuan harus menggunakan URL HTTPS yang valid.',
-                false
-              );
-
-              submit.disabled = false;
-              return;
-            }
-          }
-
-          uploadImage(
-            document.getElementById('campaignImage').files[0]
-          )
-
-          .then(function (imageUrl) {
-
-            if (!imageUrl) {
-              throw new Error('Foto iklan wajib diunggah.');
-            }
-
-            return sb
-              .from('ad_campaigns')
-              .insert({
-
-                business_id:
-                  document.getElementById('campaignBusiness').value,
-
-                package_id:
-                  document.getElementById('campaignPackage').value,
-
-                slot_id:
-                  document.getElementById('campaignSlot').value,
-
-                title:
-                  getValue('campaignTitle'),
-
-                description:
-                  getValue('campaignDescription'),
-
-                target_url:
-                  targetUrl,
-
-                image_url:
-                  imageUrl
-
-                /*
-                  Trigger database mengatur status awal:
-                  pending_review
-                */
-              });
-
-          })
-
-          .then(function (result) {
-
-            if (result.error) {
-              throw result.error;
-            }
-
-            return loadData();
-          })
-
-          .then(function () {
-
-            renderAds();
-
-            notify(
-              'Iklan berhasil diajukan dan menunggu review admin.',
-              true
-            );
-
-          })
-
-          .catch(showError)
-
-          .then(function () {
-            submit.disabled = false;
-          });
-
-        };
-      }
-
-
-      /* Create payment */
-
-      view.querySelectorAll('[data-create-payment]').forEach(function (button) {
-
-        button.onclick = function () {
-
-          button.disabled = true;
-
-          sb.rpc('create_payment_for_campaign', {
-            p_campaign: button.getAttribute('data-create-payment')
-          })
-
-          .then(function (result) {
-
-            if (result.error) {
-              throw result.error;
-            }
-
-            return loadData();
-          })
-
-          .then(function () {
-
-            go('bayar');
-
-            notify(
-              'Tagihan berhasil dibuat. Silakan unggah bukti pembayaran.',
-              true
-            );
-
-          })
-
-          .catch(showError)
-
-          .then(function () {
-            button.disabled = false;
-          });
-
-        };
-
-      });
-
-
-      /* Renew campaign */
-
-      view.querySelectorAll('[data-renew-campaign]').forEach(function (button) {
-
-        button.onclick = function () {
-
-          button.disabled = true;
-
-          sb.rpc('renew_campaign', {
-            p_campaign: button.getAttribute('data-renew-campaign')
-          })
-
-          .then(function (result) {
-
-            if (result.error) {
-              throw result.error;
-            }
-
-            return loadData();
-          })
-
-          .then(function () {
-
-            renderAds();
-
-            notify(
-              'Pengajuan perpanjangan dibuat. Tunggu persetujuan admin.',
-              true
-            );
-
-          })
-
-          .catch(showError)
-
-          .then(function () {
-            button.disabled = false;
-          });
-
-        };
-
-      });
-
-    }
-
-
-    /* =========================================
-       PAYMENTS
-    ========================================= */
-
-    function renderPayments() {
-
-      var instructions =
-        window.NGEBEL_PAYMENT_INSTRUCTIONS || '';
-
-      var rows = data.pay.map(function (p) {
-
-        var action = '';
-
-        if (p.status === 'pending') {
-
-          action =
-            '<input type="file" class="portal-file" ' +
-            'accept="image/jpeg,image/png,image/webp" ' +
-            'data-payment-proof="' + esc(p.id) + '" ' +
-            'aria-label="Unggah bukti transfer">';
-
-        } else if (p.proof_url) {
-
-          action =
-            '<a class="text-link" target="_blank" rel="noopener noreferrer" href="' +
-              esc(p.proof_url) +
-            '">Lihat bukti</a>';
-
-        }
-
-        return (
-
-          '<tr>' +
-
-            '<td>' +
-              esc(
-                p.ad_campaigns &&
-                p.ad_campaigns.title
-              ) +
-            '</td>' +
-
-            '<td>' +
-              money(p.amount) +
-            '</td>' +
-
-            '<td>' +
-              badge(PAYMENT_STATUS, p.status) +
-            '</td>' +
-
-            '<td>' +
-              action +
-            '</td>' +
-
-          '</tr>'
-        );
-
-      }).join('');
-
-
-      view.innerHTML =
-
-        '<div class="notice" style="margin-bottom:1rem">' +
-
-          (
-            instructions
-              ? esc(instructions)
-              : 'Instruksi pembayaran belum dikonfigurasi. Hubungi admin melalui halaman Kontak untuk mendapatkan rekening tujuan. Iklan aktif setelah pembayaran dikonfirmasi admin.'
-          ) +
-
-        '</div>' +
-
-        (
-          data.pay.length
-
-            ? '<div class="table-wrap">' +
-                '<table class="tbl">' +
-                  '<thead>' +
-                    '<tr>' +
-                      '<th>Kampanye</th>' +
-                      '<th>Jumlah</th>' +
-                      '<th>Status</th>' +
-                      '<th>Bukti transfer</th>' +
-                    '</tr>' +
-                  '</thead>' +
-                  '<tbody>' + rows + '</tbody>' +
-                '</table>' +
-              '</div>'
-
-            : '<div class="state">' +
-                '<strong>Belum ada tagihan</strong>' +
-                'Tagihan akan muncul setelah kampanye disetujui dan mitra membuat tagihan.' +
-              '</div>'
-        );
-
-
-      /* Upload payment proof */
-
-      view.querySelectorAll('[data-payment-proof]').forEach(function (input) {
-
-        input.onchange = function () {
-
-          var file = input.files && input.files[0];
-
-          if (!file) return;
-
-          input.disabled = true;
-
-          uploadImage(file)
-
-          .then(function (url) {
-
-            return sb.rpc('submit_payment_proof', {
-
-              p_payment:
-                input.getAttribute('data-payment-proof'),
-
-              p_proof_url:
-                url
-
+            return cleanup.then(function () {
+              showError(error);
             });
-
           })
-
-          .then(function (result) {
-
-            if (result.error) {
-              throw result.error;
-            }
-
-            return loadData();
-          })
-
-          .then(function () {
-
-            renderPayments();
-
-            notify(
-              'Bukti pembayaran berhasil dikirim. Menunggu verifikasi admin.',
-              true
-            );
-
-          })
-
-          .catch(showError)
 
           .then(function () {
             input.disabled = false;
