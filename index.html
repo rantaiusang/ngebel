@@ -131,6 +131,139 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 @media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr)}.dest.big{grid-column:span 2;grid-row:auto}.fg{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}.dest.big{grid-column:auto}.hero{min-height:88vh}.cta .btn{flex:1 1 100%}.spons{aspect-ratio:4/3}.fg{grid-template-columns:1fr}.stats{margin-top:-1.2rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+/* ===== NGEBEL LIVE: notifikasi (lonceng di header) ===== */
+.nb-btn{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;margin-left:.6rem;flex-shrink:0;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:12px;color:var(--tx);cursor:pointer;transition:background .2s,border-color .2s}
+.nb-btn:hover,.nb-btn[aria-expanded=true]{background:rgba(33,198,183,.12);border-color:rgba(33,198,183,.5)}
+.nb-btn:focus-visible,.nb-x:focus-visible,.nb-item:focus-visible,.nb-link:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.nb-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nb-badge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ff5d6c;color:#fff;font:800 .68rem/19px var(--fd);text-align:center;border:2px solid #071a22;box-sizing:content-box}
+.nb-badge[hidden]{display:none}
+.nb-panel{position:absolute;top:calc(100% + 8px);right:max(1rem,calc((100% - 1180px)/2));width:min(410px,calc(100vw - 1.5rem));max-height:min(72vh,580px);display:none;flex-direction:column;background:var(--sf);border:1px solid var(--bd);border-radius:20px;box-shadow:0 28px 70px rgba(0,0,0,.6);overflow:hidden;z-index:1100}
+.nb-panel.open{display:flex;animation:nbIn .18s ease-out}
+@keyframes nbIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.nb-hd{display:flex;align-items:center;gap:.5rem;padding:.9rem 1rem;border-bottom:1px solid var(--bd);background:rgba(255,255,255,.02)}
+.nb-hd h2{font:800 1.05rem var(--fd);margin:0;letter-spacing:0;flex:1}
+.nb-link{background:none;border:0;color:var(--pr);font:700 .78rem var(--fd);cursor:pointer;padding:.35rem .5rem;border-radius:8px}
+.nb-link:hover{text-decoration:underline}
+.nb-x{width:34px;height:34px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:0;border-radius:10px;color:var(--tx);font-size:1.05rem;cursor:pointer}
+.nb-x:hover{background:rgba(255,255,255,.14)}
+.nb-body{overflow-y:auto;overscroll-behavior:contain;flex:1}
+.nb-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);color:inherit;font:inherit;padding:.9rem 1rem .9rem 1.5rem;cursor:pointer;position:relative}
+.nb-item:last-child{border-bottom:0}
+.nb-item:hover{background:rgba(255,255,255,.04)}
+.nb-item.unread::before{content:"";position:absolute;left:.65rem;top:1.3rem;width:8px;height:8px;border-radius:50%;background:var(--pr)}
+.nb-item.hi{box-shadow:inset 3px 0 0 var(--gold)}
+.nb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.74rem;color:var(--mu);margin-bottom:.25rem}
+.nb-cat{font:700 .64rem var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.nb-item b{display:block;font:700 .95rem/1.35 var(--fd)}
+.nb-item.unread b{color:#fff}
+.nb-item:not(.unread) b{font-weight:600;color:#d3e2e5}
+.nb-item p{margin:.2rem 0 0;font-size:.85rem;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nb-det{padding:1rem 1.1rem 1.3rem}
+.nb-det h3{font:800 1.2rem/1.3 var(--fd);margin:.2rem 0 .8rem}
+.nb-det .nb-txt{white-space:pre-line;overflow-wrap:anywhere;color:#d3e2e5;font-size:.95rem;line-height:1.65;margin:0}
+.nb-msg{padding:2rem 1.2rem;text-align:center;color:var(--mu);font-size:.92rem}
+.nb-msg b{display:block;color:var(--tx);font:700 1rem var(--fd);margin-bottom:.2rem}
+@media(max-width:1180px){.nb-btn{margin-left:auto;order:1}.site-header .site-menu-toggle{margin-left:.5rem;order:2}.nb-panel{left:.75rem;right:.75rem;width:auto}}
+/* ===== NGEBEL LIVE: cuaca & agenda ===== */
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#35e08a;margin-right:.55rem;box-shadow:0 0 0 0 rgba(53,224,138,.6);animation:lp 2s infinite;vertical-align:middle}
+@keyframes lp{70%{box-shadow:0 0 0 8px rgba(53,224,138,0)}100%{box-shadow:0 0 0 0 rgba(53,224,138,0)}}
+/* cuaca: dashboard */
+.wx{display:grid;gap:1rem;min-height:360px;align-content:start}
+.wx-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1rem}
+.wx-r{display:grid;gap:1rem;align-content:start;min-width:0}
+.wx-hero{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;padding:clamp(1.3rem,3vw,2rem);border:1px solid rgba(33,198,183,.3);background:var(--wb,linear-gradient(135deg,#0f4a52,#0b2f3a 60%,#102c36));box-shadow:0 24px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;justify-content:space-between;gap:1.1rem}
+.wx-hero::before{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,var(--wg,rgba(33,198,183,.28)),transparent 70%);z-index:-1}
+.th-clear{--wb:linear-gradient(135deg,#0f5a5a,#0b3a45 60%,#102c36);--wg:rgba(233,199,121,.38)}
+.th-cloud{--wb:linear-gradient(135deg,#1a4a58,#12343f 60%,#102c36);--wg:rgba(160,200,215,.24)}
+.th-rain{--wb:linear-gradient(135deg,#143e55,#0d2a3b 60%,#0f2630);--wg:rgba(90,170,230,.28)}
+.th-storm{--wb:linear-gradient(135deg,#27304d,#161f33 60%,#0f1a26);--wg:rgba(233,199,121,.2)}
+.th-night{--wb:linear-gradient(135deg,#0d2b44,#081c2e 60%,#071a22);--wg:rgba(140,160,255,.22)}
+.wx-hd{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.wx-loc{font:700 .95rem var(--fd);color:#d3e2e5;display:flex;align-items:center;gap:.4rem}
+.wx-loc svg{width:16px;height:16px;stroke:var(--pr);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wx-chip{display:inline-flex;align-items:center;gap:.45rem;font:700 .68rem var(--fd);letter-spacing:.08em;text-transform:uppercase;padding:.3rem .7rem;border-radius:999px;background:rgba(53,224,138,.14);color:#35e08a}
+.wx-chip i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:wxPulse 2.4s infinite}
+.wx-chip.old{background:rgba(233,199,121,.16);color:var(--gold)}.wx-chip.old i{animation:none}
+@keyframes wxPulse{0%{box-shadow:0 0 0 0 rgba(53,224,138,.55)}70%,100%{box-shadow:0 0 0 7px rgba(53,224,138,0)}}
+.wx-main{display:flex;align-items:center;gap:1rem}
+.wx-big{width:clamp(84px,16vw,112px);height:clamp(84px,16vw,112px);flex:none}
+.wx-t{display:block;font:800 clamp(3rem,7vw,4.2rem)/1 var(--fd);letter-spacing:-.04em}
+.wx-d{display:block;font:600 1.15rem var(--fd);margin-top:.3rem}
+.wx-fl{display:block;color:#d3e2e5;font-size:.95rem;margin-top:.15rem}
+.wx-sun{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.84rem;color:#d3e2e5}
+.wx-sun span{display:inline-flex;align-items:center;gap:.4rem}
+.wx-sun svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wx-up{margin:auto 0 0;font-size:.8rem;color:var(--mu)}.wx-up.old{color:var(--gold)}
+.wx-mt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+.wx-m,.wx-box,.wx-dl li,.wx-hr li{background:var(--sf);border:1px solid var(--bd)}
+.wx-m{border-radius:18px;padding:.85rem .9rem;transition:transform .25s,border-color .25s,background .25s;min-width:0}
+.wx-m svg{width:22px;height:22px;stroke:var(--pr);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.35rem}
+.wx-m span{display:block;font-size:.72rem;color:var(--mu)}
+.wx-m b{display:block;font:700 1.05rem var(--fd);margin-top:.1rem;white-space:nowrap}
+.wx-m small{display:block;font-size:.7rem;color:#c6d6da;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-m.na{opacity:.55}.wx-m.na b{color:var(--mu)}
+.wx-box{border-radius:22px;padding:clamp(1rem,2.4vw,1.4rem);min-width:0}
+.wx-box h3{font:700 1rem var(--fd);margin:0 0 .9rem;display:flex;align-items:center;gap:.5rem}
+.wx-box h3 svg{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wx-adv ul{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.wx-adv li{display:flex;gap:.6rem;font-size:.93rem;line-height:1.5;color:#e1ecee}
+.wx-adv li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--pr);margin-top:.6rem}
+.wx-adv p{margin:.8rem 0 0;font-size:.74rem;color:var(--mu)}
+.wx-hr,.wx-dl{list-style:none;margin:0;padding:0}
+.wx-hr{display:flex;gap:.6rem;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;padding:.15rem .1rem .7rem}
+.wx-hr li{flex:0 0 88px;scroll-snap-align:start;text-align:center;border-radius:18px;padding:.75rem .35rem;transition:transform .25s,border-color .25s}
+.wx-hr li.now,.wx-dl li.today{border-color:rgba(33,198,183,.6);background:rgba(33,198,183,.1)}
+.wx-hr .h,.wx-dl .dn{display:block;font:700 .78rem var(--fd);color:#d3e2e5}
+.wx-hr .i{display:block;width:38px;height:38px;margin:.4rem auto .2rem}
+.wx-hr .s{display:block;font-size:.66rem;color:var(--mu);line-height:1.25;min-height:1.65em}
+.wx-hr .t{display:block;font:800 1.05rem var(--fd);margin-top:.15rem}
+.wx-hr .r,.wx-dl .r{display:block;font-size:.72rem;color:#7fd3ff;margin-top:.15rem}
+.wx-hr .w{display:block;font-size:.68rem;color:var(--mu);margin-top:.1rem}
+.wx-dl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.7rem}
+.wx-dl li{text-align:center;border-radius:18px;padding:.9rem .5rem;transition:transform .25s,border-color .25s;position:relative}
+.wx-dl .dd{display:block;font-size:.7rem;color:var(--mu)}
+.wx-dl .i{display:block;width:48px;height:48px;margin:.5rem auto .25rem}
+.wx-dl .s{display:block;font-size:.72rem;color:#d3e2e5;line-height:1.25;min-height:1.8em}
+.wx-dl .t{display:block;font:800 1.05rem var(--fd);margin-top:.3rem}.wx-dl .t small{color:var(--mu);font:500 .85rem var(--fb)}
+.wx-dl .u{display:block;font-size:.68rem;color:var(--gold);margin-top:.15rem}
+.wx-dl .tg{position:absolute;top:-.55rem;left:50%;transform:translateX(-50%);background:var(--pr);color:var(--ink);font:800 .6rem var(--fd);letter-spacing:.08em;text-transform:uppercase;padding:.15rem .55rem;border-radius:999px;white-space:nowrap}
+.wi{display:block;width:100%;height:100%;overflow:visible}
+.wi .rays{animation:wiSpin 48s linear infinite}
+.wi .cl{animation:wiDrift 10s ease-in-out infinite alternate}
+.wi .dr{animation:wiRain 1.5s linear infinite}
+.wi .bolt{animation:wiBolt 5s infinite}
+.wi .st,.wi.st *{animation:none!important}
+@keyframes wiSpin{to{transform:rotate(360deg)}}
+@keyframes wiDrift{to{transform:translateX(3px)}}
+@keyframes wiRain{0%{transform:translateY(-3px);opacity:0}25%{opacity:1}100%{transform:translateY(7px);opacity:0}}
+@keyframes wiBolt{0%,84%,100%{opacity:.4}87%,91%{opacity:1}}
+.wx .wx-a{animation:wxUp .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+.wx.quiet .wx-a{animation:none}
+@keyframes wxUp{from{opacity:0;transform:translateY(12px)}}
+@media(hover:hover){.wx-m:hover,.wx-hr li:hover,.wx-dl li:hover{transform:translateY(-3px);border-color:rgba(33,198,183,.45)}}
+.wx-empty{padding:2.4rem 1.4rem;text-align:center;color:var(--mu);background:var(--sf);border:1px dashed rgba(255,255,255,.18);border-radius:28px}
+.wx-empty .wi{width:64px;height:64px;margin:0 auto .6rem;opacity:.7}
+.wx-empty b{display:block;font:800 1.15rem var(--fd);color:var(--tx);margin-bottom:.3rem}
+.wx-sk{display:grid;gap:1rem}
+.wx-sk .a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1rem}
+.wx-sk i{display:block;border-radius:24px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04));background-size:200% 100%;animation:sk 1.6s linear infinite}
+.wx-sk .h{height:330px}.wx-sk .m{height:170px}.wx-sk .b{height:150px}.wx-sk .c{height:200px}
+@keyframes sk{to{background-position:-200% 0}}
+.wx-attr{margin:.9rem 0 0;font-size:.78rem;color:var(--mu);text-align:right}
+.wx-attr a{color:var(--mu)}
+.live-sub{font:700 1.35rem var(--fd);margin:2.4rem 0 1rem}
+.ev .ph{position:relative;aspect-ratio:16/10}
+.ev .ph.none{display:grid;place-items:center;color:var(--pr)}
+.ev .ph.none svg{width:46px;height:46px;stroke:currentColor;fill:none;stroke-width:1.5;opacity:.55}
+.ev-d{position:absolute;left:.8rem;top:.8rem;z-index:1;background:rgba(7,26,34,.82);backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:12px;padding:.3rem .65rem;text-align:center;font:800 .7rem/1.2 var(--fd);color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+.ev-d b{display:block;font-size:1.15rem;color:#fff;letter-spacing:0}
+.ev .cb p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ev-m{display:flex;gap:.5rem;align-items:flex-start;margin-top:.55rem;color:#c6d6da;font-size:.85rem}
+.ev-m svg{width:16px;height:16px;flex:none;margin-top:3px;stroke:var(--pr);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){.wx-top,.wx-sk .a{grid-template-columns:1fr}.wx-dl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.wx-mt{grid-template-columns:repeat(2,minmax(0,1fr))}.wx-dl{display:flex;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;gap:.6rem;padding:.9rem .1rem .6rem}.wx-dl li{flex:0 0 128px;scroll-snap-align:start}.wx-hr li{flex-basis:80px}.wx-hero{border-radius:24px}.nb-panel{max-height:calc(100vh - 100px)}
+.site-header .site-header-inner{gap:.5rem}.site-header .brand{flex-shrink:1;min-width:0}.site-header .brand>div:last-child{min-width:0}.site-header .brand-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.site-header .site-menu-toggle{margin-left:0}}
 </style>
 </head>
 <body>
@@ -163,6 +296,14 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
       <a href="contact.html">Kontak</a>
       <a href="disqus.html" class="nav-cta">Diskusi</a>
     </nav>
+    <button type="button" class="nb-btn" id="nbBtn" aria-label="Pemberitahuan" aria-haspopup="dialog" aria-expanded="false" aria-controls="nbPanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="nb-badge" id="nbBadge" hidden>0</span>
+    </button>
+    <div class="nb-panel" id="nbPanel" role="dialog" aria-label="Pemberitahuan NGEBEL" aria-modal="false">
+      <div class="nb-hd"><h2 id="nbTitle">Pemberitahuan</h2><button type="button" class="nb-link" id="nbAll" hidden>Tandai semua dibaca</button><button type="button" class="nb-x" id="nbClose" aria-label="Tutup pemberitahuan">&#10005;</button></div>
+      <div class="nb-body" id="nbBody" aria-live="polite"><div class="nb-msg">Memuat pemberitahuan&hellip;</div></div>
+    </div>
   </div>
 </header>
 
@@ -183,6 +324,16 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   <div><b>Peta</b><span>Lokasi &amp; rute</span></div>
   <div><b>24/7</b><span>Informasi digital</span></div>
 </div></div>
+
+<section class="sec alt" id="live" aria-label="NGEBEL LIVE">
+  <div class="w">
+    <div class="head rv"><div><span class="kick"><span class="live-dot" aria-hidden="true"></span>NGEBEL LIVE</span><h2>Cuaca &amp; Agenda Terkini</h2><p class="desc">Kondisi cuaca Telaga Ngebel dan kegiatan mendatang di kawasan Ngebel, diperbarui otomatis.</p></div></div>
+    <div class="wx rv" id="wxBox" aria-live="polite"><div class="wx-sk" aria-label="Memuat cuaca"><div class="a"><i class="h"></i><div style="display:grid;gap:1rem"><i class="m"></i><i class="b"></i></div></div><i class="c"></i><i class="c"></i></div></div>
+    <p class="wx-attr">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
+    <h3 class="live-sub rv">Agenda Mendatang</h3>
+    <div class="grid g3" id="evGrid" aria-live="polite"><div class="biz-empty">Memuat agenda&hellip;</div></div>
+  </div>
+</section>
 
 <section class="sec" id="sponsor" aria-label="Sponsor">
   <div class="w">
@@ -243,7 +394,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     <div><a href="index.html" class="brand"><div class="brand-mark">N</div><div class="brand-name">NGEBEL</div></a><p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p></div>
     <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
     <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
-    <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="disqus.html">Diskusi</a>></div>
+    <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="disqus.html">Diskusi</a></div>
   </div>
   <div class="copy"><span>&copy; <span id="year">2026</span> NGEBEL. Seluruh hak cipta dilindungi.</span><span>Telaga Ngebel, Ponorogo, Jawa Timur</span></div>
 </div></footer>
@@ -286,13 +437,13 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   }
   /* ---- Direktori: business_profiles status published (kebijakan baca publik sudah ada) ---- */
   function bizCard(b){
-    var img=NGEBEL.safeUrl(b.cover_url);
-    return '<a class="card rv in" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'"><div class="ph">'+(img?'<img src="'+esc(img)+'" alt="'+esc(b.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'')+'</div><div class="cb"><span class="pill">'+esc((NGEBEL.categories||{})[b.category]||b.category)+'</span><h3>'+esc(b.name)+(b.is_verified?'<span class="badge">Terverifikasi</span>':'')+'</h3><p>'+esc(b.address||'Kawasan Telaga Ngebel')+'</p></div></a>';
+    var img=NGEBEL.safeUrl(b.image_url);
+    return '<a class="card rv in" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'"><div class="ph">'+(img?'<img src="'+esc(img)+'" alt="'+esc(b.business_name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'')+'</div><div class="cb"><span class="pill">'+esc((NGEBEL.categories||{})[b.category]||b.category)+'</span><h3>'+esc(b.business_name)+(b.is_verified?'<span class="badge">Terverifikasi</span>':'')+'</h3><p>'+esc(b.address||'Kawasan Telaga Ngebel')+'</p></div></a>';
   }
   function biz(el,cats){
     var e='<div class="biz-empty">Belum ada usaha yang ditampilkan. <a href="portal-mitra.html">Daftarkan usaha Anda</a> untuk tampil di sini.</div>';
     try{
-      NGEBEL.sb().from('business_profiles').select('name,slug,category,cover_url,address,is_verified').eq('status','published').in('category',cats).order('is_verified',{ascending:false}).order('created_at',{ascending:false}).limit(4)
+      NGEBEL.sb().from('business_profiles').select('business_name,slug,category,image_url,address,is_verified').eq('status','published').in('category',cats).order('is_verified',{ascending:false}).order('created_at',{ascending:false}).limit(4)
       .then(function(r){el.innerHTML=(!r.error&&r.data&&r.data.length)?r.data.map(bizCard).join(''):e},function(){el.innerHTML=e});
     }catch(x){el.innerHTML=e}
   }
@@ -308,6 +459,277 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     var els=document.querySelectorAll('.rv');
     if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});els.forEach(function(e){io.observe(e)})}else els.forEach(function(e){e.classList.add('in')});
   });
+})();
+</script>
+<script>
+/* =====================================================================
+   NGEBEL LIVE: notifikasi (ngebel_announcements), agenda (ngebel_events),
+   cuaca (ngebel_weather_cache). Hanya membaca; tidak ada akses tulis.
+   Cuaca TIDAK memanggil Open-Meteo dari browser: data diisi oleh Edge Function
+   "ngebel-weather" (supabase/functions/ngebel-weather) ke tabel cache.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var TZ='Asia/Jakarta',LOC='telaga-ngebel',READ_KEY='ngebel_ann_read_v1',STALE_MIN=75;
+  /* Pemetaan kolom. Daftar = urutan kandidat nama kolom; dipakai yang pertama berisi nilai.
+     Jika nama kolom di database Anda berbeda, cukup tambahkan namanya di sini. */
+  var F={
+    ann:{id:['id'],title:['title','judul'],body:['content','body','message','isi','description'],excerpt:['excerpt','summary','short_description','ringkasan'],category:['category','kategori','type'],priority:['priority','prioritas'],date:['published_at','created_at','starts_at'],start:['starts_at','start_at','start_date','valid_from','publish_at','starts_on'],end:['ends_at','end_at','end_date','valid_until','valid_to','expires_at','ends_on']},
+    ev:{id:['id'],title:['title','name','event_name','judul'],desc:['description','summary','excerpt','deskripsi'],start:['starts_at','start_at','start_date','event_date','date','start_time','starts_on'],end:['ends_at','end_at','end_date','end_time','ends_on'],loc:['location','venue','place','lokasi','address'],img:['image_url','cover_url','photo_url','poster_url','image','photo']}
+  };
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return window.NGEBEL?NGEBEL.esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function sb(){try{return window.supabase&&window.NGEBEL?NGEBEL.sb():null}catch(e){return null}}
+  function pick(o,keys){for(var i=0;i<keys.length;i++){var v=o[keys[i]];if(v!=null&&v!=='')return v}return null}
+  function num(v){if(v==null||v===''||typeof v==='boolean')return null;if(typeof v==='string'&&!v.trim())return null;var n=Number(v);return isFinite(n)?n:null} // null/undefined/''/NaN => null (bukan 0)
+
+  /* ---------- tanggal (semua dihitung dalam WIB) ---------- */
+  function pd(v){ // -> {d:Date,only:bool} | null
+    if(v==null||v==='')return null;var s=String(v).trim(),only=/^\d{4}-\d{2}-\d{2}$/.test(s),d;
+    if(only)d=new Date(s+'T00:00:00+07:00');
+    else if(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(s))d=new Date(s.replace(' ','T')+'+07:00'); // tanpa zona = WIB
+    else d=new Date(s);
+    return isNaN(d)?null:{d:d,only:only};
+  }
+  function endOf(x){return x?(x.only?new Date(x.d.getTime()+864e5-1):x.d):null}
+  var fDate=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:TZ}),
+      fDay=new Intl.DateTimeFormat('id-ID',{weekday:'short',day:'numeric',month:'short',timeZone:TZ}),
+      fTime=new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:TZ}),
+      fWd=new Intl.DateTimeFormat('id-ID',{weekday:'short',timeZone:TZ}),
+      fYmd=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:TZ});
+  function ago(t){var m=Math.max(0,Math.round((Date.now()-t)/6e4));if(m<1)return 'baru saja';if(m<60)return m+' menit lalu';var h=Math.round(m/60);return h<24?h+' jam lalu':Math.round(h/24)+' hari lalu'}
+
+  /* ================= NOTIFIKASI ================= */
+  var btn=$('nbBtn'),panel=$('nbPanel'),body=$('nbBody'),badge=$('nbBadge'),allBtn=$('nbAll'),title=$('nbTitle');
+  var anns=[],annState='loading',detailId=null,annAt=0;
+  function readSet(){try{var a=JSON.parse(localStorage.getItem(READ_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+  function saveRead(a){try{localStorage.setItem(READ_KEY,JSON.stringify(a.slice(-300)))}catch(e){}}
+  function prio(v){if(v==null)return 0;var n=Number(v);if(isFinite(n))return n;var s=String(v).toLowerCase();
+    return /urgent|penting|darurat|tinggi|high|kritis/.test(s)?3:/normal|sedang|medium/.test(s)?2:/rendah|low/.test(s)?1:0}
+  function normAnn(r){
+    var s=pd(pick(r,F.ann.start)),e=endOf(pd(pick(r,F.ann.end))),dt=pd(pick(r,F.ann.date))||s,body=pick(r,F.ann.body),ex=pick(r,F.ann.excerpt);
+    var text=body==null?'':String(body),short=ex!=null?String(ex):text.replace(/\s+/g,' ').slice(0,120)+(text.length>120?'\u2026':'');
+    return{id:String(pick(r,F.ann.id)!=null?pick(r,F.ann.id):pick(r,F.ann.title)),title:String(pick(r,F.ann.title)||'Pemberitahuan'),text:text||short,short:short,cat:pick(r,F.ann.category),pr:prio(pick(r,F.ann.priority)),t:dt?dt.d.getTime():0,s:s?s.d.getTime():null,e:e?e.getTime():null};
+  }
+  function activeAnn(list){var now=Date.now();return list.filter(function(a){return(a.s==null||a.s<=now)&&(a.e==null||a.e>=now)}).sort(function(a,b){return b.pr-a.pr||b.t-a.t})}
+  function unreadCount(){var r=readSet();return anns.filter(function(a){return r.indexOf(a.id)<0}).length}
+  function paintBadge(){var n=unreadCount();badge.hidden=!n;badge.textContent=n>9?'9+':String(n);btn.setAttribute('aria-label',n?'Pemberitahuan, '+n+' belum dibaca':'Pemberitahuan');allBtn.hidden=!n||detailId!=null}
+  function paintPanel(){
+    paintBadge();
+    if(detailId!=null){
+      var a=anns.filter(function(x){return x.id===detailId})[0];
+      if(a){title.textContent='Pemberitahuan';
+        body.innerHTML='<div class="nb-det"><button type="button" class="nb-link" id="nbBack" style="padding-left:0">&larr; Kembali</button><div class="nb-meta" style="margin-top:.6rem">'+(a.cat?'<span class="nb-cat">'+esc(a.cat)+'</span>':'')+(a.t?'<span>'+esc(fDate.format(new Date(a.t)))+'</span>':'')+'</div><h3>'+esc(a.title)+'</h3><p class="nb-txt">'+esc(a.text)+'</p></div>';
+        $('nbBack').onclick=function(){detailId=null;paintPanel();var f=body.querySelector('.nb-item');f&&f.focus()};return}
+      detailId=null;
+    }
+    if(annState==='loading'&&!anns.length){body.innerHTML='<div class="nb-msg">Memuat pemberitahuan&hellip;</div>';return}
+    if(annState==='error'&&!anns.length){body.innerHTML='<div class="nb-msg"><b>Gagal memuat</b>Periksa koneksi Anda.<br><button type="button" class="nb-link" id="nbRetry">Coba lagi</button></div>';$('nbRetry').onclick=loadAnn;return}
+    if(!anns.length){body.innerHTML='<div class="nb-msg"><b>Belum ada pemberitahuan</b>Pengumuman terbaru dari NGEBEL akan muncul di sini.</div>';return}
+    var r=readSet();
+    body.innerHTML=anns.map(function(a){var un=r.indexOf(a.id)<0;
+      return '<button type="button" class="nb-item'+(un?' unread':'')+(a.pr>=3?' hi':'')+'" data-id="'+esc(a.id)+'"><div class="nb-meta">'+(a.cat?'<span class="nb-cat">'+esc(a.cat)+'</span>':'')+(a.t?'<span>'+esc(fDate.format(new Date(a.t)))+'</span>':'')+'</div><b>'+esc(a.title)+'</b>'+(a.short?'<p>'+esc(a.short)+'</p>':'')+'</button>'}).join('');
+  }
+  function markRead(id){var r=readSet();if(r.indexOf(id)<0){r.push(id);saveRead(r)}}
+  function loadAnn(){
+    var c=sb();if(!c){annState='error';paintPanel();return}
+    annAt=Date.now();
+    c.from('ngebel_announcements').select('*').eq('is_published',true).limit(100).then(function(r){
+      if(r.error){console.warn('[NGEBEL Live] pengumuman:',r.error.message);annState='error';paintPanel();return}
+      var rows=r.data||[];if(rows.length&&!pick(rows[0],F.ann.title))console.warn('[NGEBEL Live] kolom judul pengumuman tidak dikenali. Kolom tersedia:',Object.keys(rows[0]).join(', '));
+      anns=activeAnn(rows.map(normAnn));annState='ok';
+      var ids=anns.map(function(a){return a.id});saveRead(readSet().filter(function(i){return ids.indexOf(i)>=0})); // bersihkan id lama
+      paintPanel();
+    },function(e){console.warn('[NGEBEL Live] pengumuman:',e);annState='error';paintPanel()});
+  }
+  function openPanel(){panel.classList.add('open');btn.setAttribute('aria-expanded','true');paintPanel();$('nbClose').focus();if(Date.now()-annAt>6e4)loadAnn()}
+  function closePanel(ret){panel.classList.remove('open');btn.setAttribute('aria-expanded','false');detailId=null;if(ret)btn.focus()}
+  btn.addEventListener('click',function(e){e.stopPropagation();panel.classList.contains('open')?closePanel(true):openPanel()});
+  $('nbClose').addEventListener('click',function(){closePanel(true)});
+  panel.addEventListener('click',function(e){e.stopPropagation();var it=e.target.closest&&e.target.closest('.nb-item');if(it){detailId=it.getAttribute('data-id');markRead(detailId);paintPanel();var b=$('nbBack');b&&b.focus()}});
+  allBtn.addEventListener('click',function(){var r=readSet();anns.forEach(function(a){if(r.indexOf(a.id)<0)r.push(a.id)});saveRead(r);paintPanel()});
+  document.addEventListener('click',function(e){if(panel.classList.contains('open')&&!panel.contains(e.target)&&!btn.contains(e.target))closePanel(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))closePanel(true)});
+  window.addEventListener('storage',function(e){if(e.key===READ_KEY)paintPanel()});
+
+  /* ================= AGENDA ================= */
+  var evGrid=$('evGrid');
+  var IC_CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
+      IC_PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12z"/></svg>';
+  function normEv(r){
+    var s=pd(pick(r,F.ev.start)),e=pd(pick(r,F.ev.end)),end=e?endOf(e):(s?(s.only?endOf(s):new Date(s.d.getTime()+3*36e5)):null); // tanpa jam selesai: tanggal-saja = akhir hari, berjam = +3 jam
+    return{id:pick(r,F.ev.id),title:pick(r,F.ev.title),desc:pick(r,F.ev.desc),loc:pick(r,F.ev.loc),img:pick(r,F.ev.img),s:s,e:e,end:end};
+  }
+  function evDate(x){
+    if(!x.s)return'';var a=x.s.d;
+    var sameDay=!x.e||fYmd.format(x.e.d)===fYmd.format(a),out;
+    if(sameDay){out=fDay.format(a)+' '+fYmd.format(a).slice(0,4);if(!x.s.only)out+=' \u00b7 '+fTime.format(a).replace(':','.')+' WIB'}
+    else out=fDate.format(a)+' \u2013 '+fDate.format(x.e.d);
+    return out;
+  }
+  function evCard(x){
+    var img=window.NGEBEL?NGEBEL.safeUrl(x.img):'',dd=x.s?'<div class="ev-d"><b>'+esc(new Intl.DateTimeFormat('id-ID',{day:'numeric',timeZone:TZ}).format(x.s.d))+'</b>'+esc(new Intl.DateTimeFormat('id-ID',{month:'short',timeZone:TZ}).format(x.s.d))+'</div>':'';
+    return '<article class="card ev rv in"><div class="ph'+(img?'':' none')+'">'+dd+(img?'<img src="'+esc(img)+'" alt="'+esc(x.title)+'" loading="lazy" onerror="this.parentNode.classList.add(\'none\');this.remove()">':IC_CAL)+'</div><div class="cb"><span class="pill">Agenda</span><h3>'+esc(x.title)+'</h3>'+(x.desc?'<p>'+esc(String(x.desc).replace(/\s+/g,' '))+'</p>':'')+(x.s?'<div class="ev-m">'+IC_CAL+'<span>'+esc(evDate(x))+'</span></div>':'')+(x.loc?'<div class="ev-m">'+IC_PIN+'<span>'+esc(x.loc)+'</span></div>':'')+'</div></article>';
+  }
+  function evEmpty(m,t){evGrid.innerHTML='<div class="biz-empty"><b style="display:block;color:var(--tx);font:700 1.05rem var(--fd);margin-bottom:.25rem">'+m+'</b>'+t+'</div>'}
+  var evOk=false;
+  function loadEvents(){
+    var c=sb();if(!c){if(!evOk)evEmpty('Agenda belum dapat dimuat','Silakan muat ulang halaman beberapa saat lagi.');return}
+    c.from('ngebel_events').select('*').eq('status','published').limit(100).then(function(r){
+      if(r.error){console.warn('[NGEBEL Live] agenda:',r.error.message);if(!evOk)evEmpty('Agenda belum dapat dimuat','Silakan coba lagi beberapa saat lagi.');return}
+      var rows=r.data||[];if(rows.length&&!pick(rows[0],F.ev.title))console.warn('[NGEBEL Live] kolom judul agenda tidak dikenali. Kolom tersedia:',Object.keys(rows[0]).join(', '));
+      if(rows.length&&!pick(rows[0],F.ev.start))console.warn('[NGEBEL Live] kolom tanggal agenda tidak dikenali. Kolom tersedia:',Object.keys(rows[0]).join(', '));
+      var now=Date.now(),list=rows.map(normEv).filter(function(x){return x.title&&(!x.end||x.end.getTime()>=now)}) // yang sudah berakhir dibuang
+        .sort(function(a,b){return(a.s?a.s.d.getTime():Infinity)-(b.s?b.s.d.getTime():Infinity)}).slice(0,6);
+      evOk=true;
+      list.length?evGrid.innerHTML=list.map(evCard).join(''):evEmpty('Belum ada agenda mendatang','Agenda kegiatan di kawasan Ngebel akan tampil di sini. Pantau terus halaman ini.');
+    },function(e){console.warn('[NGEBEL Live] agenda:',e);if(!evOk)evEmpty('Agenda belum dapat dimuat','Silakan coba lagi beberapa saat lagi.')});
+  }
+
+  /* ================= CUACA (dibaca dari cache Supabase; tidak memanggil Open-Meteo) ================= */
+  var wxBox=$('wxBox'),wxOk=false,wxSig='',wxTry=0,wxData=null,FRESH_MIN=45;
+  var WXN={0:'Cerah',1:'Cerah berawan',2:'Berawan sebagian',3:'Mendung',45:'Berkabut',48:'Kabut beku',51:'Gerimis ringan',53:'Gerimis',55:'Gerimis lebat',56:'Gerimis beku',57:'Gerimis beku lebat',61:'Hujan ringan',63:'Hujan sedang',65:'Hujan lebat',66:'Hujan beku',67:'Hujan beku lebat',71:'Salju ringan',73:'Salju',75:'Salju lebat',77:'Butiran salju',80:'Hujan lokal ringan',81:'Hujan lokal',82:'Hujan lokal lebat',85:'Hujan salju',86:'Hujan salju lebat',95:'Badai petir',96:'Badai petir & es',99:'Badai petir & es lebat'};
+  function wxName(c){return c==null?'Kondisi tidak diketahui':(WXN[c]||'Kondisi tidak diketahui')}
+  function kind(c){if(c==null)return'na';if(c===0)return'clear';if(c===1)return'few';if(c===2)return'part';if(c===3)return'cloud';if(c===45||c===48)return'fog';if(c>=51&&c<=57)return'drizzle';if((c>=61&&c<=67)||(c>=80&&c<=82))return'rain';if((c>=71&&c<=77)||c===85||c===86)return'snow';if(c>=95)return'storm';return'na'}
+  function compass(d){if(d==null)return'';return['U','TL','T','TG','S','BD','B','BL'][Math.round(((d%360)+360)%360/45)%8]}
+  function compassFull(d){if(d==null)return'';return['Utara','Timur Laut','Timur','Tenggara','Selatan','Barat Daya','Barat','Barat Laut'][Math.round(((d%360)+360)%360/45)%8]}
+  function nf(v,d,u){return v==null?'\u2014':(d?v.toFixed(d):String(Math.round(v)))+(u||'')}
+  function uvLabel(v){return v==null?'':v<3?'Rendah':v<6?'Sedang':v<8?'Tinggi':v<11?'Sangat tinggi':'Ekstrem'}
+  function hhmm(v){var x=pd(v);return x?fTime.format(x.d).replace(':','.'):''}
+
+  /* ---- ikon cuaca SVG (satu set konsisten). anim=true hanya untuk ikon besar ---- */
+  function sunG(cx,cy,r,a,b){var s='<g class="rays" style="transform-origin:'+cx+'px '+cy+'px" stroke="#e9c779" stroke-width="2.6" stroke-linecap="round">';for(var k=0;k<8;k++){var t=k*Math.PI/4,c=Math.cos(t),n=Math.sin(t);s+='<line x1="'+(cx+a*c).toFixed(1)+'" y1="'+(cy+a*n).toFixed(1)+'" x2="'+(cx+b*c).toFixed(1)+'" y2="'+(cy+b*n).toFixed(1)+'"/>'}return s+'</g><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#f6d77f"/>'}
+  var CL='M18 48h28a10 10 0 0 0 1.6-19.9A15 15 0 0 0 19.2 31 9.5 9.5 0 0 0 18 48z';
+  function cloud(x,y,f,o){return'<g transform="translate('+x+' '+y+')"><path class="cl" d="'+CL+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/></g>'}
+  function drops(n,y){var s='',xs=n===2?[28,40]:[24,34,44];xs.forEach(function(x,i){s+='<line class="dr" style="animation-delay:'+(i*.4).toFixed(1)+'s" x1="'+x+'" y1="'+y+'" x2="'+(x-2)+'" y2="'+(y+6)+'" stroke="#7fd3ff" stroke-width="2.6" stroke-linecap="round"/>'});return s}
+  function moonG(x,y,s){return'<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M40 12a19 19 0 1 0 14 31A16 16 0 0 1 40 12z" fill="#e8e2b0"/></g>'}
+  function ico(code,night,anim){
+    var k=kind(code),b='';
+    if(k==='clear')b=night?moonG(0,0,1)+'<circle cx="50" cy="16" r="1.6" fill="#e8e2b0"/><circle cx="56" cy="26" r="1.2" fill="#e8e2b0"/>':sunG(32,32,11,17,24);
+    else if(k==='few'||k==='part'){var big=k==='part';b=(night?moonG(-6,-8,.75):sunG(24,24,big?8:9,big?13:14,big?18:19))+cloud(big?6:8,big?8:10,'#dce9ee')}
+    else if(k==='cloud')b=cloud(-6,-8,'#9fb4bd')+cloud(6,4,'#dce9ee');
+    else if(k==='fog')b=cloud(0,-8,'#b9cad1','.9')+'<g stroke="#b9cad1" stroke-width="2.6" stroke-linecap="round"><line x1="16" y1="46" x2="48" y2="46"/><line x1="22" y1="53" x2="52" y2="53"/></g>';
+    else if(k==='drizzle')b=cloud(0,-8,'#c4d4da')+drops(2,46);
+    else if(k==='rain')b=cloud(0,-9,'#aebfc7')+drops(3,45);
+    else if(k==='snow')b=cloud(0,-9,'#c4d4da')+'<g fill="#fff"><circle cx="26" cy="47" r="2.2"/><circle cx="34" cy="53" r="2.2"/><circle cx="43" cy="47" r="2.2"/></g>';
+    else if(k==='storm')b=cloud(0,-9,'#7f93a0')+'<polygon class="bolt" points="35,38 27,50 33,50 30,60 42,46 35,46 38,38" fill="#f6d77f"/>';
+    else b='<path d="'+CL+'" transform="translate(0 -4)" fill="none" stroke="#9fb4bd" stroke-width="2.4" stroke-dasharray="4 4"/>';
+    return'<svg class="wi'+(anim?'':' st')+'" viewBox="0 0 64 64" aria-hidden="true" focusable="false">'+b+'</svg>'
+  }
+  var IC={pin:'<path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',hum:'<path d="M12 3s5 5.5 5 9.5a5 5 0 0 1-10 0C7 8.5 12 3 12 3z"/><path d="M9.5 13a2.5 2.5 0 0 0 2.5 2.5"/>',wind:'<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7"/>',gust:'<path d="M3 8h9a2.5 2.5 0 1 0-2.5-2.5M3 13h13a2.5 2.5 0 1 1-2.5 2.5M3 18h6"/>',rainfall:'<path d="M7 14a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 14z"/><path d="M9 17v3M13 17v3M17 17v3"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',uv:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3A3.4 3.4 0 0 1 17 18z"/>',up:'<path d="M12 9V3M8 7l4-4 4 4M3 21h18M6 17a6 6 0 0 1 12 0"/>',dn:'<path d="M12 3v6M8 5l4 4 4-4M3 21h18M6 17a6 6 0 0 1 12 0"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
+  function si(n){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'}
+
+  /* ---- siang/malam berdasarkan sunrise/sunset hari tsb (WIB), fallback 06-18 ---- */
+  function isNight(ts,daily){
+    var x=ts instanceof Date?ts:(pd(ts)||{}).d;if(!x)return false;var key=fYmd.format(x),d=null;
+    for(var i=0;i<daily.length;i++)if(daily[i]&&daily[i].date===key){d=daily[i];break}
+    var sr=d&&pd(d.sunrise),ss=d&&pd(d.sunset);
+    if(sr&&ss)return x<sr.d||x>=ss.d;
+    var h=+fTime.format(x).slice(0,2);return h<6||h>=18;
+  }
+
+  /* ---- saran wisatawan: murni dari data aktual & prakiraan terdekat, tanpa klaim aman/bahaya ---- */
+  var TH={rainHigh:60,heavyMm6h:10,heavyHourMm:4,windStrong:25,gustStrong:40,uvHigh:8};
+  function mx(a,k){var v=a.map(function(x){return num(x[k])}).filter(function(x){return x!=null});return v.length?Math.max.apply(null,v):null}
+  function wxAdvice(row,cur,list,old){
+    var n6=list.slice(0,6),n12=list.slice(0,12),tips=[],code=num(row.weather_code);
+    var pr=mx(n12,'rain_probability');if(pr==null)pr=num(row.rain_probability);
+    var sum6=n6.reduce(function(a,x){return a+(num(x.precipitation)||0)},0),hr=mx(n6,'precipitation');
+    var codes=n6.map(function(x){return num(x.weather_code)}).filter(function(x){return x!=null});if(code!=null)codes.push(code);
+    var gust=mx(n12,'wind_gusts'),g0=num(cur.wind_gusts);if(g0!=null&&(gust==null||g0>gust))gust=g0;
+    var wind=mx(n12,'wind_speed'),w0=num(row.wind_speed);if(w0!=null&&(wind==null||w0>wind))wind=w0;
+    var uv=mx(n12,'uv_index');
+    var storm=codes.some(function(c){return c>=95}),heavy=codes.some(function(c){return c===65||c===82||c===67||c===86})||sum6>=TH.heavyMm6h||(hr!=null&&hr>=TH.heavyHourMm),
+        rainy=codes.some(function(c){return(c>=51&&c<=67)||(c>=80&&c<=82)})||(pr!=null&&pr>=TH.rainHigh),
+        windy=(wind!=null&&wind>=TH.windStrong)||(gust!=null&&gust>=TH.gustStrong);
+    var have=pr!=null||codes.length>0||wind!=null;
+    if(storm)tips.push('Ada indikasi badai petir dalam beberapa jam ke depan. Hindari area terbuka dan perairan, serta pantau pembaruan cuaca.');
+    else if(heavy)tips.push('Hujan lebat diprakirakan. Pertimbangkan aktivitas di tempat tertutup dan pantau pembaruan cuaca.');
+    else if(rainy)tips.push('Peluang hujan meningkat. Siapkan payung atau jas hujan sebelum beraktivitas di luar ruangan.');
+    else if(have&&(pr==null||pr<30)&&codes.every(function(c){return c<=3}))tips.push('Cuaca relatif cerah dan cukup mendukung untuk menikmati pemandangan Telaga Ngebel.');
+    else if(have&&!windy)tips.push('Kondisi cuaca cukup bervariasi. Periksa kembali pembaruan sebelum berangkat.');
+    else if(!have)tips.push('Data cuaca belum cukup untuk saran yang spesifik. Periksa kembali pembaruan terbaru sebelum beraktivitas.');
+    if(windy&&tips.length<3)tips.push('Angin cukup kuat. Perhatikan kondisi angin ketika beraktivitas di area terbuka atau perairan.');
+    if(uv!=null&&uv>=TH.uvHigh&&tips.length<3)tips.push('Indeks UV diprakirakan tinggi di siang hari. Pertimbangkan topi atau pelindung matahari.');
+    if(old)tips.push('Saran ini berdasarkan data terakhir yang tersimpan dan mungkin belum mencerminkan kondisi terkini.');
+    return tips;
+  }
+
+  function wxEmpty(t,m){wxOk=false;wxData=null;wxSig='';wxBox.className='wx rv in';wxBox.innerHTML='<div class="wx-empty">'+ico(null,false,false)+'<b>'+t+'</b>'+m+'</div>'}
+
+  function renderWx(row,animate){
+    var fd=row.forecast_data;if(typeof fd==='string'){try{fd=JSON.parse(fd)}catch(e){fd=null}}fd=fd&&typeof fd==='object'?fd:{};
+    var cur=fd.current&&typeof fd.current==='object'?fd.current:{},hours=Array.isArray(fd.hourly)?fd.hourly:[],daily=Array.isArray(fd.daily)?fd.daily:[];
+    var nowD=new Date(),nowH=Math.floor(nowD.getTime()/36e5);
+    var at=pd(row.fetched_at)||pd(row.updated_at),age=at?(nowD.getTime()-at.d.getTime())/6e4:null,fresh=age!=null&&age<=FRESH_MIN,old=!fresh;
+    var code=num(row.weather_code),night=isNight(nowD,daily),k=kind(code);
+    var th=night&&(k==='clear'||k==='few'||k==='part'||k==='na')?'th-night':k==='clear'||k==='few'?'th-clear':k==='rain'||k==='drizzle'||k==='snow'?'th-rain':k==='storm'?'th-storm':'th-cloud';
+    var list=hours.filter(function(h){var t=pd(h&&h.time);return t&&Math.floor(t.d.getTime()/36e5)>=nowH}).slice(0,24);
+    // nilai "saat ini": jika kolom cache kosong, pakai entri jam yang cocok dengan timestamp data
+    var cH=pd(cur.time),mh=cH?hours.filter(function(h){var t=pd(h&&h.time);return t&&Math.floor(t.d.getTime()/36e5)===Math.floor(cH.d.getTime()/36e5)})[0]:null;mh=mh||{};
+    function cv(a,b){var v=num(cur[a]);return v!=null?v:num(mh[b||a])}
+    var t0=daily.filter(function(d){return d&&d.date===fYmd.format(nowD)})[0]||{};
+    var vis=cv('visibility'),uv=cv('uv_index'),dir=cv('wind_direction'),gust=cv('wind_gusts'),ws=num(row.wind_speed);
+    var wdesc=row.weather_description||(code!=null?wxName(code):'');if(!wdesc)wdesc=wxName(null);
+    var M=[['drop','Peluang hujan',nf(num(row.rain_probability),0,'%')],['hum','Kelembapan',nf(num(row.humidity),0,'%')],['wind','Angin',nf(ws,0,' km/j'),dir!=null?compassFull(dir):''],['rainfall','Curah hujan',nf(num(cur.precipitation),1,' mm')],['eye','Jarak pandang',vis==null?'\u2014':(vis/1000>=10?Math.round(vis/1000):(vis/1000).toFixed(1))+' km'],['uv','Indeks UV',nf(uv,uv!=null&&uv<10?1:0),uvLabel(uv)],['cloud','Tutupan awan',nf(cv('cloud_cover'),0,'%')],['gust','Hembusan angin',nf(gust,0,' km/j')]];
+    var d=0,st=function(){return' style="--d:'+((d++)*.06).toFixed(2)+'s"'};
+    var h='<div class="wx-top"><div class="wx-hero wx-a '+th+'"'+st()+'>'
+      +'<div class="wx-hd"><span class="wx-loc">'+si('pin')+esc(row.location_name||'Telaga Ngebel, Ponorogo')+'</span><span class="wx-chip'+(old?' old':'')+'"><i></i>'+(old?'Data lama':'Live')+'</span></div>'
+      +'<div class="wx-main"><div class="wx-big">'+ico(code,night,true)+'</div><div><b class="wx-t">'+nf(num(row.temperature),0,'\u00b0C')+'</b><span class="wx-d">'+esc(wdesc)+'</span>'+(num(row.feels_like)!=null?'<span class="wx-fl">Terasa seperti '+nf(num(row.feels_like),0,'\u00b0C')+'</span>':'')+'</div></div>'
+      +((t0.sunrise||t0.sunset)?'<div class="wx-sun">'+(t0.sunrise?'<span>'+si('up')+'Terbit '+hhmm(t0.sunrise)+'</span>':'')+(t0.sunset?'<span>'+si('dn')+'Terbenam '+hhmm(t0.sunset)+'</span>':'')+'</div>':'')
+      +'<p class="wx-up'+(old?' old':'')+'">'+(at?(old?'Data terakhir diperbarui ':'Diperbarui ')+esc(fDay.format(at.d))+' \u00b7 '+esc(fTime.format(at.d).replace(':','.'))+' WIB ('+ago(at.d.getTime())+')'+(old?'. Pembaruan terbaru belum tersedia.':''):'Waktu pembaruan data tidak diketahui.')+'</p></div>'
+      +'<div class="wx-r"><div class="wx-mt">'+M.map(function(m){var na=m[2]==='\u2014';return'<div class="wx-m wx-a'+(na?' na':'')+'"'+st()+'>'+si(m[0])+'<span>'+m[1]+'</span><b>'+esc(m[2])+'</b>'+(m[3]&&!na?'<small>'+esc(m[3])+'</small>':'')+'</div>'}).join('')+'</div>'
+      +'<div class="wx-box wx-adv wx-a"'+st()+'><h3>'+si('info')+'Saran untuk Wisatawan</h3><ul>'+wxAdvice(row,Object.assign({},cur,{wind_gusts:gust}),list,old).map(function(t){return'<li>'+esc(t)+'</li>'}).join('')+'</ul><p>Saran bersifat umum berdasarkan prakiraan dan bukan jaminan kondisi di lapangan.</p></div></div></div>';
+    h+='<div class="wx-box wx-a"'+st()+'><h3>'+si('cloud')+'Prakiraan per jam <small style="color:var(--mu);font:500 .75rem var(--fb)">(WIB)</small></h3>'
+      +(list.length?'<ul class="wx-hr" id="wxHr" tabindex="0" aria-label="Prakiraan cuaca per jam">'+list.map(function(x){var t=pd(x.time),isNow=Math.floor(t.d.getTime()/36e5)===nowH,c=num(x.weather_code),rp=num(x.rain_probability),w=num(x.wind_speed);
+        return'<li'+(isNow?' class="now"':'')+'><span class="h">'+(isNow?'Sekarang':esc(fTime.format(t.d).replace(':','.')))+'</span><span class="i" title="'+esc(wxName(c))+'">'+ico(c,isNight(t.d,daily),false)+'</span><span class="s">'+esc(c==null?'\u2014':wxName(c))+'</span><span class="t">'+nf(num(x.temperature),0,'\u00b0')+'</span><span class="r">'+(rp==null?'':'\ud83d\udca7 '+Math.round(rp)+'%')+'</span>'+(w!=null?'<span class="w">'+Math.round(w)+' km/j'+(num(x.wind_direction)!=null?' '+compass(num(x.wind_direction)):'')+'</span>':'')+'</li>'}).join('')+'</ul>'
+        :'<p style="color:var(--mu);margin:0">'+(hours.length?'Prakiraan per jam sudah tidak berlaku karena data lama. Menunggu pembaruan.':'Prakiraan per jam belum tersedia.')+'</p>')+'</div>';
+    var today=fYmd.format(nowD),days=daily.slice(0,7);
+    h+='<div class="wx-box wx-a"'+st()+'><h3>'+si('uv')+'Prakiraan 7 hari</h3>'
+      +(days.length?'<ul class="wx-dl" id="wxDl">'+days.map(function(x){var dt=pd(x.date),isT=x.date===today,c=num(x.weather_code),rp=num(x.rain_probability_max),u=num(x.uv_index_max),mid=dt?new Date(dt.d.getTime()+12*36e5):null;
+        return'<li'+(isT?' class="today"':'')+'>'+(isT?'<span class="tg">Hari ini</span>':'')+'<span class="dn">'+(mid?esc(fWd.format(mid)):'\u2014')+'</span><span class="dd">'+(mid?esc(new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',timeZone:TZ}).format(mid)):'')+'</span><span class="i">'+ico(c,false,false)+'</span><span class="s">'+esc(c==null?'\u2014':wxName(c))+'</span><span class="t">'+nf(num(x.temp_max),0,'\u00b0')+' <small>'+nf(num(x.temp_min),0,'\u00b0')+'</small></span>'+(rp!=null?'<span class="r">\ud83d\udca7 '+Math.round(rp)+'%</span>':'')+(u!=null?'<span class="u">UV '+(u<10?u.toFixed(1):Math.round(u))+'</span>':'')+'</li>'}).join('')+'</ul>'
+        :'<p style="color:var(--mu);margin:0">Prakiraan 7 hari belum tersedia.</p>')+'</div>';
+    var oldHr=$('wxHr'),sl=oldHr?oldHr.scrollLeft:0;
+    wxBox.className='wx rv in'+(animate?'':' quiet');wxBox.innerHTML=h;
+    var nh=$('wxHr');if(nh&&sl)nh.scrollLeft=sl;
+  }
+  function withTimeout(p,ms){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error('timeout'))},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})})}
+  function wxFail(e){
+    if(e)console.warn('[NGEBEL Live] cuaca:',e.message||e);
+    if(wxOk)return; // tampilan terakhir tetap dipakai
+    if(wxTry<2){wxTry++;setTimeout(loadWeather,3000*wxTry);return} // retry terbatas: 3 dtk, 6 dtk
+    wxEmpty('Data cuaca sementara tidak tersedia','Informasi cuaca Telaga Ngebel belum dapat dimuat. Silakan coba lagi beberapa saat lagi.');
+  }
+  function loadWeather(){
+    var c=sb();if(!c){wxFail(new Error('supabase belum siap'));return}
+    withTimeout(Promise.resolve(c.from('ngebel_weather_cache').select('location_name,temperature,feels_like,humidity,wind_speed,rain_probability,weather_code,weather_description,forecast_data,fetched_at,updated_at').eq('location_key',LOC).maybeSingle()),12000).then(function(r){
+      if(r.error){wxFail(r.error);return}
+      if(!r.data||num(r.data.temperature)==null){wxOk=false;wxEmpty('Data cuaca sementara tidak tersedia','Informasi cuaca Telaga Ngebel belum tersedia. Silakan cek kembali nanti.');return}
+      var sig=String(r.data.fetched_at||'')+'|'+String(r.data.updated_at||'');
+      wxTry=0;wxData=r.data;renderWx(r.data,!wxOk||sig!==wxSig);wxOk=true;wxSig=sig;
+    }).catch(wxFail);
+  }
+  setInterval(function(){if(wxOk&&wxData)renderWx(wxData,false)},120000); // hitung ulang status "terkini/lama" & jam tanpa request
+
+  /* ================= start + penyegaran berkala ================= */
+  var liveAt=0;
+  function refreshLive(){liveAt=Date.now();loadWeather();loadEvents()}
+  function start(){
+    loadAnn();refreshLive();
+    setInterval(loadAnn,5*6e4);       // pengumuman tiap 5 menit
+    setInterval(refreshLive,10*6e4);  // cuaca & agenda tiap 10 menit (hanya baca cache, ringan)
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState!=='visible')return;
+      if(Date.now()-annAt>2*6e4)loadAnn();
+      if(Date.now()-liveAt>5*6e4)refreshLive();
+    });
+  }
+  function whenReady(n){ // Supabase SDK belum siap? coba lagi (maks. 10x, 0,8 dtk) sebelum menampilkan fallback
+    if(sb()){start();return}
+    if(n>=10){annState='error';wxEmpty('Data cuaca sementara tidak tersedia','Silakan coba lagi beberapa saat lagi.');evEmpty('Agenda belum dapat dimuat','Silakan muat ulang halaman beberapa saat lagi.');paintBadge();return}
+    setTimeout(function(){whenReady(n+1)},800);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){whenReady(0)});else whenReady(0);
 })();
 </script>
 </body>
