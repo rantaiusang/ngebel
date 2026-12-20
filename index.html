@@ -100,6 +100,26 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .dest .ph{aspect-ratio:16/11}
 .dest.big{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
 .dest.big .ph{flex:1;aspect-ratio:auto;min-height:280px}
+/* destinasi: carousel horizontal (geser jari / tombol). Hanya area kartu yang bergulir; tanpa autoplay */
+.dc{position:relative}
+.dc-vp{display:flex;gap:1.2rem;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:var(--r)}
+.dc-vp::-webkit-scrollbar{display:none}
+.dc-vp:focus-visible{outline:2px solid var(--pr);outline-offset:4px}
+.dcard{box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:flex-end;flex:0 0 78%;min-width:0;aspect-ratio:4/5;scroll-snap-align:start;border-radius:var(--r);overflow:hidden;isolation:isolate;background:linear-gradient(135deg,var(--sf2),var(--bg2));border:1px solid var(--bd)}
+.dcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .7s}
+.dcard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(4,16,22,.92) 0%,rgba(4,16,22,.55) 38%,rgba(4,16,22,0) 68%)}
+.dcard:hover img{transform:scale(1.06)}
+.dc-b{display:flex;flex-direction:column;align-items:flex-start;padding:1.1rem 1.2rem 1.2rem}
+.dc-b h3{font:800 1.3rem/1.2 var(--fd);margin:0 0 .3rem}
+.dc-b p{margin:0 0 .85rem;color:#d3e2e5;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dc-go{min-height:42px;padding:0 1.3rem;font-size:.9rem}
+.dc-go::after{content:"";position:absolute;inset:0} /* seluruh kartu dapat diketuk lewat satu tautan */
+.dcard .dc-go:hover{transform:none}
+.dc-ctl[hidden]{display:none}
+@media(min-width:561px){.dcard{flex-basis:calc((100% - 1.2rem)/2.3)}}
+@media(min-width:901px){.dcard{flex-basis:calc((100% - 2.4rem)/3);aspect-ratio:5/6}}
+@media(max-width:900px){.dc-vp{margin-inline:-1rem;padding-inline:1rem;scroll-padding-inline:1rem;border-radius:0}}
+@media(max-width:760px){.evs-ctl.dc-ctl{display:none}}
 .cat{padding:1.5rem;display:flex;flex-direction:column;gap:.5rem}
 .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(33,198,183,.12);border:1px solid rgba(33,198,183,.3);color:var(--pr);margin-bottom:.4rem}
 .ic svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -138,8 +158,12 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .nb-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .nb-badge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ff5d6c;color:#fff;font:800 .68rem/19px var(--fd);text-align:center;border:2px solid #071a22;box-sizing:content-box}
 .nb-badge[hidden]{display:none}
-.nb-panel{position:absolute;top:calc(100% + 8px);right:max(1rem,calc((100% - 1180px)/2));width:min(410px,calc(100vw - 1.5rem));max-height:min(72vh,580px);display:none;flex-direction:column;background:var(--sf);border:1px solid var(--bd);border-radius:20px;box-shadow:0 28px 70px rgba(0,0,0,.6);overflow:hidden;z-index:1100}
-.nb-panel.open{display:flex;animation:nbIn .18s ease-out}
+.nb-panel{position:absolute;top:calc(100% + 8px);right:max(1rem,calc((100% - 1180px)/2));width:min(410px,calc(100vw - 1.5rem));max-height:min(72vh,580px);display:flex;flex-direction:column;background:rgba(16,44,54,.97);-webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);border:1px solid rgba(255,255,255,.14);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.45),0 2px 10px rgba(0,0,0,.25);overflow:hidden;z-index:1100;
+  /* animasi pop-up ala iOS: tertutup = transparan, sedikit lebih kecil & agak ke atas; status dikendalikan class .open (JS tidak berubah) */
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-14px) scale(.9);transform-origin:calc(100% - 22px) 0;
+  transition:opacity .16s ease-in,transform .2s ease-in,visibility 0s linear .2s}
+.nb-panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .22s ease-out,transform .46s cubic-bezier(.34,1.56,.64,1),visibility 0s}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.nb-panel{background:var(--sf)}}
 @keyframes nbIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .nb-hd{display:flex;align-items:center;gap:.5rem;padding:.9rem 1rem;border-bottom:1px solid var(--bd);background:rgba(255,255,255,.02)}
 .nb-hd h2{font:800 1.05rem var(--fd);margin:0;letter-spacing:0;flex:1}
@@ -164,7 +188,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .nb-det .nb-txt{white-space:pre-line;overflow-wrap:anywhere;color:#d3e2e5;font-size:.95rem;line-height:1.65;margin:0}
 .nb-msg{padding:2rem 1.2rem;text-align:center;color:var(--mu);font-size:.92rem}
 .nb-msg b{display:block;color:var(--tx);font:700 1rem var(--fd);margin-bottom:.2rem}
-@media(max-width:1180px){.nb-btn{margin-left:auto;order:1}.site-header .site-menu-toggle{margin-left:.5rem;order:2}.nb-panel{left:.75rem;right:.75rem;width:auto}}
+@media(max-width:1180px){.nb-btn{margin-left:auto;order:1}.site-header .site-menu-toggle{margin-left:.5rem;order:2}.nb-panel{left:.75rem;right:.75rem;width:auto;transform-origin:calc(100% - 78px) 0}}
 /* ===== NGEBEL LIVE: cuaca & agenda ===== */
 .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#35e08a;margin-right:.55rem;box-shadow:0 0 0 0 rgba(53,224,138,.6);animation:lp 2s infinite;vertical-align:middle}
 @keyframes lp{70%{box-shadow:0 0 0 8px rgba(53,224,138,0)}100%{box-shadow:0 0 0 0 rgba(53,224,138,0)}}
@@ -415,7 +439,10 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 <section class="sec alt" id="destinasi">
   <div class="w">
     <div class="head rv"><div><span class="kick">Destinasi Wisata</span><h2>Jelajahi Keindahan Ngebel</h2><p class="desc">Telaga, air terjun, pemandian air panas, hingga titik kuliner pilihan di kawasan Ngebel.</p></div><a class="more" href="explore.html">Semua destinasi &rarr;</a></div>
-    <div class="grid g3" id="destGrid"></div>
+    <div class="dc" id="destCarousel">
+      <div class="dc-vp" id="destGrid" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Destinasi wisata. Geser atau gunakan tombol panah untuk melihat destinasi lainnya."></div>
+      <div class="evs-ctl dc-ctl" id="destCtl"><button type="button" class="evs-b" id="destPrev" aria-label="Destinasi sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="evs-b" id="destNext" aria-label="Destinasi berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </div>
   </div>
 </section>
 
@@ -468,9 +495,21 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     ['Ngambang Tirto','ngambang-tirto.webp','Kuliner dengan suasana kawasan telaga.','Ngambang+Tirto+Ngebel'],
     ['Air Mancur','ngebel-com.webp','Titik kunjungan populer di tepi telaga.','Air+Mancur+Telaga+Ngebel']];
   function esc(s){return window.NGEBEL?NGEBEL.esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  document.getElementById('destGrid').innerHTML=D.map(function(d){
-    return '<a class="card dest rv'+(d[4]?' big':'')+'" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+d[3]+'"><div class="ph"><img src="'+IMG+d[1]+'" alt="'+esc(d[0])+'" loading="lazy" onerror="this.style.display=\'none\'"></div><div class="cb"><span class="pill">Destinasi</span><h3>'+esc(d[0])+'</h3><p>'+esc(d[2])+'</p></div></a>';
+  /* Destinasi: data D di atas tidak diubah; hanya tampilannya menjadi carousel horizontal. Tautan tujuan sama seperti sebelumnya. */
+  var dg=document.getElementById('destGrid');
+  dg.innerHTML=D.map(function(d){
+    return '<article class="dcard"><img src="'+IMG+d[1]+'" alt="'+esc(d[0])+'" loading="lazy" decoding="async" draggable="false" onerror="this.style.display=\'none\'"><div class="dc-b"><span class="pill">Destinasi</span><h3>'+esc(d[0])+'</h3><p>'+esc(d[2])+'</p><a class="btn btn-p dc-go" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+d[3]+'" aria-label="Jelajahi '+esc(d[0])+'">Jelajahi</a></div></article>';
   }).join('');
+  (function(){ // tombol kiri-kanan (desktop); geser jari memakai scroll-snap bawaan browser, tanpa autoplay
+    var pv=document.getElementById('destPrev'),nx=document.getElementById('destNext'),ctl=document.getElementById('destCtl'),raf=0;
+    function rm(){return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+    function upd(){raf=0;var max=dg.scrollWidth-dg.clientWidth;ctl.hidden=max<=2;pv.disabled=dg.scrollLeft<=2;nx.disabled=dg.scrollLeft>=max-2}
+    function sched(){if(!raf)raf=requestAnimationFrame(upd)}
+    function step(dir){var c=dg.querySelector('.dcard');if(!c)return;var gap=parseFloat(getComputedStyle(dg).columnGap)||0;dg.scrollBy({left:dir*(c.offsetWidth+gap),behavior:rm()?'auto':'smooth'})}
+    pv.addEventListener('click',function(){step(-1)});nx.addEventListener('click',function(){step(1)});
+    dg.addEventListener('scroll',sched,{passive:true});window.addEventListener('resize',sched);
+    upd();
+  })();
 
   /* ---- Sponsor: RPC get_active_ads (hanya iklan active + periode berlaku + usaha published) ---- */
   var box=document.getElementById('sponsBox');
