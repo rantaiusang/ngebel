@@ -1322,14 +1322,14 @@ async function logout(){
   if(!confirm('Keluar dari akun administrator?'))return;
   const {error}=await sb.auth.signOut();
   if(error){toast(error.message,'error');return}
-  location.replace('/login.html');
+  location.replace('/index.html');
 }
 
 /* =========================================================
    19. AUTH SESSION LISTENER
 ========================================================= */
 sb.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT') location.replace('/login.html');
+  if(event==='SIGNED_OUT') location.replace('/index.html');
 });
 
 /* =========================================================
