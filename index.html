@@ -641,14 +641,22 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   var btn=$('nbBtn'),panel=$('nbPanel'),body=$('nbBody'),badge=$('nbBadge'),allBtn=$('nbAll'),title=$('nbTitle');
   var ANN_TIMEOUT=12000,ANN_STALE=5000; // batas tunggu kueri (ms); umur data (ms) sebelum dimuat ulang saat panel dibuka
   var anns=[],annState='loading',annErr='',detailId=null,annAt=0,annBusy=null,started=false;
-  function readSet(){try{var a=JSON.parse(localStorage.getItem(READ_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}} // localStorage hanya menyimpan penanda "sudah dibaca", bukan isi pengumuman
-  function saveRead(a){try{localStorage.setItem(READ_KEY,JSON.stringify(a.slice(-300)))}catch(e){}}
+  /* Sumber data tunggal: known = semua pengumuman TERBIT (id -> objek), diisi polling DAN Realtime. Karena dikunci per id,
+     item yang sama dari dua jalur tidak pernah dobel. anns = known yang sedang berlaku (jendela tanggal) dan itulah yang dihitung lencana.
+     rtAt[id] = waktu event Realtime terakhir; dipakai agar hasil polling yang lebih lama tidak menimpa data Realtime yang lebih baru. */
+  var known={},rtAt={},mem={},rtOk=false,annOrder=true,schedT=0;
+  /* Status baca: kunci localStorage & format lama (array id string) dipertahankan. mem = cadangan di memori bila localStorage
+     diblokir/penuh, supaya lencana tetap turun setelah dibaca selama halaman terbuka. Id TIDAK lagi dipangkas saat muat ulang:
+     pangkas hanya membuang penanda baca pengumuman yang sedang disembunyikan lalu diterbitkan lagi (jadi "belum dibaca" kembali). */
+  function readSet(){var a=[];try{var j=JSON.parse(localStorage.getItem(READ_KEY)||'[]');if(Array.isArray(j))a=j.map(String)}catch(e){}
+    for(var k in mem)if(a.indexOf(k)<0)a.push(k);return a}
+  function saveRead(a){a.forEach(function(i){mem[i]=1});try{localStorage.setItem(READ_KEY,JSON.stringify(a.slice(-500)))}catch(e){}}
   function prio(v){if(v==null)return 0;var n=Number(v);if(isFinite(n))return n;var s=String(v).toLowerCase();
     return /urgent|penting|darurat|tinggi|high|kritis/.test(s)?3:/normal|sedang|medium/.test(s)?2:/rendah|low/.test(s)?1:0}
   function normAnn(r){
     var s=pd(pick(r,F.ann.start)),e=endOf(pd(pick(r,F.ann.end))),dt=pd(pick(r,F.ann.date))||s,body=pick(r,F.ann.body),ex=pick(r,F.ann.excerpt);
     var text=body==null?'':String(body),short=ex!=null?String(ex):text.replace(/\s+/g,' ').slice(0,120)+(text.length>120?'\u2026':'');
-    return{id:String(pick(r,F.ann.id)!=null?pick(r,F.ann.id):pick(r,F.ann.title)),title:String(pick(r,F.ann.title)||'Pemberitahuan'),text:text||short,short:short,cat:pick(r,F.ann.category),pr:prio(pick(r,F.ann.priority)),t:dt?dt.d.getTime():0,s:s?s.d.getTime():null,e:e?e.getTime():null};
+    return{id:String(pick(r,F.ann.id)!=null?pick(r,F.ann.id):pick(r,F.ann.title)),title:String(pick(r,F.ann.title)||'Pemberitahuan'),text:text||short,short:short,cat:pick(r,F.ann.category),pr:prio(pick(r,F.ann.priority)),t:dt?dt.d.getTime():0,s:s?s.d.getTime():null,e:e?e.getTime():null,raw:r};
   }
   function activeAnn(list){var now=Date.now();return list.filter(function(a){return(a.s==null||a.s<=now)&&(a.e==null||a.e>=now)}).sort(function(a,b){return b.pr-a.pr||b.t-a.t})} // tanggal NULL = tidak dibatasi
   function unreadCount(){var r=readSet();return anns.filter(function(a){return r.indexOf(a.id)<0}).length}
@@ -684,23 +692,30 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     console.warn('[NGEBEL Live] pengumuman gagal ('+kind+')'+(detail?': '+String(detail).slice(0,160):''));
     paintNb();
   }
+  function qAnn(c){var q=c.from('ngebel_announcements').select('*').eq('is_published',true);
+    if(annOrder)q=q.order('created_at',{ascending:false}); // terbaru dulu: limit(100) tidak boleh membuang pengumuman baru
+    return withTimeout(Promise.resolve(q.limit(100)),ANN_TIMEOUT)}
   function loadAnn(){
     if(annBusy)return annBusy; // hindari request ganda
     var c=sb();if(!c){annFail('sdk','Supabase SDK atau NGEBEL.sb() belum siap');return Promise.resolve()}
-    annAt=Date.now();
+    var t0=annAt=Date.now();
     if(annState==='error'){annState='loading';paintNb()} // umpan balik saat "Coba lagi"
     var req;
-    try{req=withTimeout(Promise.resolve(c.from('ngebel_announcements').select('*').eq('is_published',true).limit(100)),ANN_TIMEOUT)}
+    try{req=qAnn(c)}
     catch(e){annFail('error',e&&e.message);return Promise.resolve()}
     annBusy=req.then(function(r){
-      if(r&&r.error){annFail(annKind(r.error.message||''),(r.error.code||'')+' '+(r.error.message||''));return}
+      if(r&&r.error){
+        if(annOrder&&/created_at|42703/i.test((r.error.code||'')+' '+(r.error.message||''))){annOrder=false;annBusy=null;return loadAnn()} // kolom urut tidak ada: ulangi tanpa urutan
+        annFail(annKind(r.error.message||''),(r.error.code||'')+' '+(r.error.message||''));return}
       var rows=(r&&r.data)||[];
       if(rows.length&&!pick(rows[0],F.ann.title))console.warn('[NGEBEL Live] kolom judul pengumuman tidak dikenali. Kolom tersedia:',Object.keys(rows[0]).join(', '));
-      var all=rows.map(normAnn),now=Date.now();
-      anns=activeAnn(all);annState='ok';annErr='';annBusy=null;noteNew();
-      console.info('[NGEBEL Live] pengumuman: '+rows.length+' terbit, '+anns.length+' aktif, '+all.filter(function(a){return a.s!=null&&a.s>now}).length+' belum mulai, '+all.filter(function(a){return a.e!=null&&a.e<now}).length+' berakhir');
-      var ids=anns.map(function(a){return a.id});saveRead(readSet().filter(function(i){return ids.indexOf(i)>=0})); // bersihkan id lama
-      paintNb();
+      /* gabungkan snapshot polling ke known. Id yang disentuh Realtime SETELAH polling ini dikirim dimenangkan Realtime (data lebih baru). */
+      var next={};rows.forEach(function(x){var a=normAnn(x);next[a.id]=a});
+      Object.keys(rtAt).forEach(function(id){if(rtAt[id]>=t0){if(known[id])next[id]=known[id];else delete next[id]}else delete rtAt[id]});
+      known=next;annState='ok';annErr='';annBusy=null;
+      var now=Date.now(),all=vals();
+      console.info('[NGEBEL Live] pengumuman: '+all.length+' terbit, '+activeAnn(all).length+' aktif, '+all.filter(function(a){return a.s!=null&&a.s>now}).length+' belum mulai, '+all.filter(function(a){return a.e!=null&&a.e<now}).length+' berakhir');
+      commit();
     }).catch(function(e){annFail(annKind(e&&e.message||''),e&&e.message)});
     return annBusy;
   }
@@ -1086,12 +1101,22 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   /* ================= PEMBERITAHUAN REAL-TIME =================
      Supabase Realtime (postgres_changes) pada ngebel_announcements: INSERT (baru) dan UPDATE (mis. baru diterbitkan).
      Hak akses mengikuti RLS yang sudah ada (anon hanya melihat yang terbit); tidak ada tulis, tidak ada service_role.
-     Tidak mengubah status baca: lencana = pengumuman aktif yang belum ada di penanda baca (readSet).
+     Tidak mengubah status baca: lencana = pengumuman aktif yang belum ada di penanda baca (readSet). Polling & Realtime menulis ke known (per id): tanpa dobel.
      Jika tabel belum masuk publikasi supabase_realtime, polling 2 menit di atas tetap berjalan sebagai cadangan. */
   var notified={},annReady=false,rt=null,rtTimer=0,rtTry=0,rtGap=false,ringT=0,toastBox=null;
   function noteNew(){ // dipanggil setelah loadAnn: muat awal = diam; selanjutnya item baru yang belum dibaca diumumkan sekali saja
     var fresh=[];anns.forEach(function(a){if(!notified[a.id]){notified[a.id]=1;if(annReady&&readSet().indexOf(a.id)<0)fresh.push(a)}});
     annReady=true;if(fresh.length)announce(fresh);
+  }
+  function vals(){return Object.keys(known).map(function(k){return known[k]})}
+  function commit(){ // titik tunggal pembaruan: hitung ulang yang berlaku -> toast (sekali per id) -> lencana/panel -> jadwal batas tanggal
+    Object.keys(notified).forEach(function(id){if(!known[id])delete notified[id]}); // dicabut lalu terbit lagi & belum dibaca = diumumkan lagi
+    anns=activeAnn(vals());noteNew();paintNb();sched();
+  }
+  function sched(){ // pengumuman terjadwal: lencana muncul tepat saat jam mulai tiba (dan hilang saat berakhir) tanpa menunggu polling
+    clearTimeout(schedT);var now=Date.now(),nx=Infinity;
+    vals().forEach(function(a){if(a.s!=null&&a.s>now&&a.s<nx)nx=a.s;if(a.e!=null&&a.e>=now&&a.e+1<nx)nx=a.e+1});
+    if(nx<Infinity)schedT=setTimeout(commit,Math.min(nx-now+50,36e5));
   }
   function ringBell(){
     btn.classList.remove('ring');void btn.offsetWidth;btn.classList.add('ring');
@@ -1118,19 +1143,19 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     if(list.length>3){showToast({id:list[0].id,title:list.length+' pemberitahuan baru',short:'Ketuk lonceng untuk melihat semuanya.'});return}
     list.forEach(showToast);
   }
-  function onRt(p){ // payload INSERT/UPDATE
+  function onRt(p){ // payload INSERT/UPDATE. Hanya memperbarui data; TIDAK menandai dibaca.
     var r=p&&p.new;if(!r)return;
-    var a=normAnn(r),now=Date.now(),pub=!('is_published' in r)||r.is_published===true,
-        active=pub&&(a.s==null||a.s<=now)&&(a.e==null||a.e>=now),ix=-1;
-    for(var i=0;i<anns.length;i++)if(anns[i].id===a.id){ix=i;break}
-    if(!active){if(ix>=0){anns.splice(ix,1);paintNb()}return} // dicabut/belum aktif/sudah berakhir
-    if(ix>=0)anns[ix]=a;else anns.push(a);
-    anns.sort(function(x,y){return y.pr-x.pr||y.t-x.t});annState='ok';
-    var isNew=!notified[a.id];notified[a.id]=1;paintNb();
-    if(isNew&&readSet().indexOf(a.id)<0)announce([a]);
+    var id=pick(r,F.ann.id),prev=id!=null?known[String(id)]:null;
+    if(prev&&prev.raw)r=Object.assign({},prev.raw,r); // UPDATE bisa tidak membawa kolom besar yang tak berubah: gabungkan dengan data sebelumnya
+    var a=normAnn(r),pub=!('is_published' in r)||r.is_published===true;
+    console.info('[NGEBEL Live] realtime '+(p.eventType||'?')+' id='+a.id+' terbit='+pub);
+    rtAt[a.id]=Date.now();
+    if(pub)known[a.id]=a;else delete known[a.id]; // dicabut dari terbit
+    annState='ok';commit();
+    if(pub&&pick(r,F.ann.body)==null&&pick(r,F.ann.excerpt)==null)loadAnn(); // isi tidak ikut terkirim: ambil baris lengkap (data polling yang lebih baru menang)
   }
   function rtDown(ch){ // satu-satunya jalur pemulihan: buang channel lama, jadwalkan SATU percobaan ulang (backoff 2,4,8..30 dtk)
-    if(rt!==ch)return;var c=sb();rt=null;rtGap=true;
+    if(rt!==ch)return;var c=sb();rt=null;rtGap=true;rtOk=false;
     try{c&&c.removeChannel(ch)}catch(e){}
     if(rtTimer)return;
     rtTimer=setTimeout(function(){rtTimer=0;rtUp()},Math.min(30000,2000*Math.pow(2,rtTry++)));
@@ -1145,7 +1170,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
       rt=ch;
       ch.subscribe(function(status,err){
         if(rt!==ch)return;
-        if(status==='SUBSCRIBED'){rtTry=0;if(rtGap){rtGap=false;loadAnn()} // ada jeda koneksi: sinkronkan yang terlewat
+        if(status==='SUBSCRIBED'){rtTry=0;rtOk=true;if(rtGap){rtGap=false;loadAnn()} // ada jeda koneksi: sinkronkan yang terlewat
           console.info('[NGEBEL Live] realtime pemberitahuan aktif')}
         else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
           console.warn('[NGEBEL Live] realtime '+status+(err&&err.message?': '+err.message:'')+'. Menyambung ulang; polling tetap berjalan.');rtDown(ch)}
@@ -1163,7 +1188,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   function start(){ // butuh Supabase: pengumuman & agenda
     if(started)return;started=true;
     loadAnn();loadEvents();rtUp();
-    setInterval(loadAnn,2*6e4);       // pengumuman tiap 2 menit
+    setInterval(function(){if(!rtOk||Date.now()-annAt>=12e4)loadAnn()},3e4); // pengumuman: tiap 2 menit; tiap 30 dtk selama Realtime belum tersambung
     setInterval(loadEvents,10*6e4);   // agenda tiap 10 menit
   }
   document.addEventListener('visibilitychange',function(){
