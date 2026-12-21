@@ -1378,15 +1378,19 @@ const ANN_CATS=[['informasi','Informasi'],['peringatan','Peringatan'],['kegiatan
 const ANN_CAT_DEFAULT='informasi';
 function annCatNorm(x){ const k=String(x==null?'':x).trim().toLowerCase(); return ANN_CATS.some(c=>c[0]===k)?k:null; }
 function annCatLabel(x){ const k=annCatNorm(x); return k?ANN_CATS.find(c=>c[0]===k)[1]:(x?String(x):'-'); }
+const ANN_PRIO_DEFAULT=1;
+function annPrCol(){ return col('announcements','priority')||'priority'; }
+function annPrio(x){ const n=(x==null||String(x).trim()==='')?NaN:Number(x); return Number.isFinite(n)?n:ANN_PRIO_DEFAULT; }
 function annForm(a){
   needCol('announcements','title'); needCol('announcements','published');
-  const body=col('announcements','body'), cat=col('announcements','category'), pr=col('announcements','priority'), pub=col('announcements','published');
-  const prNum=pr&&colKind('announcements',pr)!=='text';
+  const body=col('announcements','body'), cat=col('announcements','category'), pub=col('announcements','published');
+  /* priority NOT NULL di database: input angka selalu ada, default 1. */
+  const prRaw=a?a[annPrCol()]:null, prVal=annPrio(prRaw);
   return `<div class="form-grid"><div class="form-group full"><label>Judul</label><input class="field" name="title" value="${esc(a?val(a,'announcements','title'):'')}" required></div>
     ${body?`<div class="form-group full"><label>Isi pengumuman</label><textarea class="field" name="body">${esc(a?.[body]||'')}</textarea></div>`:''}
     ${cat?(()=>{ const raw=a?a[cat]:null, cur=annCatNorm(raw)||ANN_CAT_DEFAULT, legacy=a&&raw!=null&&String(raw).trim()!==''&&!annCatNorm(raw);
       return `<div class="form-group"><label>Kategori</label><select class="field" name="category" required>${ANN_CATS.map(c=>`<option value="${c[0]}"${c[0]===cur?' selected':''}>${c[1]}</option>`).join('')}</select>${legacy?`<div class="muted small">Kategori lama "${esc(String(raw))}" tidak dikenal; akan diganti menjadi "${annCatLabel(cur)}" saat disimpan.</div>`:''}</div>`; })():''}
-    ${pr?`<div class="form-group"><label>Prioritas ${prNum?'(angka; ≥3 = penting)':'(mis. normal / penting)'}</label><input class="field" name="priority" ${prNum?'type="number"':''} value="${esc(a?.[pr]??'')}"></div>`:''}
+    <div class="form-group"><label>Prioritas (angka; ≥3 = penting)</label><input class="field" name="priority" type="number" step="1" value="${prVal}"></div>
     ${dtField('announcements','start','Berlaku mulai',a)}${dtField('announcements','end','Berlaku sampai',a)}
     <div class="form-group full"><label><input type="checkbox" name="published" ${a&&a[pub]?'checked':''}> Terbitkan (tampil di situs publik)</label></div></div>`;
 }
@@ -1395,8 +1399,7 @@ function annValues(){
   const v={[needCol('announcements','title')]:title,[needCol('announcements','published')]:$('modal-content').querySelector('[name="published"]').checked};
   if(col('announcements','body')){ const b=formValue('body').trim(); if(!b) throw new Error('Isi pengumuman wajib diisi.'); v[col('announcements','body')]=b; }
   if(col('announcements','category')){ const k=annCatNorm(formValue('category'))||ANN_CAT_DEFAULT; v[col('announcements','category')]=k; }
-  if(col('announcements','priority')){ const c=col('announcements','priority'), raw=formValue('priority').trim();
-    v[c]=raw===''?null:(colKind('announcements',c)==='text'?raw:Number(raw)); if(typeof v[c]==='number'&&!isFinite(v[c])) throw new Error('Prioritas harus angka.'); }
+  v[annPrCol()]=annPrio(formValue('priority'));
   const s=dtValue('announcements','start'), e=dtValue('announcements','end');
   if(s!==undefined) v[col('announcements','start')]=s; if(e!==undefined) v[col('announcements','end')]=e;
   if(s&&e&&new Date(e)<new Date(s)) throw new Error('Tanggal berakhir tidak boleh sebelum tanggal mulai.');
