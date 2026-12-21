@@ -528,7 +528,9 @@
     });
   };
 
-  /* Menu profil header. Markup ada di halaman (#pf); fungsi ini hanya mengikat perilaku. */
+  /* Menu & panel profil header. Markup ada di halaman (#pf); fungsi ini hanya mengikat perilaku.
+     Sumber data: nama/telepon dari public.profiles (id = user.id), email dari sesi Supabase Auth.
+     Simpan: hanya baris milik pengguna aktif (id = user.id); RLS yang sudah ada tetap berlaku. */
   N.initProfileMenu = function () {
     var root = document.getElementById('pf');
     if (!root || root.getAttribute('data-ready')) return;
@@ -537,87 +539,207 @@
     var $ = function (id) { return document.getElementById(id); };
     var btn = $('pfBtn'), menu = $('pfMenu');
     var vLoad = $('pfLoad'), vOut = $('pfOut'), vIn = $('pfIn');
-    var eName = $('pfName'), eMail = $('pfMail'), ePhone = $('pfPhone');
-    var dot = $('pfDot'), outBtn = $('pfOutBtn');
-    if (!btn || !menu) return;
+    var eNm = $('pfNm'), dot = $('pfDot'), outBtn = $('pfOutBtn');
+    var form = $('pfForm'), inName = $('pfFullName'), inPhone = $('pfPhoneIn'), inMail = $('pfEmail');
+    var saveBtn = $('pfSave'), saveTxt = $('pfSaveTxt'), status = $('pfStatus');
+    if (!btn || !menu || !form) return;
 
     var FALLBACK_NAME = 'Pengguna NGEBEL';
-    var profile = { uid: null, name: '', phone: '' };
-    var renderSeq = 0;
+    var profile = { uid: null, name: '', phone: '', loaded: false, loadError: false };
+    var curSession = null, dirty = false, saving = false, statusTimer = null, loadSeq = 0;
 
     function setOpen(open) {
       menu.hidden = !open;
       btn.setAttribute('aria-expanded', String(open));
+      if (open && curSession) { dirty = false; fill(); }
+      if (!open) setStatus('', '');
     }
     function close() { setOpen(false); }
 
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      setOpen(menu.hidden);
-    });
-    /* Klik di luar menu menutupnya */
-    document.addEventListener('click', function (e) {
-      if (!root.contains(e.target)) close();
-    });
-    /* Memilih item menu menutupnya */
+    btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.hidden); });
+    document.addEventListener('click', function (e) { if (!root.contains(e.target)) close(); });
+    /* Tautan, tombol tutup, dan Keluar menutup panel; Simpan tidak. */
     menu.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('a,button')) close();
+      var t = e.target.closest ? e.target.closest('a,[data-pf-x],#pfOutBtn') : null;
+      if (t) close();
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); }
     });
+    form.addEventListener('input', function () { dirty = true; });
+
+    function tempName(email) { return String(email || '').split('@')[0]; }
+
+    /* Aturan nama: full_name bila terisi; bila kosong, bagian email sebelum '@' (hanya tampilan, tidak disimpan). */
+    function displayName() {
+      var email = curSession && curSession.user && curSession.user.email;
+      return profile.name || tempName(email) || FALLBACK_NAME;
+    }
+
+    function setStatus(text, kind) {
+      clearTimeout(statusTimer);
+      status.textContent = text;
+      status.className = 'pf-status' + (kind ? ' ' + kind : '');
+      status.hidden = !text;
+      if (text && kind === 'ok') statusTimer = setTimeout(function () { setStatus('', ''); }, 4000);
+    }
+
+    function fill() {
+      inName.value = displayName();
+      inPhone.value = profile.phone || '';
+      inMail.value = (curSession && curSession.user && curSession.user.email) || '';
+    }
+
+    function lockForm() {
+      var off = saving || !profile.loaded;
+      inName.disabled = off; inPhone.disabled = off; saveBtn.disabled = off;
+    }
+
+    function paint() {
+      var n = displayName();
+      eNm.textContent = n;
+      btn.setAttribute('aria-label', 'Profil saya: ' + n);
+      if (!dirty) fill();
+      lockForm();
+    }
 
     function show(which) {
       vLoad.hidden = which !== 'load';
       vOut.hidden = which !== 'out';
       vIn.hidden = which !== 'in';
       dot.hidden = which !== 'in';
-      btn.setAttribute('aria-label', which === 'in' ? 'Menu akun' : 'Masuk atau daftar');
+      eNm.hidden = which !== 'in';
+      if (which !== 'in') btn.setAttribute('aria-label', 'Masuk atau daftar');
     }
 
-    function paint(session) {
-      eName.textContent = profile.name || FALLBACK_NAME;
-      eMail.textContent = (session.user && session.user.email) || '';
-      eMail.hidden = !eMail.textContent;
-      ePhone.textContent = profile.phone || '';
-      ePhone.hidden = !profile.phone;
-    }
-
-    /* Profil dibaca dari public.profiles (id = user.id). Hanya kolom yang ditampilkan.
-       business_name sengaja tidak dipakai: itu nama usaha, bukan identitas pribadi. */
     function loadProfile(session) {
       var uid = session.user.id;
-      if (profile.uid === uid) { paint(session); return; }
-      profile = { uid: uid, name: '', phone: '' };
-      paint(session);
+      curSession = session;
+      if (profile.uid === uid) { paint(); return; }
+      profile = { uid: uid, name: '', phone: '', loaded: false, loadError: false };
+      dirty = false;
+      paint();
 
-      var my = ++renderSeq;
+      var my = ++loadSeq;
+      function done(msg) {
+        if (my !== loadSeq || profile.uid !== uid) return;
+        if (msg) { profile.loadError = true; setStatus(msg, 'err'); }
+        else profile.loaded = true;
+        paint();
+      }
       try {
         N.sb().from('profiles').select('id,full_name,phone').eq('id', uid).maybeSingle().then(
           function (r) {
-            if (my !== renderSeq || profile.uid !== uid) return;
-            if (r.error) { console.warn('[NGEBEL Profil]', r.error.message); return; }
-            if (r.data) {
+            if (r.error) { console.warn('[NGEBEL Profil]', r.error.message); return done('Profil belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.'); }
+            if (my === loadSeq && r.data) {
               profile.name = String(r.data.full_name || '').trim();
               profile.phone = String(r.data.phone || '').trim();
-              paint(session);
             }
+            done();
           },
-          function (err) { console.warn('[NGEBEL Profil]', err); }
+          function (err) { console.warn('[NGEBEL Profil]', err); done('Profil belum dapat dimuat. Periksa koneksi lalu muat ulang halaman.'); }
         );
-      } catch (e) { console.warn('[NGEBEL Profil]', e); }
+      } catch (e) { console.warn('[NGEBEL Profil]', e); done('Profil belum dapat dimuat.'); }
     }
 
     function render(session) {
       if (!session || !session.user) {
-        renderSeq++;
-        profile = { uid: null, name: '', phone: '' };
+        loadSeq++;
+        curSession = null;
+        profile = { uid: null, name: '', phone: '', loaded: false, loadError: false };
+        dirty = false;
         show('out');
         return;
       }
       show('in');
       loadProfile(session);
     }
+
+    function friendlyError(err) {
+      var m = String((err && (err.message || err)) || '');
+      if (err && (err.code === '42501' || /row-level security|permission denied|jwt/i.test(m))) {
+        return 'Anda tidak memiliki izin untuk menyimpan profil ini. Coba masuk ulang.';
+      }
+      if (err && err.code === '23505') return 'Profil sudah ada tetapi tidak dapat diperbarui. Muat ulang halaman lalu coba lagi.';
+      if (/failed to fetch|network|load failed/i.test(m)) return 'Koneksi bermasalah. Periksa internet lalu coba lagi.';
+      return 'Profil belum dapat disimpan. Coba lagi beberapa saat.';
+    }
+
+    /* Update baris milik sendiri. Bila baris belum ada, buat satu baris dengan id = user.id
+       (primary key, jadi tidak mungkin ganda). Kolom lain (business_name, dst.) tidak disentuh. */
+    function writeOwn(sb, uid, name, phone) {
+      function attempt(ph) {
+        var row = { full_name: name, phone: ph, updated_at: new Date().toISOString() };
+        return sb.from('profiles').update(row).eq('id', uid).select('id,full_name,phone').then(function (r) {
+          if (r.error || (r.data && r.data.length)) return r;
+          return sb.from('profiles').insert(Object.assign({ id: uid }, row)).select('id,full_name,phone');
+        });
+      }
+      return attempt(phone).then(function (r) {
+        /* Bila kolom phone ternyata NOT NULL, simpan string kosong sebagai "tidak ada nomor". */
+        if (r.error && r.error.code === '23502' && phone === null) return attempt('');
+        return r;
+      });
+    }
+
+    function save() {
+      if (saving || !profile.loaded) return;
+      var name = inName.value.trim();
+      var phone = inPhone.value.trim();
+
+      if (!name) { setStatus('Nama wajib diisi.', 'err'); inName.focus(); return; }
+      if (name.length > 100) { setStatus('Nama maksimal 100 karakter.', 'err'); inName.focus(); return; }
+      if (phone && !/^[0-9+()\s-]{6,20}$/.test(phone)) {
+        setStatus('Nomor HP tidak valid. Gunakan angka, spasi, +, -, atau tanda kurung (6-20 karakter), atau kosongkan.', 'err');
+        inPhone.focus();
+        return;
+      }
+
+      saving = true;
+      saveBtn.classList.add('loading');
+      saveTxt.textContent = 'Menyimpan\u2026';
+      setStatus('', '');
+      lockForm();
+
+      function finish() {
+        saving = false;
+        saveBtn.classList.remove('loading');
+        saveTxt.textContent = 'Simpan Perubahan';
+        lockForm();
+      }
+
+      /* 1. Validasi sesi login */
+      N.getSession().then(function (session) {
+        if (!session || !session.user) {
+          finish();
+          setAuth(null);
+          setStatus('Sesi login berakhir. Silakan masuk kembali.', 'err');
+          return;
+        }
+        return writeOwn(N.sb(), session.user.id, name, phone || null).then(function (r) {
+          finish();
+          if (r.error) {
+            console.warn('[NGEBEL Profil] simpan gagal:', r.error);
+            setStatus(friendlyError(r.error), 'err');
+            return;
+          }
+          var row = r.data && r.data[0];
+          if (!row) { setStatus('Profil belum dapat disimpan. Coba lagi beberapa saat.', 'err'); return; }
+          profile.name = String(row.full_name || '').trim();
+          profile.phone = String(row.phone || '').trim();
+          curSession = session;
+          dirty = false;
+          paint();
+          setStatus('Profil berhasil diperbarui', 'ok');
+        });
+      }).catch(function (err) {
+        finish();
+        console.warn('[NGEBEL Profil] simpan gagal:', err);
+        setStatus(friendlyError(err), 'err');
+      });
+    }
+
+    form.addEventListener('submit', function (e) { e.preventDefault(); save(); });
 
     outBtn.addEventListener('click', function () {
       close();
