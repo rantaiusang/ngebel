@@ -1083,6 +1083,49 @@
       .hero-content > * { opacity: 1; }
     }
   </style>
+  <style id="explore-hero-box">
+    /* Hero tanpa gambar: teks di dalam kotak, latar gradien bergerak halus */
+    .hero { min-height: 0; padding: 64px 0; background: var(--bg); }
+    .hero-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(33,198,183,.20), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(103,232,249,.14), transparent 45%),
+        linear-gradient(180deg, #071a22, #0b242d);
+      transform: none;
+      animation: none;
+    }
+    .hero-bg::before, .hero-bg::after {
+      content: ""; position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none;
+    }
+    .hero-bg::before { width: 340px; height: 340px; left: 6%; top: -90px; background: rgba(33,198,183,.30); animation: orbA 14s ease-in-out infinite alternate; }
+    .hero-bg::after  { width: 300px; height: 300px; right: 5%; bottom: -100px; background: rgba(103,232,249,.22); animation: orbB 17s ease-in-out infinite alternate; }
+    @keyframes orbA { to { transform: translate(120px, 70px) scale(1.2); } }
+    @keyframes orbB { to { transform: translate(-130px, -60px) scale(1.15); } }
+    @keyframes boxGlow {
+      0%, 100% { border-color: rgba(33,198,183,.28); box-shadow: 0 20px 60px rgba(0,0,0,.30), 0 0 0 rgba(33,198,183,0); }
+      50% { border-color: rgba(103,232,249,.50); box-shadow: 0 20px 60px rgba(0,0,0,.30), 0 0 34px rgba(33,198,183,.20); }
+    }
+    .hero-grid { mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%); }
+    .hero-content {
+      max-width: 860px;
+      margin-inline: auto;
+      padding: 52px 56px;
+      text-align: center;
+      border: 1px solid rgba(33,198,183,.28);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(16,44,54,.72), rgba(7,26,34,.62));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      animation: boxGlow 6s ease-in-out infinite;
+    }
+    .hero h1 { margin-inline: auto; font-size: clamp(40px, 6vw, 68px); }
+    .hero p { margin-inline: auto; }
+    .hero-actions, .hero-note { justify-content: center; }
+    @media (max-width: 720px) {
+      .hero { padding: 36px 0; min-height: 0; }
+      .hero-content { padding: 32px 22px; border-radius: 22px; }
+    }
+  </style>
 </head>
 
 <body id="top">
