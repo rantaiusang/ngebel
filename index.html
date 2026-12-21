@@ -354,6 +354,21 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 @media(max-width:560px){.wxn-go span{display:none}.wxp-dl li{grid-template-columns:3.6rem 30px minmax(0,1fr) auto}}
 @media(max-width:560px){.nb-panel{max-height:calc(100vh - 100px)}
 .site-header .site-header-inner{gap:.5rem}.site-header .brand{flex-shrink:1;min-width:0}.site-header .brand>div:last-child{min-width:0}.site-header .brand-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.site-header .site-menu-toggle{margin-left:0}}
+/* ===== NGEBEL LIVE: notifikasi real-time (lonceng bergoyang + toast) ===== */
+.nb-btn.ring svg{transform-origin:50% 12%;animation:nbRing 1.2s ease-in-out 1}
+.nb-btn.ring .nb-badge{animation:nbPop .6s ease-out 2}
+@keyframes nbRing{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+@keyframes nbPop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.nb-toasts{position:fixed;z-index:1200;top:calc(env(safe-area-inset-top,0px) + 84px);right:max(1rem,calc((100vw - 1180px)/2));width:min(360px,calc(100vw - 2rem));display:grid;gap:.6rem;pointer-events:none}
+.nb-toast{pointer-events:auto;display:flex;gap:.7rem;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--tx);background:rgba(16,44,54,.97);border:1px solid rgba(255,255,255,.14);border-left:4px solid #ff5d6c;border-radius:16px;padding:.75rem .9rem;box-shadow:0 18px 44px rgba(0,0,0,.45);cursor:pointer;animation:nbIn .22s ease-out}
+.nb-toast:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.nb-toast i{flex:none;width:9px;height:9px;margin-top:.45rem;border-radius:50%;background:#ff5d6c}
+.nb-toast div{min-width:0;flex:1}
+.nb-toast small{display:block;font:700 .64rem var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.nb-toast b{display:block;font:700 .92rem/1.35 var(--fd);overflow-wrap:anywhere}
+.nb-toast span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.82rem;color:var(--mu);overflow-wrap:anywhere}
+.nb-toast em{flex:none;font-style:normal;color:var(--mu);font-size:1rem;padding:0 .2rem}
+@media(max-width:640px){.nb-toasts{left:.75rem;right:.75rem;width:auto}}
 </style>
 </head>
 <body>
@@ -659,7 +674,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
       var rows=(r&&r.data)||[];
       if(rows.length&&!pick(rows[0],F.ann.title))console.warn('[NGEBEL Live] kolom judul pengumuman tidak dikenali. Kolom tersedia:',Object.keys(rows[0]).join(', '));
       var all=rows.map(normAnn),now=Date.now();
-      anns=activeAnn(all);annState='ok';annErr='';annBusy=null;
+      anns=activeAnn(all);annState='ok';annErr='';annBusy=null;noteNew();
       console.info('[NGEBEL Live] pengumuman: '+rows.length+' terbit, '+anns.length+' aktif, '+all.filter(function(a){return a.s!=null&&a.s>now}).length+' belum mulai, '+all.filter(function(a){return a.e!=null&&a.e<now}).length+' berakhir');
       var ids=anns.map(function(a){return a.id});saveRead(readSet().filter(function(i){return ids.indexOf(i)>=0})); // bersihkan id lama
       paintNb();
@@ -1045,10 +1060,86 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     window.addEventListener('online',function(){if(W.state!=='ok')retryNow()});
   }
 
+  /* ================= PEMBERITAHUAN REAL-TIME =================
+     Supabase Realtime (postgres_changes) pada ngebel_announcements: INSERT (baru) dan UPDATE (mis. baru diterbitkan).
+     Hak akses mengikuti RLS yang sudah ada (anon hanya melihat yang terbit); tidak ada tulis, tidak ada service_role.
+     Tidak mengubah status baca: lencana = pengumuman aktif yang belum ada di penanda baca (readSet).
+     Jika tabel belum masuk publikasi supabase_realtime, polling 2 menit di atas tetap berjalan sebagai cadangan. */
+  var notified={},annReady=false,rt=null,rtTimer=0,rtTry=0,rtGap=false,ringT=0,toastBox=null;
+  function noteNew(){ // dipanggil setelah loadAnn: muat awal = diam; selanjutnya item baru yang belum dibaca diumumkan sekali saja
+    var fresh=[];anns.forEach(function(a){if(!notified[a.id]){notified[a.id]=1;if(annReady&&readSet().indexOf(a.id)<0)fresh.push(a)}});
+    annReady=true;if(fresh.length)announce(fresh);
+  }
+  function ringBell(){
+    btn.classList.remove('ring');void btn.offsetWidth;btn.classList.add('ring');
+    clearTimeout(ringT);ringT=setTimeout(function(){btn.classList.remove('ring')},2600);
+  }
+  function showToast(a){
+    if(!toastBox){toastBox=document.createElement('div');toastBox.className='nb-toasts';toastBox.id='nbToasts';toastBox.setAttribute('role','status');toastBox.setAttribute('aria-live','polite');document.body.appendChild(toastBox)}
+    while(toastBox.children.length>=3)toastBox.removeChild(toastBox.firstChild);
+    var t=document.createElement('button');t.type='button';t.className='nb-toast';t.setAttribute('aria-label','Pemberitahuan baru: '+a.title+'. Buka');
+    t.innerHTML='<i aria-hidden="true"></i><div><small>Pemberitahuan baru</small><b>'+esc(a.title)+'</b>'+(a.short?'<span>'+esc(a.short)+'</span>':'')+'</div><em aria-hidden="true">&times;</em>';
+    var done=false,timer=setTimeout(close,7000);
+    function close(){if(done)return;done=true;clearTimeout(timer);t.remove()}
+    t.addEventListener('click',function(e){
+      e.stopPropagation(); // jangan memicu penutup-panel "klik di luar" milik lonceng/cuaca
+      var x=e.target.closest&&e.target.closest('em');close();if(x)return; // tanda × hanya menutup
+      if(!panel.classList.contains('open'))openPanel();
+      detailId=a.id;markRead(a.id);paintNb();var b=$('nbBack');b&&b.focus(); // dibuka oleh pengguna = sama dengan mengetuk item di panel
+    });
+    t.addEventListener('mouseenter',function(){clearTimeout(timer)});t.addEventListener('mouseleave',function(){if(!done)timer=setTimeout(close,3000)});
+    toastBox.appendChild(t);
+  }
+  function announce(list){
+    ringBell();
+    if(list.length>3){showToast({id:list[0].id,title:list.length+' pemberitahuan baru',short:'Ketuk lonceng untuk melihat semuanya.'});return}
+    list.forEach(showToast);
+  }
+  function onRt(p){ // payload INSERT/UPDATE
+    var r=p&&p.new;if(!r)return;
+    var a=normAnn(r),now=Date.now(),pub=!('is_published' in r)||r.is_published===true,
+        active=pub&&(a.s==null||a.s<=now)&&(a.e==null||a.e>=now),ix=-1;
+    for(var i=0;i<anns.length;i++)if(anns[i].id===a.id){ix=i;break}
+    if(!active){if(ix>=0){anns.splice(ix,1);paintNb()}return} // dicabut/belum aktif/sudah berakhir
+    if(ix>=0)anns[ix]=a;else anns.push(a);
+    anns.sort(function(x,y){return y.pr-x.pr||y.t-x.t});annState='ok';
+    var isNew=!notified[a.id];notified[a.id]=1;paintNb();
+    if(isNew&&readSet().indexOf(a.id)<0)announce([a]);
+  }
+  function rtDown(ch){ // satu-satunya jalur pemulihan: buang channel lama, jadwalkan SATU percobaan ulang (backoff 2,4,8..30 dtk)
+    if(rt!==ch)return;var c=sb();rt=null;rtGap=true;
+    try{c&&c.removeChannel(ch)}catch(e){}
+    if(rtTimer)return;
+    rtTimer=setTimeout(function(){rtTimer=0;rtUp()},Math.min(30000,2000*Math.pow(2,rtTry++)));
+  }
+  function rtUp(){
+    if(rt)return; // tidak boleh ada subscription ganda
+    var c=sb();if(!c||typeof c.channel!=='function')return;
+    var ch;
+    try{
+      ch=c.channel('ngebel-announcements-live');
+      ['INSERT','UPDATE'].forEach(function(ev){ch.on('postgres_changes',{event:ev,schema:'public',table:'ngebel_announcements'},onRt)});
+      rt=ch;
+      ch.subscribe(function(status,err){
+        if(rt!==ch)return;
+        if(status==='SUBSCRIBED'){rtTry=0;if(rtGap){rtGap=false;loadAnn()} // ada jeda koneksi: sinkronkan yang terlewat
+          console.info('[NGEBEL Live] realtime pemberitahuan aktif')}
+        else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+          console.warn('[NGEBEL Live] realtime '+status+(err&&err.message?': '+err.message:'')+'. Menyambung ulang; polling tetap berjalan.');rtDown(ch)}
+      });
+    }catch(e){console.warn('[NGEBEL Live] realtime gagal dimulai:',e&&e.message);if(ch&&rt===ch)rtDown(ch);else rt=null}
+  }
+  function rtCheck(){ // saat tab aktif lagi / online kembali: pastikan ada tepat satu channel yang sehat
+    if(!sb())return;
+    if(!rt&&!rtTimer){rtTry=0;rtUp()}
+    else if(rt&&rt.state&&rt.state!=='joined'&&rt.state!=='joining')rtDown(rt);
+  }
+  window.addEventListener('online',rtCheck);
+
   /* ================= start + penyegaran berkala ================= */
   function start(){ // butuh Supabase: pengumuman & agenda
     if(started)return;started=true;
-    loadAnn();loadEvents();
+    loadAnn();loadEvents();rtUp();
     setInterval(loadAnn,2*6e4);       // pengumuman tiap 2 menit
     setInterval(loadEvents,10*6e4);   // agenda tiap 10 menit
   }
@@ -1056,7 +1147,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     if(document.visibilityState!=='visible')return;
     if(sb()){
       if(!started)start();
-      else{if(Date.now()-annAt>3e4)loadAnn();if(Date.now()-evAt>5*6e4)loadEvents()}
+      else{rtCheck();if(Date.now()-annAt>3e4)loadAnn();if(Date.now()-evAt>5*6e4)loadEvents()}
     }
     if(Date.now()-wxAt>5*6e4)loadWeather();
   });
