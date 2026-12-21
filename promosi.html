@@ -311,7 +311,7 @@
                 category: b.category || a.category || '',
                 desc: (a.tagline || b.description || '').trim(),
                 address: (b.address || '').trim(),
-                whatsapp: String(b.whatsapp || '').replace(/\D/g, ''),
+                whatsapp: (function(d){ return d.charAt(0) === '0' ? '62' + d.slice(1) : d; })(String(b.whatsapp || '').replace(/\D/g, '')),
                 image: N.safeUrl(a.image_url) || N.safeUrl(b.cover_url),
                 verified: !!(b.is_verified || a.is_verified)
               });
