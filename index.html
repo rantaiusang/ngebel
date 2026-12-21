@@ -121,6 +121,37 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 @media(min-width:901px){.dcard{flex-basis:calc((100% - 2.4rem)/3);aspect-ratio:5/6}}
 @media(max-width:900px){.dc-vp{margin-inline:-1rem;padding-inline:1rem;scroll-padding-inline:1rem;border-radius:0}}
 @media(max-width:760px){.evs-ctl.dc-ctl{display:none}}
+/* sponsor vvip: carousel geser (maks 4 kartu per tampilan di desktop) */
+.vv{position:relative}
+.vv-vp{display:flex;gap:1.2rem;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:var(--r)}
+.vv-vp::-webkit-scrollbar{display:none}
+.vv-vp:focus-visible{outline:2px solid var(--pr);outline-offset:4px}
+.vcard{box-sizing:border-box;position:relative;flex:0 0 78%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;background:var(--sf);border:1px solid rgba(233,199,121,.35);border-radius:var(--r);overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
+.vcard:hover{transform:translateY(-4px);border-color:rgba(233,199,121,.7);box-shadow:0 22px 50px rgba(0,0,0,.35)}
+.vph{position:relative;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(135deg,var(--sf2),var(--bg2))}
+.vph img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.vcard:hover .vph img{transform:scale(1.06)}
+.vtag{position:absolute;top:.7rem;left:.7rem;z-index:2;background:rgba(7,26,34,.8);backdrop-filter:blur(8px);border:1px solid rgba(233,199,121,.5);border-radius:999px;padding:.28rem .75rem;font:700 .66rem var(--fd);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.vb{display:flex;flex-direction:column;gap:.35rem;padding:1.1rem 1.2rem 1.3rem;flex:1}
+.vb .pill{margin:0}
+.vb h3{font:800 1.15rem/1.25 var(--fd);margin:0}
+.vloc{display:flex;gap:.4rem;align-items:flex-start;margin:0;color:var(--mu);font-size:.85rem}
+.vloc svg{width:15px;height:15px;flex:none;margin-top:.2rem;stroke:var(--pr);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vloc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vdesc{margin:0;color:#c3d4d8;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vgo{margin-top:auto;align-self:flex-start;min-height:42px;padding:0 1.3rem;font-size:.9rem}
+.vgo::after{content:"";position:absolute;inset:0} /* seluruh kartu dapat diketuk lewat satu tautan */
+.vcard .vgo:hover{transform:none}
+.vv-ctl[hidden]{display:none}
+.vv-more{display:flex;justify-content:center;margin-top:1.6rem}
+.vv-state{display:grid;place-items:center;text-align:center;padding:2.4rem 1.2rem;min-height:230px;border-radius:28px;border:1px solid var(--bd);background:radial-gradient(circle at 20% 20%,rgba(233,199,121,.12),transparent 55%),var(--sf)}
+.vv-state b{font:800 1.4rem var(--fd);display:block;margin-bottom:.4rem}
+.vv-state p{color:var(--mu);margin:0 0 1.2rem;max-width:460px}
+.vv-state.vv-err{border-color:rgba(248,113,113,.4)}
+@media(min-width:561px){.vcard{flex-basis:calc((100% - 1.2rem)/2)}}
+@media(min-width:901px){.vcard{flex-basis:calc((100% - 3.6rem)/4)}}
+@media(max-width:900px){.vv-vp{margin-inline:-1rem;padding-inline:1rem;scroll-padding-inline:1rem;border-radius:0}}
+@media(max-width:760px){.vv .evs-ctl{display:none}}
 .cat{padding:1.5rem;display:flex;flex-direction:column;gap:.5rem}
 .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(33,198,183,.12);border:1px solid rgba(33,198,183,.3);color:var(--pr);margin-bottom:.4rem}
 .ic svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -469,6 +500,13 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   </div>
 </section>
 
+<section class="sec" id="vvip" aria-label="Sponsor VVIP">
+  <div class="w">
+    <div class="head rv"><div><span class="kick">Sponsor VVIP</span><h2>Sponsor VVIP</h2><p class="desc">Usaha lokal terverifikasi pilihan yang mendukung ekosistem wisata NGEBEL.</p></div><a class="more" href="pasang-iklan.html">Pasang iklan Anda &rarr;</a></div>
+    <div class="vv" id="vvipBox" aria-live="polite"><div class="vv-state"><div><b>Memuat Sponsor VVIP…</b></div></div></div>
+  </div>
+</section>
+
 <section class="sec" id="sponsor" aria-label="Sponsor">
   <div class="w">
     <div class="head rv"><div><span class="kick">Sponsor</span><h2>Promosi Pilihan di Ngebel</h2><p class="desc">Usaha lokal terverifikasi yang mendukung ekosistem wisata NGEBEL.</p></div><a class="more" href="pasang-iklan.html">Pasang iklan Anda &rarr;</a></div>
@@ -582,7 +620,58 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
       .then(function(r){el.innerHTML=(!r.error&&r.data&&r.data.length)?r.data.map(bizCard).join(''):e},function(){el.innerHTML=e});
     }catch(x){el.innerHTML=e}
   }
+  /* ---- Sponsor VVIP: RPC get_active_vvip_sponsors() ----
+     Sumber tunggal: sponsor yang dipilih Master Admin (ad_vvip_sponsors). Syarat tayang (aktif, periode,
+     usaha published + terverifikasi) ditegakkan oleh RPC di database. Tidak memakai kampanye iklan biasa,
+     paket, atau daftar usaha terverifikasi, dan tidak ada data cadangan. */
+  var vbox=document.getElementById('vvipBox');
+  var VV_PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+  var VV_L='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',VV_R='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  function vvEmpty(){vbox.innerHTML='<div class="vv-state"><div><b>Ruang Sponsor VVIP Tersedia</b><p>Promosikan usaha Anda di halaman utama NGEBEL</p><a class="btn btn-p" href="pasang-iklan.html">Pasang Iklan</a></div></div>'}
+  function vvErr(e){
+    try{console.error('[Sponsor VVIP]',e)}catch(x){}
+    vbox.innerHTML='<div class="vv-state vv-err"><div><b>Sponsor VVIP belum dapat dimuat</b><p>Bagian lain halaman tetap berfungsi. Silakan coba lagi.</p><button type="button" class="btn btn-o" id="vvRetry">Coba lagi</button></div></div>';
+    var r=document.getElementById('vvRetry');if(r)r.addEventListener('click',vvLoad);
+  }
+  function vvShort(t,n){t=String(t==null?'':t).replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t}
+  function vvCard(b){
+    var img=NGEBEL.safeUrl(b.image_url),cat=(NGEBEL.categories||{})[b.category]||b.category||'',nm=b.business_name;
+    return '<article class="vcard"><div class="vph"><span class="vtag">Sponsor VVIP</span>'+(img?'<img src="'+esc(img)+'" alt="'+esc(nm)+'" loading="lazy" decoding="async" draggable="false" onerror="this.style.display=\'none\'">':'')+'</div>'+
+      '<div class="vb">'+(cat?'<span class="pill">'+esc(cat)+'</span>':'')+'<h3>'+esc(nm)+'</h3>'+
+      (b.address?'<p class="vloc">'+VV_PIN+'<span>'+esc(b.address)+'</span></p>':'')+
+      (b.description?'<p class="vdesc">'+esc(vvShort(b.description,140))+'</p>':'')+
+      '<a class="btn btn-p vgo" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'" aria-label="Lihat detail '+esc(nm)+'">Lihat Detail</a></div></article>';
+  }
+  function vvRender(list){
+    vbox.innerHTML='<div class="vv-vp" id="vvGrid" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Sponsor VVIP. Geser atau gunakan tombol panah untuk melihat sponsor lainnya.">'+list.map(vvCard).join('')+'</div>'+
+      '<div class="evs-ctl vv-ctl" id="vvCtl" hidden><button type="button" class="evs-b" id="vvPrev" aria-label="Sponsor sebelumnya">'+VV_L+'</button><button type="button" class="evs-b" id="vvNext" aria-label="Sponsor berikutnya">'+VV_R+'</button></div>'+
+      '<div class="vv-more"><a class="btn btn-o" href="sponsor.html">Sponsor Lainnya &rarr;</a></div>';
+    var vg=document.getElementById('vvGrid'),pv=document.getElementById('vvPrev'),nx=document.getElementById('vvNext'),ctl=document.getElementById('vvCtl'),raf=0;
+    function rm(){return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+    function upd(){raf=0;var max=vg.scrollWidth-vg.clientWidth;ctl.hidden=max<=2;pv.disabled=vg.scrollLeft<=2;nx.disabled=vg.scrollLeft>=max-2}
+    function sched(){if(!raf)raf=requestAnimationFrame(upd)}
+    function step(d){var c=vg.querySelector('.vcard');if(!c)return;var gap=parseFloat(getComputedStyle(vg).columnGap)||0;vg.scrollBy({left:d*(c.offsetWidth+gap),behavior:rm()?'auto':'smooth'})}
+    pv.addEventListener('click',function(){step(-1)});nx.addEventListener('click',function(){step(1)});
+    vg.addEventListener('scroll',sched,{passive:true});window.addEventListener('resize',sched);upd();
+  }
+  function vvLoad(){
+    vbox.innerHTML='<div class="vv-state"><div><b>Memuat Sponsor VVIP…</b></div></div>';
+    var q;
+    try{q=NGEBEL.sb().rpc('get_active_vvip_sponsors')}catch(e){return vvErr(e)}
+    q.then(function(r){
+      if(r.error)return vvErr(r.error);
+      var d=Array.isArray(r.data)?r.data:[];
+      if(!d.length)return vvEmpty();
+      /* Bentuk respons tidak sesuai kolom business_profiles: tampilkan galat, jangan disamarkan sebagai "kosong". */
+      if(!d.some(function(x){return x&&x.business_name&&x.slug}))return vvErr(new Error('Respons RPC tidak memuat business_name dan slug. Kolom yang diterima: '+Object.keys(d[0]||{}).join(', ')));
+      /* Pengaman tambahan: buang baris yang jelas tidak memenuhi syarat bila kolomnya dikembalikan RPC. Periode dipercayakan ke RPC. */
+      var list=d.filter(function(x){return x&&x.business_name&&x.slug&&x.is_active!==false&&(x.status==null||x.status==='published')&&x.is_verified!==false});
+      list.sort(function(a,b){var x=Number(a.display_order),y=Number(b.display_order);return(isFinite(x)&&isFinite(y))?x-y:0});
+      list.length?vvRender(list):vvEmpty();
+    },vvErr);
+  }
   function init(){
+    try{if(!window.supabase||!window.NGEBEL)vvErr(new Error('Supabase SDK atau NGEBEL belum dimuat.'));else vvLoad()}catch(x){vvErr(x)}
     if(!window.supabase||!window.NGEBEL){emptyState();biz(document.getElementById('stayGrid'),[]);return}
     NGEBEL.fetchAds('home_featured',null,3).then(function(a){a&&a.length?slider(a):emptyState()}).catch(emptyState);
     biz(document.getElementById('stayGrid'),['penginapan']);
