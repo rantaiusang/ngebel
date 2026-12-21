@@ -369,6 +369,29 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .nb-toast span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.82rem;color:var(--mu);overflow-wrap:anywhere}
 .nb-toast em{flex:none;font-style:normal;color:var(--mu);font-size:1rem;padding:0 .2rem}
 @media(max-width:640px){.nb-toasts{left:.75rem;right:.75rem;width:auto}}
+/* ===== Perf: scroll & tombol notifikasi lebih halus =====
+   backdrop-filter pada header, tombol hero, label, dan panel membuat browser menghitung ulang blur di setiap frame
+   (hero punya animasi Ken Burns, panel berada di dalam header ber-blur, dan panel dianimasikan).
+   Diganti latar hampir solid: tampilan nyaris sama, jauh lebih ringan. */
+.site-header{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(7,26,34,.97)}
+.btn-o{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.1)}
+.tag,.ev-d{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(7,26,34,.88)}
+.hero>img{will-change:transform;backface-visibility:hidden}
+.nb-panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(16,44,54,.99);will-change:transform,opacity;
+  transition:opacity .14s ease-in,transform .16s ease-in,visibility 0s linear .16s}
+.nb-panel.open{transition:opacity .16s ease-out,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s}
+.nb-btn,.wxh,.wxn-main,.wxn-x,.site-menu-toggle,.nb-x,.nb-item,.nb-toast{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* ===== Perf 2: animasi yang memicu repaint terus-menerus diganti animasi ringan (opacity) =====
+   - Ken Burns pada gambar hero besar dimatikan di HP (decode+skala gambar tiap frame saat scroll)
+   - skeleton memakai background-position (repaint penuh tiap frame) -> kedip opacity
+   - titik "LIVE" dan chip cuaca memakai box-shadow berdenyut (repaint) -> opacity */
+@media(max-width:900px){.hero>img{animation:none}}
+.wxn-sk-i,.wxn-sk i,.wxp-sk i,.evs-sk i{background:rgba(255,255,255,.1);animation:skp 1.4s ease-in-out infinite}
+@keyframes skp{50%{opacity:.45}}
+.live-dot{box-shadow:none;animation:lpo 2s ease-in-out infinite}
+.wxp-chip i{animation:lpo 2.4s ease-in-out infinite}
+.wxp-chip.old i{animation:none}
+@keyframes lpo{50%{opacity:.35}}
 </style>
 </head>
 <body>
