@@ -22,8 +22,7 @@
 /* Header seragam dengan beranda: logo kiri, tombol menu kanan */
 .site-header{position:sticky;top:0;z-index:1000;background:rgba(7,26,34,.90);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.10)}
 .site-header .site-header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px;width:min(1180px,calc(100% - 2rem));margin-inline:auto}
-.site-header .brand{display:flex;align-items:center;gap:11px;flex-shrink:0;text-decoration:none;color:inherit}
-.site-header .brand-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(33,198,183,.5);border-radius:12px;color:#21c6b7;background:rgba(33,198,183,.08);font:800 21px 'Outfit',sans-serif;position:relative;overflow:hidden}
+.site-header .brand{display:flex;align-items:center;gap:0;flex-shrink:0;text-decoration:none;color:inherit}
 .site-header .brand-name{font:800 21px/1.2 'Outfit',sans-serif;letter-spacing:1px}
 .site-header .brand-sub{display:block;color:#9bb1b8;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-top:-3px}
 .site-header .site-menu-toggle{display:none;margin-left:auto;min-width:44px;min-height:44px;background:none;border:1px solid rgba(255,255,255,.10);color:#f3f8f8;border-radius:12px;font-size:1.2rem;cursor:pointer;place-items:center}
@@ -52,6 +51,8 @@
 .bd-ad-body .badge{justify-self:start}
 .bd-ad-body h3{margin:0;font:600 var(--fs-sm) var(--font-display);overflow-wrap:anywhere}
 .bd-ad-body p{margin:0;color:var(--muted);font-size:var(--fs-xs);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sf-grid{grid-template-columns:1.6fr 1fr}
+@media(max-width:760px){.sf-grid{grid-template-columns:1fr}}
 .bd-note{color:var(--muted);font-size:var(--fs-xs);margin-top:.8rem}
   </style>
 </head>
@@ -60,7 +61,6 @@
   <header class="site-header">
     <div class="container site-header-inner">
       <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
-        <div class="brand-mark">N</div>
         <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
       </a>
       <button class="site-menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
@@ -102,8 +102,6 @@
           <a href="index.html" class="brand"><div class="brand-mark">N</div><div><div class="brand-name">NGEBEL</div></div></a>
           <p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p>
         </div>
-        <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
-        <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
         <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="https://app.ngebel.com">Portal Sistem</a></div>
       </div>
       <div class="sf-bottom"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Konten berlabel Promosi adalah iklan berbayar.</span></div>
@@ -116,14 +114,15 @@
 (function(){
   'use strict';
   var N=NGEBEL, box=document.getElementById('detail');
-  var slug=new URLSearchParams(location.search).get('slug');
+  /* Slug dibaca apa adanya dari URL (sudah di-decode), dirapikan spasi/huruf besar; slug di database selalu huruf kecil */
+  var slug=(new URLSearchParams(location.search).get('slug')||'').trim().toLowerCase();
 
   /* Kolom aktual business_profiles yang dipakai halaman ini */
   var BIZ_COLS='id,business_name,slug,category,description,address,phone,whatsapp,image_url,status,is_verified';
   /* Kolom aktual ad_campaigns yang dipakai katalog iklan */
   var AD_COLS='id,business_id,title,description,image_url,target_url,status,start_date,end_date';
 
-  function state(t,m,err){box.innerHTML='<div class="state '+(err?'state-error':'')+'"><strong>'+t+'</strong>'+m+' <a class="text-link" href="bisnis.html">Kembali ke direktori</a></div>';}
+  function state(t,m,err){box.innerHTML='<div class="state '+(err?'state-error':'')+'"><strong>'+t+'</strong>'+m+'<div style="margin-top:1rem"><a class="btn btn-primary" href="bisnis.html">Kembali ke direktori usaha</a></div></div>';}
 
   function text(v){return v==null?'':String(v).trim();}
   function pad(n){return n<10?'0'+n:String(n);}
@@ -221,7 +220,7 @@
   }
 
   /* Tanpa slug: perilaku lama dipertahankan */
-  if(!slug) return state('Usaha tidak ditemukan','Alamat halaman tidak lengkap.');
+  if(!slug) return state('Halaman tidak lengkap','Alamat halaman ini tidak memuat usaha yang dituju. Pilih usaha dari direktori.');
 
   N.sb().from('business_profiles').select(BIZ_COLS).eq('slug',slug).eq('status','published').maybeSingle().then(function(r){
     if(r.error) return state('Data belum dapat dimuat','Coba lagi beberapa saat.',true);
