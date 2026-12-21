@@ -1357,7 +1357,8 @@ function annValid(a){
 function annRow(a){
   const M=isMaster(), pub=a[col('announcements','published')||'is_published'], v=annValid(a);
   const acts=!M?masterOnly:`<button class="btn btn-light btn-sm" data-action="edit-ann" data-id="${esc(a.id)}">Edit</button>
-    <button class="btn ${pub?'btn-warning':'btn-success'} btn-sm" data-action="ann-publish" data-id="${esc(a.id)}" data-value="${!pub}">${pub?'Sembunyikan':'Terbitkan'}</button>`;
+    <button class="btn ${pub?'btn-warning':'btn-success'} btn-sm" data-action="ann-publish" data-id="${esc(a.id)}" data-value="${!pub}">${pub?'Sembunyikan':'Terbitkan'}</button>
+    <button class="btn btn-danger btn-sm" data-action="ann-delete" data-id="${esc(a.id)}">Hapus</button>`;
   return `<tr><td><strong>${esc(val(a,'announcements','title')||'(tanpa judul)')}</strong><div class="muted small">${esc(String(val(a,'announcements','body')||'').slice(0,90))}</div></td>
   <td>${esc(annCatLabel(val(a,'announcements','category')))}</td><td>${esc(val(a,'announcements','priority')??'-')}</td>
   <td>${esc(dayOnly(val(a,'announcements','start')))} – ${esc(dayOnly(val(a,'announcements','end')))}<div><span class="status ${v==='berlaku'?'green':v==='terjadwal'?'yellow':'red'}">${v}</span></div></td>
@@ -1411,6 +1412,33 @@ function editAnn(id){ if(!requireMaster()) return; const a=state.data.announceme
 async function annPublish(id,on){
   if(!requireMaster()) return;
   await updateRow('announcements',id,{[needCol('announcements','published')]:on}); toast(on?'Pengumuman diterbitkan':'Pengumuman disembunyikan','success');
+}
+
+/* Hapus permanen (beda dari "Sembunyikan"). Perlindungan utama tetap RLS (master_admin_manage_announcements);
+   pemeriksaan isMaster() di sini hanya lapisan antarmuka. Berhasil hanya bila Supabase mengembalikan baris yang terhapus. */
+const annDeleting=new Set();
+async function annDelete(id,btn){
+  if(!requireMaster()) return;
+  const key=String(id);
+  if(annDeleting.has(key)) return;                       // cegah klik berulang
+  const a=state.data.announcements.find(x=>String(x.id)===key);
+  if(!a){ toast('Pengumuman tidak ditemukan di daftar. Muat ulang data terlebih dahulu.','error'); return; }
+  const title=String(val(a,'announcements','title')||'(tanpa judul)');
+  if(!confirm(`Hapus permanen pengumuman "${title}"?\n\nTindakan ini tidak dapat dibatalkan. Jika hanya ingin menyembunyikan dari situs publik, gunakan tombol Sembunyikan.`)) return;
+  annDeleting.add(key); if(btn) btn.disabled=true;
+  try{
+    if(!await ensureSession()) throw new Error('Sesi berakhir. Silakan masuk kembali.');
+    const {data,error}=await sb.from(TABLES.announcements).delete().eq('id',id).select();
+    if(error) throw wrap(error);
+    if(!data||!data.length) throw new Error('Pengumuman TIDAK terhapus: tidak ada baris yang dihapus. RLS menolak akun ini atau data sudah tidak ada.');
+    state.data.announcements=state.data.announcements.filter(x=>String(x.id)!==key);
+    renderCurrentPage();                                  // daftar & jumlah langsung diperbarui
+    toast(`Pengumuman "${title}" dihapus permanen`,'success');
+    await loadAll();                                      // sinkron ulang dengan database
+  }catch(e){
+    console.error(e); if(e.kind==='session') sessionExpired();
+    toast(e.message||'Gagal menghapus pengumuman','error');
+  }finally{ annDeleting.delete(key); if(btn&&btn.isConnected) btn.disabled=false; }
 }
 
 /* ---------- CUACA (hanya pemantauan cache; pengambilan data oleh Edge Function ngebel-weather) ---------- */
@@ -1792,6 +1820,7 @@ document.addEventListener('click',async event=>{
       case 'new-ann': newAnn(); break;
       case 'edit-ann': editAnn(id); break;
       case 'ann-publish': await annPublish(id,value==='true'); break;
+      case 'ann-delete': await annDelete(id,action); break;
       case 'set-admin': await setAdminRole(id,value); break;
       case 'add-admin': { const uid=$('new-admin-user')?.value; if(!uid) return toast('Pilih pengguna terlebih dahulu','error'); await setAdminRole(uid,'admin'); break; }
       case 'public-check': await publicCheck(); break;
