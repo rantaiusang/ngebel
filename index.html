@@ -121,36 +121,41 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 @media(min-width:901px){.dcard{flex-basis:calc((100% - 2.4rem)/3);aspect-ratio:5/6}}
 @media(max-width:900px){.dc-vp{margin-inline:-1rem;padding-inline:1rem;scroll-padding-inline:1rem;border-radius:0}}
 @media(max-width:760px){.evs-ctl.dc-ctl{display:none}}
-/* sponsor vvip: carousel geser (maks 4 kartu per tampilan di desktop) */
-.vv{position:relative}
-.vv-vp{display:flex;gap:1.2rem;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:var(--r)}
-.vv-vp::-webkit-scrollbar{display:none}
-.vv-vp:focus-visible{outline:2px solid var(--pr);outline-offset:4px}
-.vcard{box-sizing:border-box;position:relative;flex:0 0 78%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;background:var(--sf);border:1px solid rgba(233,199,121,.35);border-radius:var(--r);overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
-.vcard:hover{transform:translateY(-4px);border-color:rgba(233,199,121,.7);box-shadow:0 22px 50px rgba(0,0,0,.35)}
-.vph{position:relative;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(135deg,var(--sf2),var(--bg2))}
-.vph img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
-.vcard:hover .vph img{transform:scale(1.06)}
-.vtag{position:absolute;top:.7rem;left:.7rem;z-index:2;background:rgba(7,26,34,.8);backdrop-filter:blur(8px);border:1px solid rgba(233,199,121,.5);border-radius:999px;padding:.28rem .75rem;font:700 .66rem var(--fd);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.vb{display:flex;flex-direction:column;gap:.35rem;padding:1.1rem 1.2rem 1.3rem;flex:1}
-.vb .pill{margin:0}
-.vb h3{font:800 1.15rem/1.25 var(--fd);margin:0}
-.vloc{display:flex;gap:.4rem;align-items:flex-start;margin:0;color:var(--mu);font-size:.85rem}
+/* slot iklan VIP: kartu usaha dengan carousel foto (geser jari / tombol panah), maks 20 foto total */
+.vs-grid{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.vs-card{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--sf);border:1px solid rgba(233,199,121,.35);border-radius:var(--r);overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
+.vs-card:hover{transform:translateY(-4px);border-color:rgba(233,199,121,.7);box-shadow:0 22px 50px rgba(0,0,0,.35)}
+.vs-ph{position:relative;background:linear-gradient(135deg,var(--sf2),var(--bg2))}
+.vs-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.vs-track::-webkit-scrollbar{display:none}
+.vs-track:focus-visible{outline:2px solid var(--pr);outline-offset:-2px}
+.vs-sl{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;aspect-ratio:4/3;overflow:hidden}
+.vs-sl img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
+.vs-tag{position:absolute;top:.7rem;left:.7rem;z-index:2;background:rgba(7,26,34,.8);border:1px solid rgba(233,199,121,.5);border-radius:999px;padding:.28rem .75rem;font:700 .66rem var(--fd);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.vs-count{position:absolute;top:.7rem;right:.7rem;z-index:2;background:rgba(7,26,34,.8);border:1px solid var(--bd);border-radius:999px;padding:.28rem .7rem;font:700 .72rem var(--fd);color:var(--tx)}
+.vs-nav{position:absolute;top:50%;z-index:2;width:38px;height:38px;margin-top:-19px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--bd);background:rgba(7,26,34,.72);color:var(--tx);cursor:pointer;transition:opacity .2s,background .2s}
+.vs-nav:hover{background:rgba(7,26,34,.92)}
+.vs-nav:disabled{opacity:0;pointer-events:none}
+.vs-nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vs-prev{left:.6rem}.vs-next{right:.6rem}
+.vs-dots{position:absolute;left:0;right:0;bottom:.6rem;z-index:2;display:flex;justify-content:center;gap:.35rem;pointer-events:none}
+.vs-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:.25s}
+.vs-dots i.on{background:var(--pr);width:20px;border-radius:7px}
+.vs-b{display:flex;flex-direction:column;gap:.35rem;padding:1.1rem 1.2rem 1.25rem;flex:1}
+.vs-b .pill{margin:0}
+.vs-b h3{font:800 1.15rem/1.25 var(--fd);margin:0}
+.vloc{display:flex;gap:.4rem;align-items:flex-start;margin:0;color:var(--mu);font-size:.88rem}
 .vloc svg{width:15px;height:15px;flex:none;margin-top:.2rem;stroke:var(--pr);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vloc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vdesc{margin:0;color:#c3d4d8;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.vgo{margin-top:auto;align-self:flex-start;min-height:42px;padding:0 1.3rem;font-size:.9rem}
-.vgo::after{content:"";position:absolute;inset:0} /* seluruh kartu dapat diketuk lewat satu tautan */
-.vcard .vgo:hover{transform:none}
-.vv-ctl[hidden]{display:none}
+.vs-act{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:auto;padding-top:.8rem}
+.vs-act .btn{min-height:42px;padding:0 1.15rem;font-size:.88rem;flex:1 1 auto}
+.vs-act .btn svg{width:17px;height:17px;fill:currentColor}
 .vv-more{display:flex;justify-content:center;margin-top:1.6rem}
-.vv-state{display:grid;place-items:center;text-align:center;padding:2.4rem 1.2rem;min-height:230px;border-radius:28px;border:1px solid var(--bd);background:radial-gradient(circle at 20% 20%,rgba(233,199,121,.12),transparent 55%),var(--sf)}
+.vv-state{display:grid;place-items:center;text-align:center;padding:2.4rem 1.2rem;min-height:170px;border-radius:28px;border:1px solid var(--bd);background:radial-gradient(circle at 20% 20%,rgba(233,199,121,.12),transparent 55%),var(--sf)}
 .vv-state b{font:800 1.4rem var(--fd);display:block;margin-bottom:.4rem}
 .vv-state p{color:var(--mu);margin:0 0 1.2rem;max-width:460px}
 .vv-state.vv-err{border-color:rgba(248,113,113,.4)}
-@media(min-width:561px){.vcard{flex-basis:calc((100% - 1.2rem)/2)}}
-@media(min-width:901px){.vcard{flex-basis:calc((100% - 3.6rem)/4)}}
-@media(max-width:900px){.vv-vp{margin-inline:-1rem;padding-inline:1rem;scroll-padding-inline:1rem;border-radius:0}}
+@media(hover:none){.vs-nav{width:34px;height:34px;margin-top:-17px}}
 @media(max-width:760px){.vv .evs-ctl{display:none}}
 .cat{padding:1.5rem;display:flex;flex-direction:column;gap:.5rem}
 .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(33,198,183,.12);border:1px solid rgba(33,198,183,.3);color:var(--pr);margin-bottom:.4rem}
@@ -500,17 +505,11 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   </div>
 </section>
 
-<section class="sec" id="vvip" aria-label="Sponsor VVIP">
+<section class="sec" id="slot-vip" aria-label="Slot Iklan VIP">
   <div class="w">
-    <div class="head rv"><div><span class="kick">Sponsor VVIP</span><h2>Sponsor VVIP</h2><p class="desc">Usaha lokal terverifikasi pilihan yang mendukung ekosistem wisata NGEBEL.</p></div><a class="more" href="pasang-iklan.html">Pasang iklan Anda &rarr;</a></div>
-    <div class="vv" id="vvipBox" aria-live="polite"><div class="vv-state"><div><b>Memuat Sponsor VVIP…</b></div></div></div>
-  </div>
-</section>
-
-<section class="sec" id="sponsor" aria-label="Sponsor">
-  <div class="w">
-    <div class="head rv"><div><span class="kick">Sponsor</span><h2>Promosi Pilihan di Ngebel</h2><p class="desc">Usaha lokal terverifikasi yang mendukung ekosistem wisata NGEBEL.</p></div><a class="more" href="pasang-iklan.html">Pasang iklan Anda &rarr;</a></div>
-    <div class="spons rv" id="sponsBox" aria-live="polite"><div class="empty"><div><b>Memuat sponsor…</b></div></div></div>
+    <div class="head rv"><div><span class="kick">Mitra VIP</span><h2>Slot Iklan VIP</h2></div></div>
+    <div id="vipSlotBox" aria-live="polite"><div class="vv-state"><div><b>Memuat Slot Iklan VIP…</b></div></div></div>
+    <div class="vv-more"><a class="btn btn-o" href="promosi.html">Lihat Promosi Lain &rarr;</a></div>
   </div>
 </section>
 
@@ -589,25 +588,6 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     upd();
   })();
 
-  /* ---- Sponsor: RPC get_active_ads (hanya iklan active + periode berlaku + usaha published) ---- */
-  var box=document.getElementById('sponsBox');
-  function emptyState(){box.innerHTML='<div class="empty"><div><b>Ruang sponsor tersedia</b><p>Promosikan usaha Anda di halaman utama NGEBEL dan jangkau pengunjung Telaga Ngebel.</p><a class="btn btn-p" href="pasang-iklan.html">Pasang Iklan</a></div></div>'}
-  function track(id,t){try{NGEBEL.sb().rpc('track_ad_event',{p_campaign:id,p_type:t}).then(function(){},function(){})}catch(e){}}
-  function slider(ads){
-    var seen={},cur=0,timer;
-    box.innerHTML='<span class="tag">Sponsor</span>'+ads.map(function(a,i){
-      var u=NGEBEL.safeUrl(a.target_url),h=u||('bisnis-detail.html?slug='+encodeURIComponent(a.business_slug));
-      return '<a class="slide'+(i?'':' on')+'" data-id="'+esc(a.campaign_id)+'" href="'+esc(h)+'"'+(u?' target="_blank" rel="noopener sponsored"':'')+'><img src="'+esc(NGEBEL.safeUrl(a.image_url))+'" alt="'+esc(a.title)+'"'+(i?' loading="lazy"':'')+'><div class="cap"><b>'+esc(a.title)+'</b><span>'+esc(a.tagline||a.business_name)+'</span></div></a>';
-    }).join('')+(ads.length>1?'<div class="dots">'+ads.map(function(_,i){return '<button type="button" aria-label="Sponsor '+(i+1)+'"'+(i?'':' class="on"')+'></button>'}).join('')+'</div>':'');
-    var S=box.querySelectorAll('.slide'),B=box.querySelectorAll('.dots button');
-    function show(n){S[cur].classList.remove('on');B[cur]&&B[cur].classList.remove('on');cur=n;S[cur].classList.add('on');B[cur]&&B[cur].classList.add('on');imp()}
-    function imp(){var id=S[cur].getAttribute('data-id');if(!seen[id]){seen[id]=1;track(id,'impression')}}
-    function run(){clearInterval(timer);if(S.length>1)timer=setInterval(function(){show((cur+1)%S.length)},6000)}
-    S.forEach(function(s){s.addEventListener('click',function(){track(s.getAttribute('data-id'),'click')})});
-    B.forEach(function(b,i){b.addEventListener('click',function(){show(i);run()})});
-    box.addEventListener('mouseenter',function(){clearInterval(timer)});box.addEventListener('mouseleave',run);
-    imp();run();
-  }
   /* ---- Direktori: business_profiles status published (kebijakan baca publik sudah ada) ---- */
   function bizCard(b){
     var img=NGEBEL.safeUrl(b.image_url);
@@ -620,65 +600,99 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
       .then(function(r){el.innerHTML=(!r.error&&r.data&&r.data.length)?r.data.map(bizCard).join(''):e},function(){el.innerHTML=e});
     }catch(x){el.innerHTML=e}
   }
-  /* ---- Sponsor VVIP: RPC get_active_vvip_sponsors() ----
-     Sumber tunggal: sponsor yang dipilih Master Admin (ad_vvip_sponsors). Syarat tayang (aktif, periode,
-     usaha published + terverifikasi) ditegakkan oleh RPC di database. Tidak memakai kampanye iklan biasa,
-     paket, atau daftar usaha terverifikasi, dan tidak ada data cadangan. */
-  var vbox=document.getElementById('vvipBox');
-  var VV_PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-  var VV_L='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',VV_R='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  function vvEmpty(){vbox.innerHTML='<div class="vv-state"><div><b>Ruang Sponsor VVIP Tersedia</b><p>Promosikan usaha Anda di halaman utama NGEBEL</p><a class="btn btn-p" href="pasang-iklan.html">Pasang Iklan</a></div></div>'}
-  function vvErr(e){
-    try{console.error('[Sponsor VVIP]',e)}catch(x){}
-    vbox.innerHTML='<div class="vv-state vv-err"><div><b>Sponsor VVIP belum dapat dimuat</b><p>Bagian lain halaman tetap berfungsi. Silakan coba lagi.</p><button type="button" class="btn btn-o" id="vvRetry">Coba lagi</button></div></div>';
-    var r=document.getElementById('vvRetry');if(r)r.addEventListener('click',vvLoad);
+  /* ---- Slot Iklan VIP: RPC get_active_vip_slots() ----
+     Sumber tunggal: hak VIP mitra dari Manajemen VIP (tabel business_vip + business_vip_photos).
+     Syarat tayang (is_active, periode, usaha published) ditegakkan oleh RPC di database; filter di sini
+     hanya pengaman tambahan. Tidak memakai Sponsor VVIP, ad_packages, ad_campaigns, atau daftar usaha
+     terverifikasi, dan tidak ada data cadangan/dummy. SQL: supabase/vip/03-USULAN-slot-vip-publik.sql */
+  var vbox=document.getElementById('vipSlotBox'),VS_MAX=20;
+  var VS_PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+  var VS_L='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',VS_R='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  var VS_WA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a15 15 0 0 1-1.73-.64c-3.04-1.31-5.02-4.37-5.17-4.57-.15-.2-1.24-1.65-1.24-3.15s.78-2.23 1.06-2.54c.28-.3.6-.38.8-.38l.58.01c.19 0 .44-.07.68.52.25.6.85 2.07.93 2.22.07.15.12.33.02.52-.1.2-.15.32-.3.5l-.45.52c-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.07.12.07.72-.18 1.42z"/></svg>';
+  function vsEmpty(){vbox.innerHTML='<div class="vv-state"><div><b>Slot Iklan Tersedia</b></div></div>'}
+  function vsErr(e){
+    try{console.error('[Slot Iklan VIP]',e)}catch(x){}
+    vbox.innerHTML='<div class="vv-state vv-err"><div><b>Slot Iklan VIP belum dapat dimuat</b><p>Bagian lain halaman tetap berfungsi. Silakan coba lagi.</p><button type="button" class="btn btn-o" id="vsRetry">Coba lagi</button></div></div>';
+    var r=document.getElementById('vsRetry');if(r)r.addEventListener('click',vsLoad);
   }
-  function vvShort(t,n){t=String(t==null?'':t).replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t}
-  function vvCard(b){
-    var img=NGEBEL.safeUrl(b.image_url),cat=(NGEBEL.categories||{})[b.category]||b.category||'',nm=b.business_name;
-    return '<article class="vcard"><div class="vph"><span class="vtag">Sponsor VVIP</span>'+(img?'<img src="'+esc(img)+'" alt="'+esc(nm)+'" loading="lazy" decoding="async" draggable="false" onerror="this.style.display=\'none\'">':'')+'</div>'+
-      '<div class="vb">'+(cat?'<span class="pill">'+esc(cat)+'</span>':'')+'<h3>'+esc(nm)+'</h3>'+
-      (b.address?'<p class="vloc">'+VV_PIN+'<span>'+esc(b.address)+'</span></p>':'')+
-      (b.description?'<p class="vdesc">'+esc(vvShort(b.description,140))+'</p>':'')+
-      '<a class="btn btn-p vgo" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'" aria-label="Lihat detail '+esc(nm)+'">Lihat Detail</a></div></article>';
+  function vsToday(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'})}
+  /* Pengaman tambahan (RPC tetap penegak utama): nonaktif / di luar periode / bukan published tidak ditampilkan. */
+  function vsEligible(r,t){
+    if(!r||!r.business_name||!r.slug||r.is_active===false)return false;
+    if(r.status!=null&&r.status!=='published')return false;
+    var s=r.starts_on?String(r.starts_on).slice(0,10):'',e=r.ends_on?String(r.ends_on).slice(0,10):'';
+    return !((s&&s>t)||(e&&e<t));
   }
-  function vvRender(list){
-    vbox.innerHTML='<div class="vv-vp" id="vvGrid" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Sponsor VVIP. Geser atau gunakan tombol panah untuk melihat sponsor lainnya.">'+list.map(vvCard).join('')+'</div>'+
-      '<div class="evs-ctl vv-ctl" id="vvCtl" hidden><button type="button" class="evs-b" id="vvPrev" aria-label="Sponsor sebelumnya">'+VV_L+'</button><button type="button" class="evs-b" id="vvNext" aria-label="Sponsor berikutnya">'+VV_R+'</button></div>'+
-      '<div class="vv-more"><a class="btn btn-o" href="sponsor.html">Sponsor Lainnya &rarr;</a></div>';
-    var vg=document.getElementById('vvGrid'),pv=document.getElementById('vvPrev'),nx=document.getElementById('vvNext'),ctl=document.getElementById('vvCtl'),raf=0;
-    function rm(){return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}
-    function upd(){raf=0;var max=vg.scrollWidth-vg.clientWidth;ctl.hidden=max<=2;pv.disabled=vg.scrollLeft<=2;nx.disabled=vg.scrollLeft>=max-2}
-    function sched(){if(!raf)raf=requestAnimationFrame(upd)}
-    function step(d){var c=vg.querySelector('.vcard');if(!c)return;var gap=parseFloat(getComputedStyle(vg).columnGap)||0;vg.scrollBy({left:d*(c.offsetWidth+gap),behavior:rm()?'auto':'smooth'})}
-    pv.addEventListener('click',function(){step(-1)});nx.addEventListener('click',function(){step(1)});
-    vg.addEventListener('scroll',sched,{passive:true});window.addEventListener('resize',sched);upd();
+  /* Nomor WhatsApp dari data mitra: hanya digit; awalan 0 -> 62; valid 8-15 digit, selain itu tidak ada tombol. */
+  function vsWa(raw){var d=String(raw==null?'':raw).replace(/\D+/g,'');if(!d)return'';if(d.charAt(0)==='0')d='62'+d.slice(1);return(d.length>=8&&d.length<=15)?d:''}
+  /* Rencana tayang: urut sesuai pengelolaan Master Admin (sort_order, lalu urutan RPC); foto dari data tersimpan
+     (photos[] atau image_url), tanpa duplikat (di satu usaha maupun antar usaha); total foto dibatasi VS_MAX. */
+  function vsPlan(rows,max){
+    var t=vsToday(),seen={},left=max,out=[];
+    var list=rows.map(function(r,i){return{r:r,i:i}}).filter(function(x){return vsEligible(x.r,t)});
+    list.sort(function(a,b){var x=Number(a.r.sort_order),y=Number(b.r.sort_order);x=(a.r.sort_order==null||!isFinite(x))?Infinity:x;y=(b.r.sort_order==null||!isFinite(y))?Infinity:y;return x===y?a.i-b.i:(x<y?-1:1)});
+    for(var k=0;k<list.length&&left>0;k++){
+      var r=list[k].r,src=Array.isArray(r.photos)?r.photos:(r.image_url?[r.image_url]:[]),ph=[];
+      src.forEach(function(u){u=NGEBEL.safeUrl(typeof u==='string'?u.trim():'');if(u&&!seen[u]){seen[u]=1;ph.push(u)}});
+      if(!ph.length)continue;                 // tanpa foto tersimpan: tidak ditampilkan (tidak ada gambar pengganti)
+      ph=ph.slice(0,left);left-=ph.length;
+      out.push({name:r.business_name,slug:r.slug,category:r.category,address:r.address,whatsapp:r.whatsapp,photos:ph});
+    }
+    return out;
   }
-  function vvLoad(){
-    vbox.innerHTML='<div class="vv-state"><div><b>Memuat Sponsor VVIP…</b></div></div>';
+  function vsCard(b,ci){
+    var n=b.photos.length,wa=vsWa(b.whatsapp),cat=(NGEBEL.categories||{})[b.category]||b.category||'';
+    var slides=b.photos.map(function(u,k){
+      return '<div class="vs-sl" role="group" aria-roledescription="slide" aria-label="Foto '+(k+1)+' dari '+n+'"><img src="'+esc(u)+'" alt="'+esc(b.name)+(n>1?' - foto '+(k+1):'')+'"'+(ci===0&&k===0?'':' loading="lazy"')+' decoding="async" draggable="false" onerror="this.style.display=\'none\'"></div>';
+    }).join('');
+    var ctl=n>1?'<button type="button" class="vs-nav vs-prev" data-vs="-1" aria-label="Foto sebelumnya" disabled>'+VS_L+'</button><button type="button" class="vs-nav vs-next" data-vs="1" aria-label="Foto berikutnya">'+VS_R+'</button>'+
+      '<span class="vs-count" aria-live="polite">1 / '+n+'</span><div class="vs-dots" aria-hidden="true">'+b.photos.map(function(_,k){return'<i'+(k?'':' class="on"')+'></i>'}).join('')+'</div>':'';
+    var msg=encodeURIComponent('Halo, saya melihat '+b.name+' di NGEBEL dan ingin bertanya.');
+    return '<article class="vs-card"><div class="vs-ph"><span class="vs-tag">VIP</span><div class="vs-track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Foto '+esc(b.name)+(n>1?'. Geser untuk melihat foto lainnya.':'')+'">'+slides+'</div>'+ctl+'</div>'+
+      '<div class="vs-b">'+(cat?'<span class="pill">'+esc(cat)+'</span>':'')+'<h3>'+esc(b.name)+'</h3>'+
+      (b.address?'<p class="vloc">'+VS_PIN+'<span>'+esc(b.address)+'</span></p>':'')+
+      '<div class="vs-act">'+(wa?'<a class="btn btn-p vs-wa" href="https://wa.me/'+wa+'?text='+msg+'" target="_blank" rel="noopener" aria-label="Hubungi '+esc(b.name)+' lewat WhatsApp">'+VS_WA+'WhatsApp</a>':'')+
+      '<a class="btn btn-o vs-det" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'" aria-label="Lihat detail '+esc(b.name)+'">Lihat Detail</a></div></div></article>';
+  }
+  function vsSync(tr){
+    var card=tr.closest('.vs-card'),n=tr.children.length,w=tr.clientWidth||1,i=Math.max(0,Math.min(n-1,Math.round(tr.scrollLeft/w)));
+    var c=card.querySelector('.vs-count');if(c)c.textContent=(i+1)+' / '+n;
+    card.querySelectorAll('.vs-dots i').forEach(function(d,k){d.classList.toggle('on',k===i)});
+    var p=card.querySelector('.vs-prev'),x=card.querySelector('.vs-next');if(p)p.disabled=i<=0;if(x)x.disabled=i>=n-1;
+  }
+  var vsBound=false;
+  function vsRender(list){
+    vbox.innerHTML='<div class="vs-grid">'+list.map(vsCard).join('')+'</div>';
+    if(vsBound)return;vsBound=true;               // delegasi: satu set listener untuk semua kartu, aman saat render ulang
+    vbox.addEventListener('scroll',function(e){if(e.target.classList&&e.target.classList.contains('vs-track'))vsSync(e.target)},{capture:true,passive:true});
+    vbox.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('[data-vs]');if(!b)return;
+      var tr=b.closest('.vs-card').querySelector('.vs-track'),rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      tr.scrollBy({left:Number(b.getAttribute('data-vs'))*tr.clientWidth,behavior:rm?'auto':'smooth'});
+    });
+  }
+  function vsLoad(){
+    vbox.innerHTML='<div class="vv-state"><div><b>Memuat Slot Iklan VIP…</b></div></div>';
     var q;
-    try{q=NGEBEL.sb().rpc('get_active_vvip_sponsors')}catch(e){return vvErr(e)}
+    try{q=NGEBEL.sb().rpc('get_active_vip_slots')}catch(e){return vsErr(e)}
     q.then(function(r){
-      if(r.error)return vvErr(r.error);
+      if(r.error)return vsErr(r.error);
       var d=Array.isArray(r.data)?r.data:[];
-      if(!d.length)return vvEmpty();
-      /* Bentuk respons tidak sesuai kolom business_profiles: tampilkan galat, jangan disamarkan sebagai "kosong". */
-      if(!d.some(function(x){return x&&x.business_name&&x.slug}))return vvErr(new Error('Respons RPC tidak memuat business_name dan slug. Kolom yang diterima: '+Object.keys(d[0]||{}).join(', ')));
-      /* Pengaman tambahan: buang baris yang jelas tidak memenuhi syarat bila kolomnya dikembalikan RPC. Periode dipercayakan ke RPC. */
-      var list=d.filter(function(x){return x&&x.business_name&&x.slug&&x.is_active!==false&&(x.status==null||x.status==='published')&&x.is_verified!==false});
-      list.sort(function(a,b){var x=Number(a.display_order),y=Number(b.display_order);return(isFinite(x)&&isFinite(y))?x-y:0});
-      list.length?vvRender(list):vvEmpty();
-    },vvErr);
+      if(!d.length)return vsEmpty();
+      /* Bentuk respons tidak sesuai kontrak RPC: tampilkan galat, jangan disamarkan sebagai "kosong". */
+      if(!d.some(function(x){return x&&x.business_name&&x.slug}))return vsErr(new Error('Respons RPC tidak memuat business_name dan slug. Kolom yang diterima: '+Object.keys(d[0]||{}).join(', ')));
+      var plan=vsPlan(d,VS_MAX);
+      plan.length?vsRender(plan):vsEmpty();
+    },vsErr);
   }
   function init(){
-    try{if(!window.supabase||!window.NGEBEL)vvErr(new Error('Supabase SDK atau NGEBEL belum dimuat.'));else vvLoad()}catch(x){vvErr(x)}
-    if(!window.supabase||!window.NGEBEL){emptyState();biz(document.getElementById('stayGrid'),[]);return}
-    NGEBEL.fetchAds('home_featured',null,3).then(function(a){a&&a.length?slider(a):emptyState()}).catch(emptyState);
+    try{if(!window.supabase||!window.NGEBEL)vsErr(new Error('Supabase SDK atau NGEBEL belum dimuat.'));else vsLoad()}catch(x){vsErr(x)}
+    if(!window.supabase||!window.NGEBEL){biz(document.getElementById('stayGrid'),[]);return}
     biz(document.getElementById('stayGrid'),['penginapan']);
   }
   function emptyAll(){}
   document.addEventListener('DOMContentLoaded',function(){
-    try{init()}catch(e){emptyState()}
+    try{init()}catch(e){vsErr(e)}
     var els=document.querySelectorAll('.rv');
     if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});els.forEach(function(e){io.observe(e)})}else els.forEach(function(e){e.classList.add('in')});
   });
