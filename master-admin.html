@@ -623,14 +623,15 @@ async function probeSchema(){
     const r=await fetch(SUPABASE_URL+'/rest/v1/',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,Accept:'application/openapi+json'}});
     if(!r.ok) throw new Error('HTTP '+r.status);
     const j=await r.json(); const defs=j.definitions||j.components?.schemas||{};
-    const probe={},fmt={};
+    const probe={},fmt={},pks={};
     Object.values(TABLES).forEach(t=>{
       const p=defs[t]?.properties; if(!p) return;
       probe[t]=Object.keys(p); fmt[t]={};
+      pks[t]=Object.entries(p).filter(([,d])=>/<pk\/>/.test(d.description||'')).map(([c])=>c); /* PostgREST menandai kolom primary key di deskripsi OpenAPI */
       Object.entries(p).forEach(([c,d])=>{fmt[t][c]=(d.format||'')+' '+(d.type||'');});
     });
-    state.probe=probe; state.probeFmt=fmt; state.probeOk=Object.keys(probe).length>0; state.probeError=state.probeOk?null:'OpenAPI tidak memuat tabel';
-  }catch(e){ state.probe={}; state.probeFmt={}; state.probeOk=false; state.probeError=e.message; }
+    state.probe=probe; state.probeFmt=fmt; state.probePk=pks; state.probeOk=Object.keys(probe).length>0; state.probeError=state.probeOk?null:'OpenAPI tidak memuat tabel';
+  }catch(e){ state.probe={}; state.probeFmt={}; state.probePk={}; state.probeOk=false; state.probeError=e.message; }
   state.colCache={};
 }
 
@@ -891,12 +892,13 @@ function businessRow(b){
   const nextBtn=b.status==='pending'?`<button class="btn btn-success btn-sm" data-action="biz-status" data-id="${esc(b.id)}" data-value="published">Setujui</button>`:
     b.status==='published'?`<button class="btn btn-warning btn-sm" data-action="biz-status" data-id="${esc(b.id)}" data-value="suspended">Tangguhkan</button>`:
     b.status==='suspended'?`<button class="btn btn-success btn-sm" data-action="biz-status" data-id="${esc(b.id)}" data-value="published">Pulihkan</button>`:'';
+  const rejectBtn=b.status==='pending'?` <button class="btn btn-danger btn-sm" data-action="biz-reject" data-id="${esc(b.id)}">Tolak</button>`:'';
   return `<tr><td><strong>${esc(nameOf(b))}</strong><div class="muted small">${esc(b.slug)}</div></td>
   <td>${esc(b.category||'-')}</td><td>${esc(b.address||'-')}</td>
   <td>${esc(val(b,'businesses','phone')||val(b,'businesses','whatsapp')||'-')}</td><td>${statusBadge(b.status)}</td>
   <td>${b.is_verified?'<span class="status green">Terverifikasi</span>':'<span class="status yellow">Belum</span>'}</td>
   <td><button class="btn btn-light btn-sm" data-action="business-detail" data-id="${esc(b.id)}">Detail</button>
-  <button class="btn ${b.is_verified?'btn-warning':'btn-success'} btn-sm" data-action="verify-business" data-id="${esc(b.id)}" data-value="${!b.is_verified}">${b.is_verified?'Cabut Verifikasi':'Verifikasi'}</button> ${nextBtn}</td></tr>`;
+  <button class="btn ${b.is_verified?'btn-warning':'btn-success'} btn-sm" data-action="verify-business" data-id="${esc(b.id)}" data-value="${!b.is_verified}">${b.is_verified?'Cabut Verifikasi':'Verifikasi'}</button> ${nextBtn}${rejectBtn}</td></tr>`;
 }
 function statusOptions(rows,known){
   const s=new Set(known); rows.forEach(r=>r.status&&s.add(r.status));
@@ -919,21 +921,49 @@ async function verifyBusiness(id,value){
   if(col('businesses','verifiedAt')) vals[col('businesses','verifiedAt')]=value?new Date().toISOString():null;
   await updateRow('businesses',id,vals); toast(value?'Mitra terverifikasi':'Verifikasi dicabut','success');
 }
+/* Persetujuan/penolakan mitra HANYA lewat RPC admin_review_business (UPDATE langsung ke status/is_verified ditimpa trigger server).
+   p_business = business_profiles.id (bukan slug, bukan ID tabel lain). Sukses hanya bila hasil dibaca ulang dari database sesuai. */
+const bizReviewing=new Set();
+function rpcErrText(e){ return [e?.code?`[${e.code}]`:'',e?.message||String(e),e?.details?`Detail: ${e.details}`:'',e?.hint?`Petunjuk: ${e.hint}`:''].filter(Boolean).join(' '); }
+async function masterDiag(){
+  try{ const r=await sb.rpc('is_master_admin');
+    if(r.error) return ` | is_master_admin() tidak dapat dipanggil dari klien: ${rpcErrText(r.error)}`;
+    return ` | is_master_admin() = ${r.data} (role di aplikasi: ${state.role||'?'})`;
+  }catch(x){ return ` | is_master_admin() gagal diperiksa: ${x.message}`; }
+}
+async function businessReview(id,approve){
+  const key=String(id);
+  if(bizReviewing.has(key)) return;                       // cegah klik berulang
+  const b=state.data.businesses.find(x=>String(x.id)===key);
+  if(!b) throw new Error('Mitra tidak ditemukan di daftar business_profiles. Muat ulang data terlebih dahulu.');
+  if(b.slug&&String(b.id)===String(b.slug)) throw new Error('ID mitra tidak valid (sama dengan slug).');
+  if(!approve&&!confirm(`Tolak "${nameOf(b)}"? Usaha tidak akan tampil di situs publik.`)) return;
+  bizReviewing.add(key);
+  try{
+    if(!await ensureSession()) throw new Error('Sesi berakhir. Silakan masuk kembali.');
+    const {data,error}=await sb.rpc('admin_review_business',{p_business:b.id,p_approve:approve});
+    if(error){
+      console.error('admin_review_business',error);
+      const x=new Error('RPC admin_review_business gagal: '+rpcErrText(error)+await masterDiag());
+      x.kind=classify(error); x.raw=error; throw x;
+    }
+    /* Verifikasi: baca ulang dari business_profiles, jangan percaya respons RPC begitu saja */
+    const {data:chk,error:ce}=await sb.from(TABLES.businesses).select('status,is_verified').eq('id',b.id).maybeSingle();
+    if(ce) throw wrap(ce);
+    if(!chk) throw new Error('RPC berhasil tetapi baris mitra tidak terbaca ulang (RLS atau sudah dihapus).');
+    if(approve&&(chk.status!=='published'||chk.is_verified!==true))
+      throw new Error(`RPC tidak error, tetapi hasil di database belum sesuai: status=${chk.status}, is_verified=${chk.is_verified} (diharapkan published / true).`);
+    if(!approve&&chk.status==='pending'&&b.status==='pending')
+      throw new Error(`RPC tidak error, tetapi status mitra masih ${chk.status}. Penolakan tidak tercatat.`);
+    await loadAll();
+    toast(approve?`Mitra "${nameOf(b)}" disetujui: status=${chk.status}, is_verified=${chk.is_verified}`:`Mitra "${nameOf(b)}" ditolak: status=${chk.status}, is_verified=${chk.is_verified}`,'success');
+  }finally{ bizReviewing.delete(key); }
+}
 async function setBusinessStatus(id,status){
   const b=state.data.businesses.find(x=>x.id===id); if(!b) return;
+  if(status==='published' && b.status==='pending'){ await businessReview(id,true); return; }
   if(status==='suspended' && !confirm(`Tangguhkan "${nameOf(b)}"? Usaha dan iklannya akan hilang dari situs publik.`)) return;
-  /* Persetujuan (pending -> published) sekaligus memverifikasi mitra. Pulihkan/Tangguhkan tidak mengubah verifikasi. */
-  const approving=(status==='published' && b.status==='pending');
-  const vals={status};
-  if(approving){ vals.is_verified=true; if(col('businesses','verifiedAt')) vals[col('businesses','verifiedAt')]=new Date().toISOString(); }
-  await updateRow('businesses',id,vals);
-  if(approving){
-    /* Baca ulang dari database (bukan dari respons UPDATE) sebelum menyatakan sukses */
-    const {data:chk,error:ce}=await sb.from(TABLES.businesses).select('status,is_verified').eq('id',id).maybeSingle();
-    if(ce) throw wrap(ce);
-    if(!chk||chk.status!=='published'||chk.is_verified!==true) throw new Error('Persetujuan TIDAK tersimpan di database (status='+(chk?chk.status:'?')+', is_verified='+(chk?chk.is_verified:'?')+').');
-    toast('Mitra disetujui, dipublikasikan, dan terverifikasi','success'); return;
-  }
+  await updateRow('businesses',id,{status});
   toast('Status mitra diubah menjadi '+status,'success');
 }
 function businessDetail(id){
@@ -972,6 +1002,11 @@ function businessDetail(id){
         }
       }
       if(values.status==='suspended'&&b.status!=='suspended'&&!confirm('Tangguhkan usaha ini? Usaha dan iklannya hilang dari situs publik.')) return;
+      if(b.status==='pending'&&values.status==='published'){      // persetujuan tidak boleh lewat UPDATE langsung
+        delete values.status; delete values.is_verified; delete values[col('businesses','verifiedAt')];
+        if(Object.keys(values).length) await updateRow('businesses',id,values);
+        await businessReview(id,true); closeModal(); return;
+      }
       await updateRow('businesses',id,values); closeModal(); toast('Data mitra disimpan','success');
     });
 }
@@ -1295,11 +1330,21 @@ function requireMaster(){ if(!isMaster()){ toast('Hanya Master Admin yang dapat 
 /* ---------- AGENDA (ngebel_events; index.html membaca status = 'published') ---------- */
 const EVENT_STATUS=['draft','published','archived'];
 function eventStart(e){ return val(e,'events','start'); }
+/* Primary key tabel: dibaca dari skema aktif (OpenAPI). Bila tidak terbaca, 'id' dipakai HANYA jika kolom itu memang ada pada baris. */
+function pkCol(key,row){
+  const t=TABLES[key], d=state.probePk?.[t]||[];
+  if(d.length===1) return d[0];
+  if(d.length>1) throw new Error(`Tabel ${t} memakai primary key gabungan (${d.join(', ')}); penghapusan dari panel ini tidak didukung.`);
+  if(row&&Object.prototype.hasOwnProperty.call(row,'id')) return 'id';
+  throw new Error(`Primary key tabel ${t} tidak dapat dipastikan (skema tidak terbaca dan kolom id tidak ada). Penghapusan dibatalkan.`);
+}
+function evKey(e){ try{ return e[pkCol('events',e)]; }catch(_){ return e.id; } }
 function eventRow(e){
   const stC=col('events','status')||'status', st=e[stC], M=isMaster();
   const acts=!M?masterOnly:`<button class="btn btn-light btn-sm" data-action="edit-event" data-id="${esc(e.id)}">Edit</button>
     ${st!=='published'?`<button class="btn btn-success btn-sm" data-action="event-status" data-id="${esc(e.id)}" data-value="published">Publikasikan</button>`:`<button class="btn btn-warning btn-sm" data-action="event-status" data-id="${esc(e.id)}" data-value="draft">Sembunyikan</button>`}
-    ${st!=='archived'?`<button class="btn btn-danger btn-sm" data-action="event-status" data-id="${esc(e.id)}" data-value="archived">Arsipkan</button>`:''}`;
+    ${st!=='archived'?`<button class="btn btn-danger btn-sm" data-action="event-status" data-id="${esc(e.id)}" data-value="archived">Arsipkan</button>`:''}
+    <button class="btn btn-danger btn-sm" data-action="event-delete" data-id="${esc(evKey(e))}">Hapus</button>`;
   return `<tr><td><strong>${esc(val(e,'events','title')||'(tanpa judul)')}</strong><div class="muted small">${esc(val(e,'events','loc')||'')}</div></td>
   <td>${esc(date(eventStart(e)))}${val(e,'events','end')?`<div class="muted small">s/d ${esc(date(val(e,'events','end')))}</div>`:''}</td>
   <td>${statusBadge(st)}</td><td>${acts}</td></tr>`;
@@ -1346,6 +1391,34 @@ async function eventStatus(id,status){
   if(status==='published'&&!eventStart(e)) throw new Error('Agenda tanpa waktu mulai tidak dapat dipublikasikan. Edit dulu.');
   if(status==='archived'&&!confirm('Arsipkan agenda ini? Agenda hilang dari situs publik.')) return;
   await updateRow('events',id,{[needCol('events','status')]:status}); toast('Status agenda: '+status,'success');
+}
+
+/* Hapus permanen agenda. RLS "Admins can manage events" tetap pengaman utama; isMaster() hanya lapisan antarmuka.
+   Sukses hanya bila Supabase mengembalikan baris yang terhapus. */
+const eventDeleting=new Set();
+async function eventDelete(id,btn){
+  if(!requireMaster()) return;
+  const key=String(id);
+  if(eventDeleting.has(key)) return;                     // cegah klik berulang
+  eventDeleting.add(key); if(btn) btn.disabled=true;
+  try{
+    const pk=pkCol('events',state.data.events[0]);        // melempar galat jelas bila PK tak pasti / gabungan
+    const e0=state.data.events.find(x=>String(x[pk])===key);
+    if(!e0) throw new Error('Agenda tidak ditemukan di daftar. Muat ulang data terlebih dahulu.');
+    const title=String(val(e0,'events','title')||'(tanpa judul)');
+    if(!confirm(`Hapus permanen agenda "${title}"?\n\nTindakan ini tidak dapat dibatalkan. Untuk menyembunyikan dari situs publik, gunakan Sembunyikan atau Arsipkan.`)) return;
+    if(!await ensureSession()) throw new Error('Sesi berakhir. Silakan masuk kembali.');
+    const {data,error}=await sb.from(TABLES.events).delete().eq(pk,e0[pk]).select();
+    if(error) throw wrap(error);
+    if(!data||!data.length) throw new Error('Agenda TIDAK terhapus: tidak ada baris yang dihapus. RLS menolak akun ini atau data sudah tidak ada.');
+    state.data.events=state.data.events.filter(x=>String(x[pk])!==key);
+    renderCurrentPage();                                  // daftar & jumlah langsung diperbarui
+    toast(`Agenda "${title}" dihapus permanen`,'success');
+    await loadAll();                                      // sinkron ulang dengan database
+  }catch(err){
+    console.error(err); if(err.kind==='session') sessionExpired();
+    toast(err.message||'Gagal menghapus agenda','error');
+  }finally{ eventDeleting.delete(key); if(btn&&btn.isConnected) btn.disabled=false; }
 }
 
 /* ---------- PENGUMUMAN (ngebel_announcements; index.html membaca is_published = true) ---------- */
@@ -1801,6 +1874,7 @@ document.addEventListener('click',async event=>{
       case 'business-detail': businessDetail(id); break;
       case 'verify-business': await verifyBusiness(id,value==='true'); break;
       case 'biz-status': await setBusinessStatus(id,value); break;
+      case 'biz-reject': await businessReview(id,false); break;
       case 'campaign-detail': campaignDetail(id); break;
       case 'camp-approve': await campaignReview(id,true); break;
       case 'camp-reject': await campaignReview(id,false); break;
@@ -1817,6 +1891,7 @@ document.addEventListener('click',async event=>{
       case 'new-event': newEvent(); break;
       case 'edit-event': editEvent(id); break;
       case 'event-status': await eventStatus(id,value); break;
+      case 'event-delete': await eventDelete(id,action); break;
       case 'new-ann': newAnn(); break;
       case 'edit-ann': editAnn(id); break;
       case 'ann-publish': await annPublish(id,value==='true'); break;
