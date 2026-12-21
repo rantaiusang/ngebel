@@ -322,6 +322,24 @@ textarea.field{min-height:90px;resize:vertical}
 .connection.load i{animation:connpulse 1s ease-in-out infinite}
 @keyframes connpulse{50%{opacity:.25}}
 .icon-btn:disabled,.btn:disabled{opacity:.55;cursor:not-allowed}
+/* ---- Manajemen VIP ---- */
+.vip-cell{display:flex;align-items:center;gap:11px;min-width:190px}
+.vip-thumb{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#e8f7f4;flex-shrink:0}
+.vip-thumb.ph{display:grid;place-items:center;color:var(--primary);font:800 17px Outfit}
+.vip-acts{display:flex;gap:6px;flex-wrap:wrap}
+.vip-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.status.gold{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+@media(max-width:760px){
+  .vip-table table{min-width:0}
+  .vip-table thead{display:none}
+  .vip-table tbody,.vip-table tr,.vip-table td{display:block}
+  .vip-table tr{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:6px 4px}
+  .vip-table td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:7px 10px;text-align:right}
+  .vip-table td::before{content:attr(data-label);color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;text-align:left;flex-shrink:0}
+  .vip-table td.vip-main,.vip-table td.vip-actions{display:block;text-align:left}
+  .vip-table td.vip-main::before,.vip-table td.vip-actions::before{content:none}
+  .vip-table td.vip-actions{border-top:1px solid #edf1f4;margin-top:4px;padding-top:10px}
+}
 </style>
 </head>
 
@@ -349,6 +367,7 @@ textarea.field{min-height:90px;resize:vertical}
 
       <div class="nav-heading">Ekosistem</div>
       <button class="nav-btn" data-page="businesses"><span class="nav-icon">▣</span>Data Mitra</button>
+      <button class="nav-btn hidden" id="nav-vip" data-page="vip"><span class="nav-icon">★</span>Manajemen VIP</button>
       <button class="nav-btn" data-page="campaigns"><span class="nav-icon">◈</span>Manajemen Iklan</button>
       <button class="nav-btn" data-page="packages"><span class="nav-icon">▤</span>Paket Iklan</button>
       <button class="nav-btn" data-page="slots"><span class="nav-icon">▥</span>Slot Iklan</button>
@@ -403,6 +422,7 @@ textarea.field{min-height:90px;resize:vertical}
       <div id="global-error" class="error-box hidden"></div>
       <section id="page-dashboard" class="page"></section>
       <section id="page-businesses" class="page hidden"></section>
+      <section id="page-vip" class="page hidden"></section>
       <section id="page-campaigns" class="page hidden"></section>
       <section id="page-packages" class="page hidden"></section>
       <section id="page-slots" class="page hidden"></section>
@@ -462,7 +482,8 @@ const TABLES = {
   slots:'ad_slots', adpayments:'ad_payments', subscriptions:'subscriptions',
   paymentlogs:'payment_logs', users:'ngebelusers', stats:'ad_daily_stats',
   events:'ngebel_events', announcements:'ngebel_announcements',
-  weather:'ngebel_weather_cache', adminroles:'admin_roles'
+  weather:'ngebel_weather_cache', adminroles:'admin_roles',
+  vip:'business_vip'   /* hak VIP mitra; BUKAN ad_packages / ad_vvip_sponsors / ad_campaigns. Skema: supabase/vip/02-USULAN-business_vip.sql */
 };
 /* Tabel inti menentukan status koneksi. Tabel opsional hanya memunculkan peringatan. */
 const CORE = ['businesses','campaigns','packages','slots','adpayments','users','stats','events','announcements','weather'];
@@ -470,7 +491,8 @@ const ORDER = {
   businesses:['created_at',false], campaigns:['created_at',false], packages:['created_at',true],
   slots:['created_at',true], adpayments:['created_at',false], subscriptions:['created_at',false],
   paymentlogs:['created_at',false], users:['created_at',false], stats:['campaign_id',true],
-  events:['created_at',false], announcements:['created_at',false], weather:null, adminroles:null
+  events:['created_at',false], announcements:['created_at',false], weather:null, adminroles:null,
+  vip:['created_at',false]
 };
 /* Kandidat nama kolom per bidang logis. Nama sebenarnya DIDETEKSI dari skema/baris aktif,
    tidak diasumsikan. Daftar agenda/pengumuman sama dengan objek F di index.html. */
@@ -501,7 +523,7 @@ const state = {
 Object.keys(TABLES).forEach(k => { state.data[k] = []; state.errors[k] = null; });
 
 const PAGE_TITLES = {
-  dashboard:'Dashboard', businesses:'Data Mitra', campaigns:'Manajemen Iklan', packages:'Paket Iklan',
+  dashboard:'Dashboard', businesses:'Data Mitra', vip:'Manajemen VIP', campaigns:'Manajemen Iklan', packages:'Paket Iklan',
   slots:'Slot Iklan', adpayments:'Pembayaran Iklan', subscriptions:'Langganan', paymentlogs:'Log Pembayaran',
   events:'Agenda', announcements:'Pengumuman', weather:'Cuaca',
   users:'Manajemen Pengguna', analytics:'Analitik Ekosistem', settings:'Pengaturan'
@@ -671,6 +693,7 @@ function paintRole(){
   $('side-name').textContent=state.user?.email||'Administrator';
   $('side-avatar').textContent=(state.user?.email||'N').charAt(0).toUpperCase();
   $('side-role').textContent=isMaster()?'MASTER ADMIN':'ADMIN';
+  $('nav-vip').classList.toggle('hidden',!isMaster());   // kenyamanan saja; keamanan sebenarnya = RLS business_vip + pengecekan role tiap aksi
 }
 async function boot(){
   try{
@@ -784,7 +807,9 @@ async function loadAll(){
   try{
     if(!await ensureSession()) return;
     if(state.booted && !await recheckRole()) return;
-    await Promise.all([...Object.keys(TABLES).map(readTable),probeSchema()]);
+    /* business_vip hanya dibaca Master Admin (RLS); admin biasa tidak perlu mencoba */
+    if(!isMaster()){ state.errors.vip={kind:'permission',message:'Khusus Master Admin',code:''}; state.data.vip=[]; state.counts.vip=null; }
+    await Promise.all([...Object.keys(TABLES).filter(k=>k!=='vip'||isMaster()).map(readTable),probeSchema()]);
     state.colCache={};
     await loadDashStats();                         // statistik server-side, setelah skema/kolom terbaca
     state.lastLoaded=new Date();
@@ -828,7 +853,7 @@ function showPage(page){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function renderCurrentPage(){
-  const r={dashboard:renderDashboard,businesses:renderBusinesses,campaigns:renderCampaigns,packages:renderPackages,
+  const r={dashboard:renderDashboard,businesses:renderBusinesses,vip:renderVip,campaigns:renderCampaigns,packages:renderPackages,
     slots:renderSlots,adpayments:renderAdPayments,subscriptions:renderSubscriptions,paymentlogs:renderPaymentLogs,
     events:renderEvents,announcements:renderAnnouncements,weather:renderWeather,media:renderMedia,
     users:renderUsers,analytics:renderAnalytics,settings:renderSettings};
@@ -1059,6 +1084,182 @@ function businessDetail(id){
       await updateRow('businesses',id,values); closeModal(); toast('Data mitra disimpan','success');
     });
 }
+
+/* =========================================================
+   10b. MANAJEMEN VIP (tabel business_vip)
+   Terpisah dari: ad_packages (paket iklan), ad_vvip_sponsors (sponsor VVIP), ad_campaigns (kampanye).
+   Pencabutan hanya menghapus baris business_vip; business_profiles, akun pemilik, iklan,
+   pembayaran, dan foto Storage TIDAK disentuh. Penegakan akses = RLS (vip_is_master()).
+========================================================= */
+const VIPF={q:'',status:'',vip:''};
+const vipBusy=new Set();
+const vipOf=bid=>state.data.vip.find(v=>String(v.business_id)===String(bid));
+function vipState(v){
+  if(!v) return {key:'none',label:'Bukan VIP',cls:'gray'};
+  if(!v.is_active) return {key:'inactive',label:'Nonaktif',cls:'yellow'};
+  const t=todayStr();
+  if(v.starts_on&&String(v.starts_on).slice(0,10)>t) return {key:'scheduled',label:'Terjadwal',cls:'blue'};
+  if(v.ends_on&&String(v.ends_on).slice(0,10)<t) return {key:'expired',label:'Berakhir',cls:'red'};
+  return {key:'active',label:'VIP Aktif',cls:'gold'};
+}
+function vipImg(b){
+  const u=String(val(b,'businesses','image')||'');
+  const ini=esc((nameOf(b)||'?').toString().trim().charAt(0).toUpperCase()||'?');
+  if(/^https?:\/\//i.test(u)) return `<img class="vip-thumb" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ini="${ini}">`;
+  return `<div class="vip-thumb ph">${ini}</div>`;
+}
+function vipRow(b){
+  const v=vipOf(b.id), st=vipState(v), M=isMaster();
+  const period=v?`${esc(dayOnly(v.starts_on))} – ${esc(dayOnly(v.ends_on))}`:'-';
+  let acts;
+  if(!M) acts=masterOnly;
+  else if(!v) acts=`<button class="btn btn-primary btn-sm" data-action="vip-grant" data-id="${esc(b.id)}">★ Jadikan VIP</button>`;
+  else acts=(v.is_active
+      ?`<button class="btn btn-warning btn-sm" data-action="vip-toggle" data-id="${esc(v.id)}" data-value="false">Nonaktifkan</button>`
+      :`<button class="btn btn-success btn-sm" data-action="vip-toggle" data-id="${esc(v.id)}" data-value="true">Aktifkan</button>`)
+    +` <button class="btn btn-light btn-sm" data-action="vip-period" data-id="${esc(v.id)}">Atur Periode</button>`
+    +` <button class="btn btn-danger btn-sm" data-action="vip-revoke" data-id="${esc(v.id)}">Cabut VIP</button>`;
+  return `<tr>
+  <td class="vip-main" data-label="Usaha"><div class="vip-cell">${vipImg(b)}<div><strong>${esc(nameOf(b))}</strong><div class="vip-sub">${esc(b.slug||'')}</div></div></div></td>
+  <td data-label="Kategori / Lokasi"><div>${esc(b.category||'-')}</div><div class="vip-sub">${esc(b.address||'-')}</div></td>
+  <td data-label="Status Usaha">${statusBadge(b.status)}</td>
+  <td data-label="Status VIP"><span class="status ${st.cls}">${st.key==='active'?'★ ':''}${esc(st.label)}</span></td>
+  <td data-label="Periode">${period}</td>
+  <td class="vip-actions" data-label="Aksi"><div class="vip-acts">${acts}</div></td></tr>`;
+}
+function vipFiltered(){
+  const q=VIPF.q.toLowerCase().trim();
+  return state.data.businesses.filter(b=>{
+    if(q&&![nameOf(b),b.slug,b.category,b.address].some(x=>String(x||'').toLowerCase().includes(q))) return false;
+    if(VIPF.status&&String(b.status||'').toLowerCase()!==VIPF.status.toLowerCase()) return false;
+    const k=vipState(vipOf(b.id)).key;
+    if(VIPF.vip==='any'&&k==='none') return false;
+    if(VIPF.vip==='active'&&k!=='active') return false;
+    if(VIPF.vip==='inactive'&&k!=='inactive') return false;
+    if(VIPF.vip==='outside'&&k!=='scheduled'&&k!=='expired') return false;
+    if(VIPF.vip==='none'&&k!=='none') return false;
+    return true;
+  });
+}
+function vipPaintTable(){
+  const c=$('vip-table'); if(!c) return;
+  const list=vipFiltered();
+  const tb=c.querySelector('tbody');
+  if(tb) tb.innerHTML=list.map(vipRow).join('')||emptyRow(6,'Tidak ada usaha yang cocok dengan pencarian/filter.');
+  const n=$('vip-count'); if(n) n.textContent=`${list.length} dari ${state.data.businesses.length} usaha`;
+}
+function renderVip(){
+  const root=$('page-vip');
+  const head=pageHead('Manajemen VIP','Pilih usaha dari Data Mitra, lalu berikan, aktifkan, nonaktifkan, atau cabut hak VIP.',refreshBtn);
+  if(!isMaster()){ root.innerHTML=head+`<div class="error-box"><b>Akses ditolak.</b> Manajemen VIP hanya untuk Master Admin.</div>`; return; }
+  if(state.errors.businesses){ root.innerHTML=head+errBlock('businesses','business_profiles (sumber data mitra)'); return; }
+  const e=state.errors.vip;
+  if(e){
+    root.innerHTML=head+errBlock('vip','business_vip')+
+      (e.kind==='missing-table'?`<div class="notice"><b>Sistem hak VIP belum dipasang.</b> Tabel <span class="mono">public.business_vip</span> belum ada di database aktif. Tinjau lalu jalankan <span class="mono">supabase/vip/02-USULAN-business_vip.sql</span> di SQL Editor (setelah audit <span class="mono">01-AUDIT-VIP.sql</span>). Halaman ini tidak mengubah database sendiri.</div>`:'');
+    return;
+  }
+  const rows=state.data.vip;
+  const k=rows.map(v=>vipState(v).key);
+  const total=rows.length, aktif=k.filter(x=>x==='active').length, nonaktif=k.filter(x=>x==='inactive').length, luar=k.filter(x=>x==='scheduled'||x==='expired').length;
+  const orphan=rows.filter(v=>!state.data.businesses.some(b=>String(b.id)===String(v.business_id))).length;
+  root.innerHTML=head+
+    `<div class="grid metrics">
+      ${metric('Total Mitra VIP',total.toLocaleString('id-ID'),'★','Semua entri hak VIP')}
+      ${metric('VIP Aktif',aktif.toLocaleString('id-ID'),'✓','Aktif dan dalam periode')}
+      ${metric('VIP Nonaktif',nonaktif.toLocaleString('id-ID'),'⏸','Dinonaktifkan sementara')}
+      ${metric('Di Luar Periode',luar.toLocaleString('id-ID'),'◷','Terjadwal atau berakhir')}
+    </div>`+
+    panel('Daftar Mitra',`<span id="vip-count"></span>`,
+      `<div class="toolbar"><input class="search" id="vip-search" placeholder="Cari nama usaha, kategori, alamat..." value="${esc(VIPF.q)}">
+        <select class="select" id="vip-status">${statusOptions(state.data.businesses,BIZ_STATUS)}</select>
+        <select class="select" id="vip-filter">
+          <option value="">Semua status VIP</option><option value="any">Sudah VIP</option><option value="active">VIP aktif</option>
+          <option value="inactive">VIP nonaktif</option><option value="outside">Di luar periode</option><option value="none">Bukan VIP</option>
+        </select></div>
+       <div class="vip-table" id="vip-table">${table(['Usaha','Kategori / Lokasi','Status Usaha','Status VIP','Periode','Aksi'],'')}</div>`)+
+    (orphan?`<div class="notice">${orphan} entri VIP merujuk usaha yang tidak terbaca di Data Mitra (mungkin di luar 1000 baris pertama atau sudah dihapus).</div>`:'')+
+    `<div class="notice">Hak VIP disimpan di <b>business_vip</b> (satu entri per usaha), terpisah dari paket iklan, Sponsor VVIP, dan kampanye. <b>Cabut VIP</b> hanya menghapus entri VIP; profil usaha, akun pemilik, iklan, pembayaran, dan foto tidak disentuh. Usaha yang belum berstatus <b>published</b> tidak tampil di situs publik meskipun VIP.</div>`;
+  $('vip-status').value=VIPF.status; $('vip-filter').value=VIPF.vip;
+  $('vip-search').addEventListener('input',ev=>{ VIPF.q=ev.target.value; vipPaintTable(); });
+  $('vip-status').addEventListener('change',ev=>{ VIPF.status=ev.target.value; vipPaintTable(); });
+  $('vip-filter').addEventListener('change',ev=>{ VIPF.vip=ev.target.value; vipPaintTable(); });
+  vipPaintTable();
+}
+function vipGuard(){
+  if(!isMaster()){ toast('Hanya Master Admin yang dapat mengelola hak VIP','error'); return false; }
+  return true;
+}
+async function vipRun(key,fn){            // cegah klik ganda per baris
+  if(vipBusy.has(key)) return; vipBusy.add(key);
+  try{ await fn(); } finally{ vipBusy.delete(key); }
+}
+function vipDates(){
+  const s=formValue('starts_on')||null, e=formValue('ends_on')||null;
+  if(s&&e&&e<s) throw new Error('Tanggal berakhir tidak boleh lebih awal dari tanggal mulai.');
+  return {starts_on:s,ends_on:e};
+}
+const vipPeriodFields=v=>`<div class="form-grid">
+  <div class="form-group"><label>Mulai (opsional)</label><input class="field" type="date" name="starts_on" value="${esc(v&&v.starts_on?dayOnly(v.starts_on):'')}"></div>
+  <div class="form-group"><label>Berakhir (opsional)</label><input class="field" type="date" name="ends_on" value="${esc(v&&v.ends_on?dayOnly(v.ends_on):'')}"></div></div>
+  <p class="muted small" style="margin-top:12px">Kosongkan kedua tanggal untuk VIP tanpa batas waktu.</p>`;
+function vipGrant(bid){
+  if(!vipGuard()) return;
+  const b=state.data.businesses.find(x=>String(x.id)===String(bid));
+  if(!b) throw new Error('Usaha tidak ditemukan di Data Mitra. Muat ulang data.');
+  if(vipOf(b.id)) throw new Error('Usaha ini sudah punya entri VIP. Gunakan Aktifkan/Nonaktifkan.');
+  openModal('Jadikan VIP: '+nameOf(b),
+    `<p class="muted small" style="margin-bottom:12px">Usaha akan mendapat hak VIP berstatus aktif. Atur periode bila perlu.</p>`+vipPeriodFields(null),
+    async()=>{
+      const d=vipDates();
+      if(!confirm(`Jadikan "${nameOf(b)}" sebagai mitra VIP?`)) return;
+      await vipRun('grant:'+b.id,async()=>{
+        if(!await ensureSession()) throw new Error('Sesi berakhir. Silakan masuk kembali.');
+        const {data,error}=await sb.from(TABLES.vip).insert({business_id:b.id,is_active:true,...d}).select();
+        if(error){
+          if(error.code==='23505') throw new Error('Usaha ini sudah memiliki entri VIP (tidak boleh ganda). Muat ulang data.');
+          throw wrap(error);
+        }
+        if(!data||!data.length) throw new Error('Hak VIP TIDAK tersimpan: tidak ada baris yang dibuat (RLS menolak akun ini?).');
+        closeModal(); await loadAll(); toast(`"${nameOf(b)}" kini mitra VIP`,'success');
+      });
+    });
+}
+async function vipToggle(id,active){
+  if(!vipGuard()) return;
+  const v=state.data.vip.find(x=>String(x.id)===String(id)); if(!v) throw new Error('Entri VIP tidak ditemukan. Muat ulang data.');
+  const b=state.data.businesses.find(x=>String(x.id)===String(v.business_id));
+  if(!confirm(active?`Aktifkan VIP untuk "${nameOf(b)||v.business_id}"?`:`Nonaktifkan VIP sementara untuk "${nameOf(b)||v.business_id}"? Hak VIP tetap tersimpan dan dapat diaktifkan lagi.`)) return;
+  await vipRun('toggle:'+id,async()=>{ await updateRow('vip',v.id,{is_active:active}); toast(active?'VIP diaktifkan':'VIP dinonaktifkan sementara','success'); });
+}
+function vipPeriod(id){
+  if(!vipGuard()) return;
+  const v=state.data.vip.find(x=>String(x.id)===String(id)); if(!v) throw new Error('Entri VIP tidak ditemukan. Muat ulang data.');
+  const b=state.data.businesses.find(x=>String(x.id)===String(v.business_id));
+  openModal('Periode VIP: '+(nameOf(b)||''),vipPeriodFields(v),async()=>{
+    const d=vipDates();
+    if(!confirm(`Simpan periode VIP untuk "${nameOf(b)||v.business_id}"?`)) return;
+    await vipRun('period:'+id,async()=>{ await updateRow('vip',v.id,d); closeModal(); toast('Periode VIP disimpan','success'); });
+  });
+}
+async function vipRevoke(id){
+  if(!vipGuard()) return;
+  const v=state.data.vip.find(x=>String(x.id)===String(id)); if(!v) throw new Error('Entri VIP tidak ditemukan. Muat ulang data.');
+  const b=state.data.businesses.find(x=>String(x.id)===String(v.business_id));
+  if(!confirm(`Cabut hak VIP "${nameOf(b)||v.business_id}"?\n\nHanya entri VIP yang dihapus. Profil usaha, akun pemilik, iklan, pembayaran, dan foto TIDAK dihapus.`)) return;
+  await vipRun('revoke:'+id,async()=>{
+    if(!await ensureSession()) throw new Error('Sesi berakhir. Silakan masuk kembali.');
+    const {data,error}=await sb.from(TABLES.vip).delete().eq('id',v.id).select();
+    if(error) throw wrap(error);
+    if(!data||!data.length) throw new Error('Hak VIP TIDAK dicabut: tidak ada baris yang terhapus (RLS menolak akun ini atau entri sudah tidak ada).');
+    await loadAll(); toast('Hak VIP dicabut','success');
+  });
+}
+/* foto usaha gagal dimuat -> tampilkan inisial */
+document.addEventListener('error',ev=>{
+  const t=ev.target; if(!t||t.tagName!=='IMG'||!t.classList.contains('vip-thumb')) return;
+  const d=document.createElement('div'); d.className='vip-thumb ph'; d.textContent=t.dataset.ini||'?'; t.replaceWith(d);
+},true);
 
 /* =========================================================
    11. MANAJEMEN IKLAN (status lewat RPC admin_review_campaign)
@@ -1927,6 +2128,10 @@ document.addEventListener('click',async event=>{
       case 'verify-business': await verifyBusiness(id,value==='true'); break;
       case 'biz-status': await setBusinessStatus(id,value); break;
       case 'biz-reject': await businessReview(id,false); break;
+      case 'vip-grant': vipGrant(id); break;
+      case 'vip-toggle': await vipToggle(id,value==='true'); break;
+      case 'vip-period': vipPeriod(id); break;
+      case 'vip-revoke': await vipRevoke(id); break;
       case 'campaign-detail': campaignDetail(id); break;
       case 'camp-approve': await campaignReview(id,true); break;
       case 'camp-reject': await campaignReview(id,false); break;
