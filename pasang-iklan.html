@@ -35,14 +35,26 @@
 }
 @media (min-width:1181px){.nav-drop>.drop-menu:not(.eco-menu){left:0;right:auto}}
 </style>
-  
+  <style id="foot-fix">
+/* Footer sama dengan index.html */
+.foot{background:#051218;border-top:1px solid rgba(255,255,255,.10);padding:3.5rem 0 2rem;font-family:'DM Sans',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.foot .w{width:min(1180px,calc(100% - 2rem));margin-inline:auto}
+.foot .fg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:2rem}
+.foot a{display:block;color:#9bb1b8;text-decoration:none;padding:.25rem 0;font-size:.95rem}
+.foot a:hover{color:#21c6b7}
+.foot p{color:#9bb1b8;font-size:.93rem;max-width:340px}
+.foot .brand{display:flex;align-items:center;gap:11px;color:#f3f8f8;padding:0}
+.foot .brand-name{font:800 21px 'Outfit',system-ui,sans-serif;letter-spacing:1px}
+.foot .copy{margin-top:2.5rem;padding-top:1.4rem;border-top:1px solid rgba(255,255,255,.10);color:#9bb1b8;font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+@media(max-width:900px){.foot .fg{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.foot .fg{grid-template-columns:1fr}}
+</style>
 </head>
 <body class="ngebel">
   <a href="#main" class="sr-only">Lewati ke konten</a>
   <header class="site-header">
     <div class="container site-header-inner">
       <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
-        <div class="brand-mark">N</div>
         <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
       </a>
       <button class="site-menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
@@ -92,20 +104,12 @@
       <div style="margin-top:1.5rem"><a class="btn btn-primary" href="portal-mitra.html">Mulai di Portal Mitra</a></div>
     </div></section>
   </main>
-  <footer class="site-footer">
-    <div class="container">
-      <div class="sf-grid">
-        <div class="sf-about">
-          <a href="index.html" class="brand"><div class="brand-mark">N</div><div><div class="brand-name">NGEBEL</div></div></a>
-          <p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p>
-        </div>
-        <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
-        <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
-        <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="https://app.ngebel.com">Portal Sistem</a></div>
-      </div>
-      <div class="sf-bottom"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Konten berlabel Promosi adalah iklan berbayar.</span></div>
+  <footer class="foot"><div class="w">
+    <div class="fg">
+      <div><a href="index.html" class="brand"><div class="brand-name">NGEBEL</div></a><p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p></div>
     </div>
-  </footer>
+    <div class="copy"><span>&copy; <span id="year">2026</span> NGEBEL. Seluruh hak cipta dilindungi.</span><span>Telaga Ngebel, Ponorogo, Jawa Timur</span></div>
+  </div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="assets/js/ngebel.js?v=20261219"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
