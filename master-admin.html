@@ -179,6 +179,10 @@ a{color:inherit;text-decoration:none}
 }
 .metric-value{font:800 27px Outfit;margin-top:13px;overflow-wrap:anywhere}
 .metric-foot{font-size:10px;color:var(--muted);margin-top:5px}
+.metric-foot.bad{color:#b91c1c;font-weight:700}
+.metric.clickable{cursor:pointer;transition:border-color .15s,transform .15s}
+.metric.clickable:hover{border-color:var(--primary2);transform:translateY(-1px)}
+.metric.clickable:focus-visible{outline:2px solid var(--primary2);outline-offset:2px}
 .two-col{grid-template-columns:1.3fr 1fr}
 .panel{padding:20px;margin-bottom:17px;min-width:0}
 .panel-head{
@@ -535,8 +539,9 @@ function pageHead(title,desc,actions=''){
 function panel(title,desc,content,action=''){
   return `<div class="panel"><div class="panel-head"><div><div class="panel-title">${title}</div>${desc?`<div class="panel-desc">${desc}</div>`:''}</div>${action}</div>${content}</div>`;
 }
-function metric(label,value,icon,foot='Data Supabase'){
-  return `<div class="metric"><div class="metric-top"><div class="metric-label">${label}</div><div class="metric-icon">${icon}</div></div><div class="metric-value">${value}</div><div class="metric-foot">${foot}</div></div>`;
+function metric(label,value,icon,foot='Data Supabase',nav=null,bad=false){
+  const go=nav?` clickable" role="button" tabindex="0" aria-label="${esc(label)}: buka ${esc(nav.page)}" data-goto="${esc(nav.page)}" data-gfilter="${esc(nav.filter||'')}`:'';
+  return `<div class="metric${go}"><div class="metric-top"><div class="metric-label">${label}</div><div class="metric-icon">${icon}</div></div><div class="metric-value">${value}</div><div class="metric-foot${bad?' bad':''}">${foot}</div></div>`;
 }
 function emptyRow(cols,message='Tabel dapat dibaca tetapi tidak mengembalikan baris. Belum ada data, atau RLS menyembunyikan baris dari akun ini.'){
   return `<tr><td colspan="${cols}"><div class="empty">${message}</div></td></tr>`;
@@ -781,6 +786,7 @@ async function loadAll(){
     if(state.booted && !await recheckRole()) return;
     await Promise.all([...Object.keys(TABLES).map(readTable),probeSchema()]);
     state.colCache={};
+    await loadDashStats();                         // statistik server-side, setelah skema/kolom terbaca
     state.lastLoaded=new Date();
     updateConn();
   }catch(e){
@@ -818,6 +824,7 @@ function showPage(page){
   $('top-title').textContent=PAGE_TITLES[page];
   closeMobileNav();
   renderCurrentPage();
+  if(page==='dashboard'&&state.lastLoaded&&Date.now()-DASH.at>2000) loadDashStats();   // segarkan saat Dashboard dibuka
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function renderCurrentPage(){
@@ -838,12 +845,52 @@ function campaignActive(c){
 /* =========================================================
    9. DASHBOARD (semua angka dari database)
 ========================================================= */
+/* Statistik kartu dihitung SERVER-SIDE (count exact, head) agar tidak terpotong batas 1000 baris dan tidak ada hitungan ganda.
+   Gagal = tampil "—" + keterangan galat; tidak pernah diubah menjadi 0. */
+const DASH={loading:false,busy:false,again:false,at:0,v:{},err:{}};
+async function loadDashStats(){
+  if(DASH.busy){ DASH.again=true; return; }
+  DASH.busy=true; DASH.loading=true;
+  if(state.page==='dashboard'&&state.lastLoaded) renderDashboard();
+  const today=todayStr(), tmr=new Date(Date.parse(today+'T00:00:00Z')+864e5).toISOString().slice(0,10);
+  const head=t=>sb.from(t).select('*',{count:'exact',head:true});
+  const jobs={
+    pending:()=>head(TABLES.businesses).eq('status','pending'),
+    shown:()=>head(TABLES.businesses).eq('status','published').eq('is_verified',true),
+    campLive:()=>{
+      const sc=col('campaigns','start'), ec=col('campaigns','end');   // nama kolom tanggal dari skema aktif, bukan tebakan
+      if(!sc&&!ec) throw new Error('Kolom tanggal mulai/berakhir ad_campaigns tidak terdeteksi (skema tidak terbaca).');
+      let q=head(TABLES.campaigns).eq('status','active');
+      if(sc) q=q.or(`${sc}.is.null,${sc}.lt.${tmr}`);                 // mulai <= hari ini
+      if(ec) q=q.or(`${ec}.is.null,${ec}.gte.${today}`);              // berakhir >= hari ini
+      return q;
+    }
+  };
+  try{
+    await Promise.all(Object.entries(jobs).map(async([k,f])=>{
+      try{
+        const {count,error}=await f(); if(error) throw error;
+        if(count==null) throw new Error('Supabase tidak mengembalikan jumlah.');
+        DASH.v[k]=count; DASH.err[k]=null;
+      }catch(e){ DASH.v[k]=null; DASH.err[k]=rpcErrText(e); console.warn('Statistik dashboard '+k,e); }
+    }));
+  }finally{ DASH.loading=false; DASH.busy=false; DASH.at=Date.now(); }
+  if(DASH.again){ DASH.again=false; return loadDashStats(); }
+  if(state.page==='dashboard') renderDashboard();
+}
+const dashVal=k=>DASH.loading?'…':(DASH.err[k]||DASH.v[k]==null?'—':Number(DASH.v[k]).toLocaleString('id-ID'));
+const dashFoot=(k,ok)=>DASH.loading?'Memuat…':(DASH.err[k]?'Gagal memuat data':ok);
+/* Buka halaman lain dari kartu, lengkap dengan filter status (diterapkan lewat <select> filter yang sudah ada). */
+function openFiltered(page,filter){
+  showPage(page);
+  const sel=$({businesses:'business-filter',campaigns:'campaign-filter'}[page]);
+  if(sel){ sel.value=filter||''; sel.dispatchEvent(new Event('change',{bubbles:true})); }
+}
 function renderDashboard(){
   const d=state.data, c=state.counts;
   const n=(k)=> state.errors[k] ? '—' : (c[k]!=null?c[k]:d[k].length);
   const pendingBiz=d.businesses.filter(x=>x.status==='pending').length;
   const unverifiedPub=d.businesses.filter(x=>x.status==='published'&&!x.is_verified).length;
-  const activeAds=d.campaigns.filter(campaignActive).length;
   const pendingPay=d.adpayments.filter(x=>x.status==='pending').length;
   const imp=d.stats.reduce((s,x)=>s+Number(x.impressions||0),0);
   const clk=d.stats.reduce((s,x)=>s+Number(x.clicks||0),0);
@@ -859,15 +906,17 @@ function renderDashboard(){
     pageHead('Dashboard Ekosistem','Ringkasan operasional NGEBEL dari data Supabase.',refreshBtn)+
     `<div class="grid metrics">
       ${metric('Total Pengguna',n('users'),'♙','Baris pada ngebelusers')}
-      ${metric('Total Mitra',n('businesses'),'🏪',`${d.businesses.filter(x=>x.status==='published').length} published · ${unverifiedPub} belum terverifikasi`)}
-      ${metric('Menunggu Verifikasi',state.errors.businesses?'—':pendingBiz,'◷','Mitra berstatus pending')}
-      ${metric('Total Kampanye',n('campaigns'),'◈','Semua status')}
-      ${metric('Iklan Aktif',state.errors.campaigns?'—':activeAds,'◉','Status active dan dalam periode tayang')}
+      ${metric('Total Mitra',n('businesses'),'🏪',`${d.businesses.filter(x=>x.status==='published').length} published · ${unverifiedPub} belum terverifikasi`,{page:'businesses',filter:''})}
+      ${metric('Menunggu Verifikasi',state.errors.businesses?'—':dashVal('pending'),'◷',state.errors.businesses?'Gagal memuat data':dashFoot('pending','Mitra berstatus pending'),{page:'businesses',filter:'pending'},!!(state.errors.businesses||DASH.err.pending))}
+      ${metric('Usaha Tampil',state.errors.businesses?'—':dashVal('shown'),'✔',state.errors.businesses?'Gagal memuat data':dashFoot('shown','Usaha terverifikasi dan tampil di direktori NGEBEL'),{page:'businesses',filter:'published'},!!(state.errors.businesses||DASH.err.shown))}
+      ${metric('Total Kampanye',n('campaigns'),'◈',state.errors.campaigns?'Gagal memuat data':'Semua status',{page:'campaigns',filter:''},!!state.errors.campaigns)}
+      ${metric('Kampanye Iklan Aktif',state.errors.campaigns?'—':dashVal('campLive'),'◉',state.errors.campaigns?'Gagal memuat data':dashFoot('campLive','Status active dan dalam periode tayang'),{page:'campaigns',filter:'__live'},!!(state.errors.campaigns||DASH.err.campLive))}
       ${metric('Pembayaran Menunggu',state.errors.adpayments?'—':pendingPay,'▤','Menunggu konfirmasi admin')}
       ${metric('Total Impresi',state.errors.stats?'—':imp.toLocaleString('id-ID'),'◫','Akumulasi ad_daily_stats')}
       ${metric('Total Klik',state.errors.stats?'—':clk.toLocaleString('id-ID'),'↗','Akumulasi ad_daily_stats')}
     </div>
     ${['businesses','campaigns','adpayments','stats','users'].map(k=>errBlock(k)).join('')}
+    ${Object.entries(DASH.err).filter(([,m])=>m).map(([k,m])=>`<div class="notice">Statistik "${esc({pending:'Menunggu Verifikasi',shown:'Usaha Tampil',campLive:'Kampanye Iklan Aktif'}[k]||k)}" gagal dimuat: ${esc(m)}</div>`).join('')}
     <div class="grid two-col">
       ${panel('Mitra Terbaru','Lima data usaha terbaru',
         table(['Nama Usaha','Kategori','Status','Verifikasi'],recentB.map(b=>`<tr>
@@ -1037,10 +1086,10 @@ function renderCampaigns(){
     (state.errors.campaigns?errBlock('campaigns'):
     panel('Semua Kampanye',`${list.length} kampanye terbaca`,
       `<div class="toolbar"><input class="search" id="campaign-search" placeholder="Cari judul kampanye atau nama mitra...">
-      <select class="select" id="campaign-filter">${statusOptions(list,CAMP_STATUS)}</select></div>
+      <select class="select" id="campaign-filter">${statusOptions(list,CAMP_STATUS)}<option value="__live">Sedang tayang (active &amp; periode berlaku)</option></select></div>
       <div id="campaign-table">${table(['Kampanye','Mitra','Paket / Slot','Status','Periode','Aksi'],list.map(campaignRow).join(''))}</div>`))+
     `<div class="notice">Alur: pending_review → (admin menyetujui) approved → mitra menagih → awaiting_payment → (admin konfirmasi pembayaran) active. Aktivasi dan periode tayang ditetapkan oleh fungsi database saat pembayaran dikonfirmasi, bukan diubah manual di sini.</div>`;
-  if(!state.errors.campaigns) bindFilter('campaign-search','campaign-table',list,campaignRow,()=>$('campaign-filter').value);
+  if(!state.errors.campaigns) bindFilter('campaign-search','campaign-table',list,campaignRow,()=>$('campaign-filter').value,x=>($('campaign-filter').value==='__live'&&campaignActive(x))?'__live':x.status);
 }
 function campaignDetail(id){
   const c=state.data.campaigns.find(x=>x.id===id); if(!c) return;
@@ -1863,9 +1912,12 @@ document.addEventListener('click',async event=>{
   if(error||!data||!data.signedUrl){ if(w) w.close(); toast('Gagal membuat tautan bukti: '+(error?error.message:'tidak diketahui'),'error'); return; }
   if(w){ w.opener=null; w.location.href=data.signedUrl; }
 });
+/* kartu statistik dapat dibuka dengan keyboard */
+document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.metric.clickable')){ e.preventDefault(); e.target.click(); } });
 document.addEventListener('click',async event=>{
   const nav=event.target.closest('[data-page]');
   if(nav){ showPage(nav.dataset.page); return; }
+  const goto=event.target.closest('[data-goto]'); if(goto){ openFiltered(goto.dataset.goto,goto.dataset.gfilter); return; }
   const action=event.target.closest('[data-action]'); if(!action) return;
   const {action:act,id,value}=action.dataset;
   try{
