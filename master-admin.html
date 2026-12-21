@@ -367,6 +367,7 @@ textarea.field{min-height:90px;resize:vertical}
 
       <div class="nav-heading">Ekosistem</div>
       <button class="nav-btn" data-page="businesses"><span class="nav-icon">▣</span>Data Mitra</button>
+      <button class="nav-btn" data-page="categories"><span class="nav-icon">▦</span>Kategori Usaha</button>
       <button class="nav-btn hidden" id="nav-vip" data-page="vip"><span class="nav-icon">★</span>Manajemen VIP</button>
       <button class="nav-btn" data-page="campaigns"><span class="nav-icon">◈</span>Manajemen Iklan</button>
       <button class="nav-btn" data-page="packages"><span class="nav-icon">▤</span>Paket Iklan</button>
@@ -422,6 +423,7 @@ textarea.field{min-height:90px;resize:vertical}
       <div id="global-error" class="error-box hidden"></div>
       <section id="page-dashboard" class="page"></section>
       <section id="page-businesses" class="page hidden"></section>
+      <section id="page-categories" class="page hidden"></section>
       <section id="page-vip" class="page hidden"></section>
       <section id="page-campaigns" class="page hidden"></section>
       <section id="page-packages" class="page hidden"></section>
@@ -483,6 +485,7 @@ const TABLES = {
   paymentlogs:'payment_logs', users:'ngebelusers', stats:'ad_daily_stats',
   events:'ngebel_events', announcements:'ngebel_announcements',
   weather:'ngebel_weather_cache', adminroles:'admin_roles',
+  categories:'business_categories',   /* daftar kategori usaha terpusat; slug disimpan di business_profiles.category */
   vip:'business_vip'   /* hak VIP mitra; BUKAN ad_packages / ad_vvip_sponsors / ad_campaigns. Skema: supabase/vip/02-USULAN-business_vip.sql */
 };
 /* Tabel inti menentukan status koneksi. Tabel opsional hanya memunculkan peringatan. */
@@ -492,6 +495,7 @@ const ORDER = {
   slots:['created_at',true], adpayments:['created_at',false], subscriptions:['created_at',false],
   paymentlogs:['created_at',false], users:['created_at',false], stats:['campaign_id',true],
   events:['created_at',false], announcements:['created_at',false], weather:null, adminroles:null,
+  categories:['display_order',true],
   vip:['created_at',false]
 };
 /* Kandidat nama kolom per bidang logis. Nama sebenarnya DIDETEKSI dari skema/baris aktif,
@@ -523,7 +527,7 @@ const state = {
 Object.keys(TABLES).forEach(k => { state.data[k] = []; state.errors[k] = null; });
 
 const PAGE_TITLES = {
-  dashboard:'Dashboard', businesses:'Data Mitra', vip:'Manajemen VIP', campaigns:'Manajemen Iklan', packages:'Paket Iklan',
+  dashboard:'Dashboard', businesses:'Data Mitra', categories:'Kategori Usaha', vip:'Manajemen VIP', campaigns:'Manajemen Iklan', packages:'Paket Iklan',
   slots:'Slot Iklan', adpayments:'Pembayaran Iklan', subscriptions:'Langganan', paymentlogs:'Log Pembayaran',
   events:'Agenda', announcements:'Pengumuman', weather:'Cuaca',
   users:'Manajemen Pengguna', analytics:'Analitik Ekosistem', settings:'Pengaturan'
@@ -853,7 +857,7 @@ function showPage(page){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function renderCurrentPage(){
-  const r={dashboard:renderDashboard,businesses:renderBusinesses,vip:renderVip,campaigns:renderCampaigns,packages:renderPackages,
+  const r={dashboard:renderDashboard,businesses:renderBusinesses,categories:renderCategories,vip:renderVip,campaigns:renderCampaigns,packages:renderPackages,
     slots:renderSlots,adpayments:renderAdPayments,subscriptions:renderSubscriptions,paymentlogs:renderPaymentLogs,
     events:renderEvents,announcements:renderAnnouncements,weather:renderWeather,media:renderMedia,
     users:renderUsers,analytics:renderAnalytics,settings:renderSettings};
@@ -946,7 +950,7 @@ function renderDashboard(){
       ${panel('Mitra Terbaru','Lima data usaha terbaru',
         table(['Nama Usaha','Kategori','Status','Verifikasi'],recentB.map(b=>`<tr>
           <td><strong>${esc(nameOf(b))}</strong><div class="muted small">${esc(b.slug)}</div></td>
-          <td>${esc(b.category||'-')}</td><td>${statusBadge(b.status)}</td>
+          <td>${esc(catLabel(b.category))}</td><td>${statusBadge(b.status)}</td>
           <td>${b.is_verified?'<span class="status green">Terverifikasi</span>':'<span class="status yellow">Belum</span>'}</td></tr>`).join('')))}
       ${panel('Aktivitas Terbaru','Gabungan mitra, kampanye, dan pembayaran',
         `<div class="activity-list">${act.slice(0,8).map(a=>`<div class="activity"><div><strong>${esc(a.txt)}</strong><small>${date(a.t)}</small></div>${statusBadge(a.st)}</div>`).join('')||'<div class="empty">Belum ada aktivitas.</div>'}</div>`)}
@@ -959,6 +963,117 @@ function renderDashboard(){
 }
 
 /* =========================================================
+   9b. KATEGORI USAHA (tabel business_categories)
+   Slug disimpan di business_profiles.category dan TIDAK diubah setelah dibuat.
+   Kategori tidak pernah dihapus, hanya dinonaktifkan: usaha lama tetap aman.
+   Hak tulis: hanya Master Admin (dicek di UI dan tiap aksi; penegakan sebenarnya = RLS).
+========================================================= */
+const CAT_SLUG_RE=/^[a-z0-9]+(-[a-z0-9]+)*$/;
+function catSorted(){
+  return [...state.data.categories].sort((a,b)=>(Number(a.display_order)||0)-(Number(b.display_order)||0)||String(a.name).localeCompare(String(b.name),'id'));
+}
+function catLabel(slug){
+  if(slug==null||String(slug).trim()==='') return '-';
+  const c=state.data.categories.find(x=>x.slug===slug); if(c) return c.name;
+  const t=String(slug).replace(/[-_]+/g,' '); return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function catUsage(slug){ return state.data.businesses.filter(b=>b.category===slug).length; }
+/* Pilihan kategori untuk formulir mitra: yang aktif + nilai tersimpan (agar tidak hilang). Gagal baca -> input teks. */
+function categoryField(current,ro){
+  if(state.errors.categories||!state.data.categories.length)
+    return `<input class="field" name="category" value="${esc(current||'')}" ${ro}>`;
+  const act=catSorted().filter(c=>c.is_active);
+  let opts=act.map(c=>`<option value="${esc(c.slug)}" ${c.slug===current?'selected':''}>${esc(c.name)}</option>`).join('');
+  if(current&&!act.some(c=>c.slug===current)){
+    const row=state.data.categories.find(c=>c.slug===current);
+    opts=`<option value="${esc(current)}" selected>${esc(catLabel(current))} (${row?'nonaktif':'kategori lama'})</option>`+opts;
+  }
+  return `<select class="field" name="category" ${ro}>${current?'':'<option value="" selected>Tanpa kategori</option>'}${opts}</select>`;
+}
+function catRow(c,i,n){
+  const M=isMaster(), used=catUsage(c.slug);
+  const acts=!M?masterOnly:
+    `<button class="btn btn-light btn-sm" data-action="cat-move" data-id="${esc(c.id)}" data-value="-1" ${i===0?'disabled':''} aria-label="Naikkan urutan">↑</button>
+     <button class="btn btn-light btn-sm" data-action="cat-move" data-id="${esc(c.id)}" data-value="1" ${i===n-1?'disabled':''} aria-label="Turunkan urutan">↓</button>
+     <button class="btn btn-light btn-sm" data-action="edit-cat" data-id="${esc(c.id)}">Ubah Nama</button>
+     <button class="btn ${c.is_active?'btn-warning':'btn-success'} btn-sm" data-action="toggle-cat" data-id="${esc(c.id)}" data-value="${!c.is_active}">${c.is_active?'Nonaktifkan':'Aktifkan'}</button>`;
+  return `<tr><td data-label="Urutan">${esc(c.display_order)}</td><td data-label="Nama"><strong>${esc(c.name)}</strong></td>
+  <td data-label="Slug"><code>${esc(c.slug)}</code></td><td data-label="Dipakai">${used} usaha</td>
+  <td data-label="Status">${c.is_active?'<span class="status green">Aktif</span>':'<span class="status gray">Nonaktif</span>'}</td><td data-label="Aksi">${acts}</td></tr>`;
+}
+function renderCategories(){
+  const M=isMaster(), list=catSorted();
+  const known=new Set(list.map(c=>c.slug)), orphan={};
+  state.data.businesses.forEach(b=>{ if(b.category&&!known.has(b.category)) orphan[b.category]=(orphan[b.category]||0)+1; });
+  const orphanKeys=Object.keys(orphan);
+  $('page-categories').innerHTML=
+    pageHead('Kategori Usaha','Daftar kategori yang dipakai Portal Mitra, direktori, dan detail usaha. Kategori tidak dihapus, hanya dinonaktifkan.',
+      (M?`<button class="btn btn-primary" data-action="new-cat">＋ Tambah Kategori</button>`:'')+refreshBtn)+
+    (state.errors.categories?errBlock('categories','business_categories'):
+      panel('Semua Kategori',`${list.length} kategori terbaca · ${list.filter(c=>c.is_active).length} aktif`,
+        table(['Urutan','Nama','Slug','Dipakai','Status','Aksi'],list.map((c,i)=>catRow(c,i,list.length)).join(''),'Belum ada kategori. Tambahkan kategori pertama.')))+
+    (orphanKeys.length?`<div class="notice"><b>Slug lama di data usaha yang belum ada di daftar kategori:</b> ${orphanKeys.map(k=>`${esc(k)} (${orphan[k]} usaha)`).join(', ')}. Usaha tersebut tetap tampil di situs dengan label cadangan. Tambahkan slug yang sama di sini bila ingin diberi nama resmi.</div>`:'')+
+    `<div class="notice">Menonaktifkan kategori hanya menyembunyikannya dari pilihan usaha baru. Usaha yang sudah memakai kategori itu tetap tampil dan tidak berubah. Slug tidak dapat diubah setelah dibuat karena dipakai sebagai nilai di data usaha.</div>`;
+}
+function catFormHtml(c){
+  return `<div class="form-grid">
+    <div class="form-group full"><label>Nama kategori</label><input class="field" name="name" maxlength="60" value="${esc(c?.name||'')}" required></div>
+    <div class="form-group"><label>Slug (huruf kecil, angka, tanda hubung)</label><input class="field" name="slug" maxlength="60" value="${esc(c?.slug||'')}" placeholder="kosongkan untuk dibuat otomatis" ${c?'disabled':''}></div>
+    ${c?'':`<div class="form-group"><label>Urutan tampil</label><input class="field" name="display_order" type="number" min="0" step="1" value="${esc((Math.max(0,...state.data.categories.map(x=>Number(x.display_order)||0))+1))}"></div>
+    <div class="form-group full"><label><input type="checkbox" name="is_active" checked> Kategori aktif</label></div>`}</div>
+    ${c?'<p class="muted small" style="margin-top:12px">Slug tidak dapat diubah karena sudah dipakai di data usaha.</p>':''}`;
+}
+function newCategory(){
+  if(!isMaster()) return toast('Hanya Master Admin','error');
+  openModal('Tambah Kategori Usaha',catFormHtml(null),async()=>{
+    const name=formValue('name').trim();
+    if(name.length<2) throw new Error('Nama kategori minimal 2 karakter.');
+    let slug=formValue('slug').trim().toLowerCase();
+    if(!slug) slug=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+    if(!CAT_SLUG_RE.test(slug)) throw new Error('Slug hanya huruf kecil, angka, dan tanda hubung.');
+    if(state.data.categories.some(c=>c.slug===slug)) throw new Error('Slug "'+slug+'" sudah dipakai kategori lain.');
+    const order=Number(formValue('display_order'));
+    if(!Number.isInteger(order)||order<0) throw new Error('Urutan harus bilangan bulat ≥ 0.');
+    await insertRow('categories',{name,slug,display_order:order,is_active:$('modal-content').querySelector('[name="is_active"]').checked});
+    closeModal(); toast('Kategori ditambahkan','success');
+  });
+}
+function editCategory(id){
+  if(!isMaster()) return toast('Hanya Master Admin','error');
+  const c=state.data.categories.find(x=>x.id===id); if(!c) return;
+  openModal('Ubah Nama Kategori',catFormHtml(c),async()=>{
+    const name=formValue('name').trim();
+    if(name.length<2) throw new Error('Nama kategori minimal 2 karakter.');
+    await updateRow('categories',id,{name}); closeModal(); toast('Nama kategori disimpan','success');
+  });
+}
+async function toggleCategory(id,active){
+  if(!isMaster()) return toast('Hanya Master Admin','error');
+  const c=state.data.categories.find(x=>x.id===id); if(!c) return;
+  const used=catUsage(c.slug);
+  if(!active&&!confirm(`Nonaktifkan kategori "${c.name}"?${used?`\n${used} usaha yang memakainya tetap tampil dan tidak berubah; kategori hanya tidak bisa dipilih untuk usaha baru.`:''}`)) return;
+  await updateRow('categories',id,{is_active:active});
+  toast(active?'Kategori diaktifkan':'Kategori dinonaktifkan','success');
+}
+/* Tukar posisi dengan tetangganya. Nomor urut dirapikan 1..n hanya pada baris yang berubah. */
+async function moveCategory(id,dir){
+  if(!isMaster()) return toast('Hanya Master Admin','error');
+  if(!await ensureSession()) throw new Error('Sesi berakhir. Silakan masuk kembali.');
+  const list=catSorted(), i=list.findIndex(c=>c.id===id), j=i+dir;
+  if(i<0||j<0||j>=list.length) return;
+  const order=list.slice(); [order[i],order[j]]=[order[j],order[i]];
+  const changes=order.map((c,idx)=>[c,idx+1]).filter(([c,want])=>Number(c.display_order)!==want);
+  try{
+    for(const [c,want] of changes){
+      const {data,error}=await sb.from(TABLES.categories).update({display_order:want}).eq('id',c.id).select('id');
+      if(error) throw wrap(error);
+      if(!data||!data.length) throw new Error('Urutan TIDAK tersimpan: RLS menolak akun ini atau baris sudah tidak ada.');
+    }
+  }finally{ await loadAll(); }
+  toast('Urutan kategori diubah','success');
+}
+
+/* =========================================================
    10. DATA MITRA
 ========================================================= */
 const BIZ_STATUS=['draft','pending','published','suspended'];
@@ -968,7 +1083,7 @@ function businessRow(b){
     b.status==='suspended'?`<button class="btn btn-success btn-sm" data-action="biz-status" data-id="${esc(b.id)}" data-value="published">Pulihkan</button>`:'';
   const rejectBtn=b.status==='pending'?` <button class="btn btn-danger btn-sm" data-action="biz-reject" data-id="${esc(b.id)}">Tolak</button>`:'';
   return `<tr><td><strong>${esc(nameOf(b))}</strong><div class="muted small">${esc(b.slug)}</div></td>
-  <td>${esc(b.category||'-')}</td><td>${esc(b.address||'-')}</td>
+  <td>${esc(catLabel(b.category))}</td><td>${esc(b.address||'-')}</td>
   <td>${esc(val(b,'businesses','phone')||val(b,'businesses','whatsapp')||'-')}</td><td>${statusBadge(b.status)}</td>
   <td>${b.is_verified?'<span class="status green">Terverifikasi</span>':'<span class="status yellow">Belum</span>'}</td>
   <td><button class="btn btn-light btn-sm" data-action="business-detail" data-id="${esc(b.id)}">Detail</button>
@@ -1050,7 +1165,7 @@ function businessDetail(id){
     <div class="form-grid">
       <div class="form-group"><label>Nama Usaha</label><input class="field" name="name" value="${esc(nameOf(b))}" ${ro}></div>
       <div class="form-group"><label>Slug</label><input class="field" name="slug" value="${esc(b.slug)}" ${ro}></div>
-      <div class="form-group"><label>Kategori</label><input class="field" name="category" value="${esc(b.category||'')}" ${ro}></div>
+      <div class="form-group"><label>Kategori</label>${categoryField(b.category,ro)}</div>
       ${col('businesses','phone')?`<div class="form-group"><label>Telepon</label><input class="field" name="phone" value="${esc(b.phone||'')}" ${ro}></div>`:''}
       ${col('businesses','whatsapp')?`<div class="form-group"><label>WhatsApp</label><input class="field" name="whatsapp" value="${esc(b.whatsapp||'')}" ${ro}></div>`:''}
       <div class="form-group full"><label>Alamat</label><input class="field" name="address" value="${esc(b.address||'')}" ${ro}></div>
@@ -1121,7 +1236,7 @@ function vipRow(b){
     +` <button class="btn btn-danger btn-sm" data-action="vip-revoke" data-id="${esc(v.id)}">Cabut VIP</button>`;
   return `<tr>
   <td class="vip-main" data-label="Usaha"><div class="vip-cell">${vipImg(b)}<div><strong>${esc(nameOf(b))}</strong><div class="vip-sub">${esc(b.slug||'')}</div></div></div></td>
-  <td data-label="Kategori / Lokasi"><div>${esc(b.category||'-')}</div><div class="vip-sub">${esc(b.address||'-')}</div></td>
+  <td data-label="Kategori / Lokasi"><div>${esc(catLabel(b.category))}</div><div class="vip-sub">${esc(b.address||'-')}</div></td>
   <td data-label="Status Usaha">${statusBadge(b.status)}</td>
   <td data-label="Status VIP"><span class="status ${st.cls}">${st.key==='active'?'★ ':''}${esc(st.label)}</span></td>
   <td data-label="Periode">${period}</td>
@@ -2124,6 +2239,10 @@ document.addEventListener('click',async event=>{
   try{
     switch(act){
       case 'refresh': await loadAll(); if(!CORE.some(k=>state.errors[k])) toast('Data dimuat ulang','success'); break;
+      case 'new-cat': newCategory(); break;
+      case 'edit-cat': editCategory(id); break;
+      case 'toggle-cat': await toggleCategory(id,value==='true'); break;
+      case 'cat-move': await moveCategory(id,Number(value)); break;
       case 'business-detail': businessDetail(id); break;
       case 'verify-business': await verifyBusiness(id,value==='true'); break;
       case 'biz-status': await setBusinessStatus(id,value); break;
