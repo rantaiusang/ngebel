@@ -645,6 +645,8 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
      item yang sama dari dua jalur tidak pernah dobel. anns = known yang sedang berlaku (jendela tanggal) dan itulah yang dihitung lencana.
      rtAt[id] = waktu event Realtime terakhir; dipakai agar hasil polling yang lebih lama tidak menimpa data Realtime yang lebih baru. */
   var known={},rtAt={},mem={},rtOk=false,annOrder=true,schedT=0;
+  var clockOff=0; // selisih jam server - jam perangkat (ms), dihitung dari commit_timestamp event Realtime
+  function nowS(){return Date.now()+clockOff} // "sekarang" menurut server: jendela tanggal pengumuman (starts_at/ends_at) dibandingkan dengan ini
   /* Status baca: kunci localStorage & format lama (array id string) dipertahankan. mem = cadangan di memori bila localStorage
      diblokir/penuh, supaya lencana tetap turun setelah dibaca selama halaman terbuka. Id TIDAK lagi dipangkas saat muat ulang:
      pangkas hanya membuang penanda baca pengumuman yang sedang disembunyikan lalu diterbitkan lagi (jadi "belum dibaca" kembali). */
@@ -658,9 +660,18 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     var text=body==null?'':String(body),short=ex!=null?String(ex):text.replace(/\s+/g,' ').slice(0,120)+(text.length>120?'\u2026':'');
     return{id:String(pick(r,F.ann.id)!=null?pick(r,F.ann.id):pick(r,F.ann.title)),title:String(pick(r,F.ann.title)||'Pemberitahuan'),text:text||short,short:short,cat:pick(r,F.ann.category),pr:prio(pick(r,F.ann.priority)),t:dt?dt.d.getTime():0,s:s?s.d.getTime():null,e:e?e.getTime():null,raw:r};
   }
-  function activeAnn(list){var now=Date.now();return list.filter(function(a){return(a.s==null||a.s<=now)&&(a.e==null||a.e>=now)}).sort(function(a,b){return b.pr-a.pr||b.t-a.t})} // tanggal NULL = tidak dibatasi
+  function activeAnn(list){var now=nowS();return list.filter(function(a){return(a.s==null||a.s<=now)&&(a.e==null||a.e>=now)}).sort(function(a,b){return b.pr-a.pr||b.t-a.t})} // tanggal NULL = tidak dibatasi
   function unreadCount(){var r=readSet();return anns.filter(function(a){return r.indexOf(a.id)<0}).length}
-  function paintBadge(){var n=unreadCount();badge.hidden=!n;badge.textContent=n>9?'9+':String(n);btn.setAttribute('aria-label',n?'Pemberitahuan, '+n+' belum dibaca':'Pemberitahuan');allBtn.hidden=!n||detailId!=null}
+  /* ===== DIAG SEMENTARA: log alur Realtime/polling -> known -> aktif -> unread -> elemen lencana.
+     Buka konsol browser, saring "NGEBEL DIAG". Setelah masalah selesai: ubah DIAG ke false atau hapus semua baris yang memuat dg*. ===== */
+  var DIAG=true,dgSig='';
+  function dgBadge(){try{var cs=getComputedStyle(badge),r=badge.getBoundingClientRect(),top=r.width>0?document.elementFromPoint(r.left+r.width/2,r.top+r.height/2):null;
+    return{badge_visible:!badge.hidden&&cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>0&&r.width>0&&r.height>0,badge_hidden_attr:badge.hidden,badge_display:cs.display,badge_visibility:cs.visibility,badge_opacity:cs.opacity,badge_text:badge.textContent,badge_size:Math.round(r.width)+'x'+Math.round(r.height),badge_in_dom:badge.isConnected&&document.getElementById('nbBadge')===badge,badge_on_top:!!top&&(top===badge||btn.contains(top))}}catch(e){return{badge_error:String(e)}}}
+  function dgState(src){if(DIAG)console.info('[NGEBEL DIAG] '+src+' state '+JSON.stringify(Object.assign({known:Object.keys(known).length,active:anns.length,unread_count:unreadCount(),read_ids_in_storage:readSet().length},dgBadge())))}
+  function dgRow(src,a){if(!DIAG)return;var r=a.raw||{},rs=readSet();
+    console.info('[NGEBEL DIAG] '+src+' row '+JSON.stringify({announcement_id:a.id,is_published:r.is_published,starts_at:pick(r,F.ann.start),ends_at:pick(r,F.ann.end),start_minus_server_now_ms:a.s==null?null:a.s-nowS(),in_known:!!known[a.id],in_active:anns.some(function(x){return x.id===a.id}),is_read:rs.indexOf(a.id)>=0,unread_count:unreadCount(),clock_offset_ms:clockOff}))}
+  function paintBadge(){var n=unreadCount();badge.hidden=!n;badge.textContent=n>9?'9+':String(n);btn.setAttribute('aria-label',n?'Pemberitahuan, '+n+' belum dibaca':'Pemberitahuan');allBtn.hidden=!n||detailId!=null;
+    if(DIAG){var sg=n+'|'+badge.hidden;if(sg!==dgSig){dgSig=sg;dgState('badge-diperbarui')}}}
   var ANN_MSG={
     offline:'Tidak ada koneksi internet. Pemberitahuan dimuat ulang otomatis saat Anda kembali online.',
     network:'Tidak dapat terhubung ke server. Periksa koneksi Anda, lalu coba lagi.',
@@ -716,6 +727,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
       var now=Date.now(),all=vals();
       console.info('[NGEBEL Live] pengumuman: '+all.length+' terbit, '+activeAnn(all).length+' aktif, '+all.filter(function(a){return a.s!=null&&a.s>now}).length+' belum mulai, '+all.filter(function(a){return a.e!=null&&a.e<now}).length+' berakhir');
       commit();
+      if(DIAG){vals().slice(0,30).forEach(function(a){dgRow('polling',a)});dgState('polling-selesai')}
     }).catch(function(e){annFail(annKind(e&&e.message||''),e&&e.message)});
     return annBusy;
   }
@@ -1114,7 +1126,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     anns=activeAnn(vals());noteNew();paintNb();sched();
   }
   function sched(){ // pengumuman terjadwal: lencana muncul tepat saat jam mulai tiba (dan hilang saat berakhir) tanpa menunggu polling
-    clearTimeout(schedT);var now=Date.now(),nx=Infinity;
+    clearTimeout(schedT);var now=nowS(),nx=Infinity;
     vals().forEach(function(a){if(a.s!=null&&a.s>now&&a.s<nx)nx=a.s;if(a.e!=null&&a.e>=now&&a.e+1<nx)nx=a.e+1});
     if(nx<Infinity)schedT=setTimeout(commit,Math.min(nx-now+50,36e5));
   }
@@ -1145,6 +1157,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   }
   function onRt(p){ // payload INSERT/UPDATE. Hanya memperbarui data; TIDAK menandai dibaca.
     var r=p&&p.new;if(!r)return;
+    var ct=p.commit_timestamp?Date.parse(p.commit_timestamp):NaN;if(isFinite(ct))clockOff=ct-Date.now(); // jam perangkat bisa meleset: starts_at = waktu server tidak boleh dianggap "belum mulai"
     var id=pick(r,F.ann.id),prev=id!=null?known[String(id)]:null;
     if(prev&&prev.raw)r=Object.assign({},prev.raw,r); // UPDATE bisa tidak membawa kolom besar yang tak berubah: gabungkan dengan data sebelumnya
     var a=normAnn(r),pub=!('is_published' in r)||r.is_published===true;
@@ -1152,6 +1165,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     rtAt[a.id]=Date.now();
     if(pub)known[a.id]=a;else delete known[a.id]; // dicabut dari terbit
     annState='ok';commit();
+    if(DIAG){dgRow('realtime '+(p.eventType||'?'),a);dgState('realtime-selesai')}
     if(pub&&pick(r,F.ann.body)==null&&pick(r,F.ann.excerpt)==null)loadAnn(); // isi tidak ikut terkirim: ambil baris lengkap (data polling yang lebih baru menang)
   }
   function rtDown(ch){ // satu-satunya jalur pemulihan: buang channel lama, jadwalkan SATU percobaan ulang (backoff 2,4,8..30 dtk)
@@ -1204,7 +1218,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     if(n>=10){annFail('sdk','Supabase SDK atau assets/js/ngebel.js tidak termuat');evEmpty('Agenda belum dapat dimuat','Silakan muat ulang halaman beberapa saat lagi.',true);return}
     setTimeout(function(){whenReady(n+1)},800);
   }
-  function boot(){startWeather();whenReady(0)} // cuaca mandiri: tetap jalan lewat Open-Meteo walau Supabase gagal dimuat
+  function boot(){if(DIAG)console.info('[NGEBEL DIAG] build=badge-diag-2 (jika baris ini tidak muncul, browser masih memakai index.html lama/cache)');startWeather();whenReady(0)} // cuaca mandiri: tetap jalan lewat Open-Meteo walau Supabase gagal dimuat
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
