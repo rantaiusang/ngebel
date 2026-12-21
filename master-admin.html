@@ -920,7 +920,19 @@ async function verifyBusiness(id,value){
 async function setBusinessStatus(id,status){
   const b=state.data.businesses.find(x=>x.id===id); if(!b) return;
   if(status==='suspended' && !confirm(`Tangguhkan "${nameOf(b)}"? Usaha dan iklannya akan hilang dari situs publik.`)) return;
-  await updateRow('businesses',id,{status}); toast('Status mitra diubah menjadi '+status,'success');
+  /* Persetujuan (pending -> published) sekaligus memverifikasi mitra. Pulihkan/Tangguhkan tidak mengubah verifikasi. */
+  const approving=(status==='published' && b.status==='pending');
+  const vals={status};
+  if(approving){ vals.is_verified=true; if(col('businesses','verifiedAt')) vals[col('businesses','verifiedAt')]=new Date().toISOString(); }
+  await updateRow('businesses',id,vals);
+  if(approving){
+    /* Baca ulang dari database (bukan dari respons UPDATE) sebelum menyatakan sukses */
+    const {data:chk,error:ce}=await sb.from(TABLES.businesses).select('status,is_verified').eq('id',id).maybeSingle();
+    if(ce) throw wrap(ce);
+    if(!chk||chk.status!=='published'||chk.is_verified!==true) throw new Error('Persetujuan TIDAK tersimpan di database (status='+(chk?chk.status:'?')+', is_verified='+(chk?chk.is_verified:'?')+').');
+    toast('Mitra disetujui, dipublikasikan, dan terverifikasi','success'); return;
+  }
+  toast('Status mitra diubah menjadi '+status,'success');
 }
 function businessDetail(id){
   const b=state.data.businesses.find(x=>x.id===id); if(!b) return;
