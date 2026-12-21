@@ -107,6 +107,57 @@
     'aktivitas-wisata': 'Aktivitas wisata'
   };
 
+  /* N.categories di atas adalah DAFTAR LAMA (hardcode). Sekarang hanya dipakai sebagai
+     cadangan label untuk usaha lama yang slug kategorinya belum ada di business_categories.
+     Sumber kategori yang sebenarnya: tabel public.business_categories (N.loadCategories). */
+
+  var CAT_COLS = 'id,name,slug,is_active,display_order';
+  var catState = { rows: null, map: {}, pending: null };
+
+  function humanizeSlug(slug) {
+    var s = String(slug == null ? '' : slug).trim().replace(/[-_]+/g, ' ');
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+  }
+
+  /* Memuat kategori AKTIF, urut display_order. Tidak pernah reject:
+     { ok:true, rows:[...] } atau { ok:false, rows:[], error:'pesan' }.
+     Hanya hasil sukses yang di-cache; gagal boleh dicoba ulang (force tidak perlu). */
+  N.loadCategories = function (force) {
+    if (!force && catState.rows) return Promise.resolve({ ok: true, rows: catState.rows });
+    if (catState.pending) return catState.pending;
+
+    var p;
+    try {
+      p = N.sb().from('business_categories').select(CAT_COLS)
+        .eq('is_active', true)
+        .order('display_order', { ascending: true })
+        .order('name', { ascending: true })
+        .then(function (r) {
+          if (r.error) return { ok: false, rows: [], error: r.error.message || 'Kategori tidak dapat dimuat.' };
+          var rows = r.data || [];
+          catState.rows = rows;
+          catState.map = {};
+          rows.forEach(function (c) { catState.map[c.slug] = c.name; });
+          return { ok: true, rows: rows };
+        });
+    } catch (e) {
+      p = Promise.resolve({ ok: false, rows: [], error: (e && e.message) || 'Kategori tidak dapat dimuat.' });
+    }
+
+    catState.pending = p.catch(function (e) {
+      return { ok: false, rows: [], error: (e && e.message) || 'Kategori tidak dapat dimuat.' };
+    }).then(function (res) { catState.pending = null; return res; });
+    return catState.pending;
+  };
+
+  /* Label aman untuk slug apa pun: tabel kategori -> daftar lama -> slug yang dirapikan -> '' */
+  N.categoryLabel = function (slug) {
+    if (slug == null || String(slug).trim() === '') return '';
+    if (Object.prototype.hasOwnProperty.call(catState.map, slug)) return catState.map[slug];
+    if (Object.prototype.hasOwnProperty.call(N.categories, slug)) return N.categories[slug];
+    return humanizeSlug(slug);
+  };
+
   N.slugify = function (value) {
     return String(value || '')
       .toLowerCase()
