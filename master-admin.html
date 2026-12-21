@@ -1567,34 +1567,35 @@ async function insertRow(key,values){
    Penghapusan: ngebel_assert_media_unused(uuid) -> hapus file Storage -> hapus metadata.
 ========================================================= */
 const MEDIA_BUCKET='ngebel-media', MEDIA_TABLE='media_assets', MEDIA_MAX=5*1024*1024;
-const MEDIA_CAND={
-  path:['storage_path','file_path','object_path','object_name','path'],
-  url:['public_url','url','image_url','file_url'],
-  name:['file_name','filename','original_name','original_filename','name','title'],
-  mime:['mime_type','content_type','file_type','mimetype'],
-  size:['file_size','size_bytes','size','byte_size','bytes'],
-  bucket:['bucket','bucket_id','bucket_name'],
-  by:['uploaded_by','created_by','user_id','owner_id']
-};
+/* Skema media_assets sudah pasti (tidak dideteksi dinamis): id, file_name, storage_path, public_url, file_type, file_size, uploaded_by, created_at. */
+const MEDIA_COLS={id:'id',name:'file_name',path:'storage_path',url:'public_url',mime:'file_type',size:'file_size',by:'uploaded_by',created:'created_at',bucket:null,all:null};
+const MEDIA_SELECT='id,file_name,storage_path,public_url,file_type,file_size,uploaded_by,created_at';
+/* Galat asli Supabase (pesan, kode, detail, petunjuk, status) agar mudah didiagnosis */
+function mediaDetail(e){
+  if(!e) return 'galat tidak diketahui';
+  const bits=[e.message||e.error_description||String(e)];
+  if(e.code) bits.push('kode: '+e.code);
+  if(e.statusCode||e.status) bits.push('status: '+(e.statusCode||e.status));
+  if(e.error&&e.error!==e.message) bits.push('error: '+e.error);
+  if(e.details) bits.push('detail: '+e.details);
+  if(e.hint) bits.push('petunjuk: '+e.hint);
+  return bits.join(' | ');
+}
+function mediaFail(prefix,e){ const x=new Error(prefix+': '+mediaDetail(e)); x.kind=classify(e); x.raw=e; return x; }
 PAGE_TITLES.media='URL Gambar';
-const MD={cols:null,rows:[],error:null,loadedAt:0,busy:false,last:null,rpcArg:null};
+const MD={cols:MEDIA_COLS,rpcTried:false,rows:[],error:null,loadedAt:0,busy:false,last:null,rpcArg:null};
 
 async function mediaOpenApi(){
   const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error('Sesi tidak ditemukan');
   const r=await fetch(SUPABASE_URL+'/rest/v1/',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,Accept:'application/openapi+json'}});
   if(!r.ok) throw new Error('OpenAPI HTTP '+r.status); return r.json();
 }
-async function mediaCols(force){
-  if(MD.cols&&!force) return MD.cols;
-  let names=null;
-  try{ const j=await mediaOpenApi(); const d=(j.definitions||j.components?.schemas||{})[MEDIA_TABLE]; if(d?.properties){ names=Object.keys(d.properties); } 
-       const p=j.paths?.['/rpc/ngebel_assert_media_unused']?.post?.parameters?.find(x=>x.schema?.properties)?.schema?.properties; if(p&&!MD.rpcArg){ const k=Object.keys(p)[0]; if(k) MD.rpcArg=k; } }catch(e){ console.warn('[Media] OpenAPI:',e.message); }
-  if(!names&&MD.rows[0]) names=Object.keys(MD.rows[0]);
-  if(!names) return null;
-  const s=new Set(names), m={all:s};
-  Object.keys(MEDIA_CAND).forEach(k=>{ m[k]=MEDIA_CAND[k].find(n=>s.has(n))||null; });
-  m.id=s.has('id')?'id':null; m.created=s.has('created_at')?'created_at':null;
-  MD.cols=m; return m;
+async function mediaCols(){
+  if(!MD.cols) MD.cols=MEDIA_COLS;
+  if(!MD.rpcArg&&!MD.rpcTried){ MD.rpcTried=true; // opsional: baca nama argumen fungsi; kegagalan tidak menghalangi apa pun
+    try{ const j=await mediaOpenApi(); const p=j.paths?.['/rpc/ngebel_assert_media_unused']?.post?.parameters?.find(x=>x.schema?.properties)?.schema?.properties; const k=p&&Object.keys(p)[0]; if(k) MD.rpcArg=k; }
+    catch(e){ console.warn('[Media] OpenAPI (opsional):',e.message); } }
+  return MD.cols;
 }
 const mediaPublicUrl=path=>sb.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
 const mediaRowPath=r=>MD.cols?.path?r[MD.cols.path]:null;
@@ -1626,18 +1627,16 @@ async function mediaLoad(){
   if(MD.busy) return; MD.busy=true;
   try{
     if(!await ensureSession()) return;
-    const {data,error}=await sb.from(MEDIA_TABLE).select('*').limit(500);
-    if(error) throw wrap(error);
-    MD.rows=data||[]; MD.error=null; await mediaCols(true);
-    const c=MD.cols&&MD.cols.created; if(c) MD.rows.sort((a,b)=>String(b[c]||'').localeCompare(String(a[c]||'')));
+    const {data,error}=await sb.from(MEDIA_TABLE).select(MEDIA_SELECT).order('created_at',{ascending:false}).limit(500);
+    if(error) throw mediaFail('Gagal membaca '+MEDIA_TABLE,error);
+    MD.rows=data||[]; MD.error=null; mediaCols();
   }catch(e){ MD.error=e; console.error(e); if(e.kind==='session') sessionExpired(); }
   finally{ MD.busy=false; MD.loadedAt=Date.now(); mediaPaint(); }
 }
 function mediaPaint(){
   const g=$('media-gallery'); if(!g) return;
   if(MD.error){ g.innerHTML=`<div class="error-box"><b>${MEDIA_TABLE}</b> tidak dapat dibaca. ${esc(MD.error.message)}<br><button class="btn btn-light btn-sm" id="media-retry" type="button" style="margin-top:8px">↻ Coba lagi</button></div>`; $('media-retry').onclick=()=>mediaLoad(); $('media-count').textContent=''; return; }
-  if(!MD.cols&&MD.rows.length) mediaCols();
-  const q=($('media-search').value||'').toLowerCase().trim();
+    const q=($('media-search').value||'').toLowerCase().trim();
   const list=MD.rows.filter(r=>!q||(mediaRowName(r)+' '+(mediaRowPath(r)||'')).toLowerCase().includes(q));
   $('media-count').textContent=`${list.length} dari ${MD.rows.length} gambar (data langsung dari ${MEDIA_TABLE})`;
   if(!list.length){ g.innerHTML=`<div class="empty">${MD.rows.length?'Tidak ada hasil pencarian.':'Belum ada gambar. Upload gambar pertama Anda.'}</div>`; return; }
@@ -1679,24 +1678,24 @@ async function mediaUpload(){
   try{
     const mime=await mediaSniff(f); if(!mime) throw new Error('Isi file bukan JPG, PNG, atau WebP yang valid.');
     if(!await ensureSession()) throw new Error('Sesi berakhir. Silakan masuk kembali.');
-    const cols=await mediaCols(true);
-    if(!cols||!cols.path) throw new Error('Kolom path file pada '+MEDIA_TABLE+' tidak dapat dipastikan (skema tidak terbaca). Upload dibatalkan agar tidak ada file tanpa metadata.');
+    const cols=MEDIA_COLS; mediaCols();
     const d=new Date(), id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
     path=`images/${d.getUTCFullYear()}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${id}-${mediaSafeName(f.name)}.${MEDIA_EXT[mime]}`;
     say('Mengunggah ke Storage…');
     const up=await sb.storage.from(MEDIA_BUCKET).upload(path,f,{contentType:mime,cacheControl:'31536000',upsert:false});
-    if(up.error){ const x=up.error; path=null; throw new Error('Upload Storage gagal: '+x.message+(/row-level|policy|unauthorized|403/i.test(x.message+(x.statusCode||''))?' (ditolak oleh policy Storage: hanya master_admin yang diizinkan).':'')); }
+    if(up.error){ const x=up.error; path=null; throw mediaFail('Upload Storage gagal (bucket '+MEDIA_BUCKET+')',x); }
     const url=mediaPublicUrl(path);
     const row={}; row[cols.path]=path;
-    if(cols.url) row[cols.url]=url; if(cols.name) row[cols.name]=f.name; if(cols.mime) row[cols.mime]=mime;
-    if(cols.size) row[cols.size]=f.size; if(cols.bucket) row[cols.bucket]=MEDIA_BUCKET; if(cols.by) row[cols.by]=state.user.id;
+    row[cols.url]=url; row[cols.name]=f.name; row[cols.mime]=mime;
+    row[cols.size]=f.size; row[cols.by]=state.user.id;
     say('Menyimpan metadata…');
     const ins=await sb.from(MEDIA_TABLE).insert(row).select();
     if(ins.error||!ins.data||!ins.data.length){
-      const msg=ins.error?ins.error.message:'tidak ada baris tersimpan (RLS menolak)';
-      const rm=await sb.storage.from(MEDIA_BUCKET).remove([path]); // batalkan: jangan tinggalkan file yatim
-      const cleaned=!rm.error&&rm.data&&rm.data.length;
-      path=null; throw new Error('Metadata gagal disimpan: '+msg+(cleaned?' File di Storage sudah dibatalkan.':' PERHATIAN: file mungkin masih ada di Storage.'));
+      const msg=ins.error?mediaDetail(ins.error):'tidak ada baris tersimpan (kemungkinan RLS menolak INSERT)';
+      const rm=await sb.storage.from(MEDIA_BUCKET).remove([path]); // penanganan file yatim: batalkan upload agar Storage = database
+      const cleaned=!rm.error&&rm.data&&rm.data.length, orphan=path; path=null;
+      const x=new Error('Metadata gagal disimpan ke '+MEDIA_TABLE+': '+msg+(cleaned?' | File di Storage sudah dibatalkan (tidak ada file yatim).':' | PERHATIAN: pembatalan file gagal'+(rm.error?' ('+mediaDetail(rm.error)+')':' (tidak terhapus)')+'. File yatim: '+MEDIA_BUCKET+'/'+orphan+' , hapus manual di Storage.'));
+      x.kind=ins.error?classify(ins.error):'unknown'; throw x;
     }
     path=null; inp.value=''; say('Upload berhasil.');
     $('media-result').innerHTML=`<div class="notice" style="margin-top:12px"><b>URL publik:</b><div class="toolbar" style="margin:8px 0 0"><input class="field" id="media-url-out" readonly value="${esc(url)}" style="flex:1;min-width:220px"><button class="btn btn-primary btn-sm" type="button" data-mact="copy" data-url="${esc(url)}">Salin URL</button><a class="btn btn-light btn-sm" href="${esc(url)}" target="_blank" rel="noopener">Buka</a></div></div>`;
@@ -1717,7 +1716,7 @@ async function mediaAssertUnused(id){
     break;
   }
   const k=classify(last);
-  return {ok:false,msg:k==='missing-function'||k==='network'||k==='session'||k==='permission'?'Tidak dapat memverifikasi pemakaian gambar ('+(KIND_TEXT[k]||'')+') Penghapusan dibatalkan. Detail: '+last.message:last.message||'Gambar masih digunakan.'};
+  return {ok:false,msg:k==='missing-function'||k==='network'||k==='session'||k==='permission'?'Tidak dapat memverifikasi pemakaian gambar ('+(KIND_TEXT[k]||'')+') Penghapusan dibatalkan. Detail: '+mediaDetail(last):mediaDetail(last)};
 }
 async function mediaDelete(id,btn){
   if(!isMaster()) return toast('Hanya Master Admin','error');
@@ -1731,10 +1730,10 @@ async function mediaDelete(id,btn){
     const chk=await mediaAssertUnused(id);
     if(!chk.ok){ toast('Penghapusan diblokir: '+chk.msg,'error'); return; }
     const rm=await sb.storage.from(MEDIA_BUCKET).remove([path]);
-    if(rm.error) throw new Error('File Storage gagal dihapus, metadata TIDAK dihapus: '+rm.error.message);
+    if(rm.error) throw new Error('File Storage gagal dihapus, metadata TIDAK dihapus: '+mediaDetail(rm.error));
     if(!rm.data||!rm.data.length) throw new Error('File Storage tidak terhapus (tidak ditemukan atau ditolak policy), metadata TIDAK dihapus.');
     const del=await sb.from(MEDIA_TABLE).delete().eq('id',id).select();
-    if(del.error) throw new Error('File Storage sudah terhapus tetapi metadata gagal dihapus: '+del.error.message);
+    if(del.error) throw new Error('File Storage sudah terhapus tetapi metadata gagal dihapus: '+mediaDetail(del.error));
     if(!del.data||!del.data.length) throw new Error('File Storage sudah terhapus tetapi metadata tidak terhapus (ditolak RLS atau sudah tidak ada).');
     toast('Gambar dihapus','success'); MD.loadedAt=0; await mediaLoad();
   }catch(e){ console.error(e); if(e.kind==='session') sessionExpired(); toast(e.message||'Hapus gagal','error'); }
