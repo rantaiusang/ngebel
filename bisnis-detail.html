@@ -110,7 +110,7 @@
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261219"></script>
+  <script src="assets/js/ngebel.js?v=20261221"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
 (function(){
@@ -176,7 +176,7 @@
     var wa=waLink(waNumber(b.whatsapp),name);
     var maps=mapsLink(address);
     var tel=text(b.phone).replace(/[^\d+]/g,'');
-    var cat=(N.categories&&N.categories[b.category])||text(b.category);
+    var cat=N.categoryLabel(b.category); /* tabel kategori -> daftar lama -> slug dirapikan; tidak pernah error */
 
     return '<a class="text-link" href="bisnis.html">Direktori usaha</a>'+
       '<div class="bd-main">'+
@@ -226,9 +226,12 @@
   N.sb().from('business_profiles').select(BIZ_COLS).eq('slug',slug).eq('status','published').maybeSingle().then(function(r){
     if(r.error) return state('Data belum dapat dimuat','Coba lagi beberapa saat.',true);
     var b=r.data; if(!b) return state('Usaha tidak ditemukan','Usaha ini belum dipublikasikan atau sudah tidak tersedia.');
-    box.innerHTML=detailHtml(b);
-    applyMeta(b);
-    return loadCatalog(b);
+    /* Label kategori dimuat dulu; kegagalan tidak menghalangi halaman (label cadangan dipakai) */
+    return N.loadCategories().then(function(){
+      box.innerHTML=detailHtml(b);
+      applyMeta(b);
+      return loadCatalog(b);
+    });
   }).catch(function(e){
     console.error('[NGEBEL] detail usaha:',e);
     if(!box.querySelector('.bd-main')) state('Data belum dapat dimuat','Coba lagi beberapa saat.',true);
