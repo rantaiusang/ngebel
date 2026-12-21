@@ -155,6 +155,10 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .vv-state b{font:800 1.4rem var(--fd);display:block;margin-bottom:.4rem}
 .vv-state p{color:var(--mu);margin:0 0 1.2rem;max-width:460px}
 .vv-state.vv-err{border-color:rgba(248,113,113,.4)}
+.vs-card[data-href]{cursor:pointer}
+.vs-b h3 a{color:inherit;text-decoration:none}
+.vs-b h3 a:focus-visible{outline:2px solid var(--pr);outline-offset:3px;border-radius:6px}
+.vs-fb{display:grid;place-items:center;font:800 3rem var(--fd);color:rgba(33,198,183,.55)}
 @media(hover:none){.vs-nav{width:34px;height:34px;margin-top:-17px}}
 @media(max-width:760px){.vv .evs-ctl{display:none}}
 .cat{padding:1.5rem;display:flex;flex-direction:column;gap:.5rem}
@@ -600,59 +604,59 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
       .then(function(r){el.innerHTML=(!r.error&&r.data&&r.data.length)?r.data.map(bizCard).join(''):e},function(){el.innerHTML=e});
     }catch(x){el.innerHTML=e}
   }
-  /* ---- Slot Iklan VIP: RPC get_active_vip_slots() ----
-     Sumber tunggal: hak VIP mitra dari Manajemen VIP (tabel business_vip + business_vip_photos).
-     Syarat tayang (is_active, periode, usaha published) ditegakkan oleh RPC di database; filter di sini
-     hanya pengaman tambahan. Tidak memakai Sponsor VVIP, ad_packages, ad_campaigns, atau daftar usaha
-     terverifikasi, dan tidak ada data cadangan/dummy. SQL: supabase/vip/03-USULAN-slot-vip-publik.sql */
+  /* ---- Slot Iklan VIP: RPC publik get_active_business_vip() ----
+     Kolom yang dikembalikan RPC: business_id, business_name, slug, category, description, address, image_url, whatsapp.
+     Syarat tayang (VIP aktif, periode, usaha published) ditegakkan di database oleh RPC; halaman tidak membaca
+     tabel business_vip secara langsung. Satu-satunya kolom foto adalah image_url: jika RPC mengembalikan beberapa
+     baris untuk usaha yang sama, foto-fotonya digabung menjadi satu kartu bergeser; jika satu baris, satu foto.
+     Tidak ada data cadangan/dummy. */
   var vbox=document.getElementById('vipSlotBox'),VS_MAX=20;
   var VS_PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   var VS_L='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',VS_R='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   var VS_WA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a15 15 0 0 1-1.73-.64c-3.04-1.31-5.02-4.37-5.17-4.57-.15-.2-1.24-1.65-1.24-3.15s.78-2.23 1.06-2.54c.28-.3.6-.38.8-.38l.58.01c.19 0 .44-.07.68.52.25.6.85 2.07.93 2.22.07.15.12.33.02.52-.1.2-.15.32-.3.5l-.45.52c-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.07.12.07.72-.18 1.42z"/></svg>';
-  function vsEmpty(){vbox.innerHTML='<div class="vv-state"><div><b>Slot Iklan Tersedia</b></div></div>'}
+  function vsEmpty(){vbox.innerHTML='<div class="vv-state"><div><b>Slot Iklan VIP Tersedia</b></div></div>'}
   function vsErr(e){
     try{console.error('[Slot Iklan VIP]',e)}catch(x){}
-    vbox.innerHTML='<div class="vv-state vv-err"><div><b>Slot Iklan VIP belum dapat dimuat</b><p>Bagian lain halaman tetap berfungsi. Silakan coba lagi.</p><button type="button" class="btn btn-o" id="vsRetry">Coba lagi</button></div></div>';
+    vbox.innerHTML='<div class="vv-state vv-err"><div><b>Slot Iklan VIP belum dapat dimuat</b><p>Terjadi kendala saat mengambil data dari server. Bagian lain halaman tetap berfungsi. Silakan coba lagi.</p><button type="button" class="btn btn-o" id="vsRetry">Coba lagi</button></div></div>';
     var r=document.getElementById('vsRetry');if(r)r.addEventListener('click',vsLoad);
-  }
-  function vsToday(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'})}
-  /* Pengaman tambahan (RPC tetap penegak utama): nonaktif / di luar periode / bukan published tidak ditampilkan. */
-  function vsEligible(r,t){
-    if(!r||!r.business_name||!r.slug||r.is_active===false)return false;
-    if(r.status!=null&&r.status!=='published')return false;
-    var s=r.starts_on?String(r.starts_on).slice(0,10):'',e=r.ends_on?String(r.ends_on).slice(0,10):'';
-    return !((s&&s>t)||(e&&e<t));
   }
   /* Nomor WhatsApp dari data mitra: hanya digit; awalan 0 -> 62; valid 8-15 digit, selain itu tidak ada tombol. */
   function vsWa(raw){var d=String(raw==null?'':raw).replace(/\D+/g,'');if(!d)return'';if(d.charAt(0)==='0')d='62'+d.slice(1);return(d.length>=8&&d.length<=15)?d:''}
-  /* Rencana tayang: urut sesuai pengelolaan Master Admin (sort_order, lalu urutan RPC); foto dari data tersimpan
-     (photos[] atau image_url), tanpa duplikat (di satu usaha maupun antar usaha); total foto dibatasi VS_MAX. */
+  /* Rencana tayang: baris RPC dikelompokkan per usaha (business_id), urutan RPC dipertahankan; foto = image_url
+     (tanpa duplikat, di satu usaha maupun antar usaha); total foto dibatasi VS_MAX. Usaha tanpa foto tetap tampil
+     dengan penanda inisial (tidak memakai gambar pengganti). */
   function vsPlan(rows,max){
-    var t=vsToday(),seen={},left=max,out=[];
-    var list=rows.map(function(r,i){return{r:r,i:i}}).filter(function(x){return vsEligible(x.r,t)});
-    list.sort(function(a,b){var x=Number(a.r.sort_order),y=Number(b.r.sort_order);x=(a.r.sort_order==null||!isFinite(x))?Infinity:x;y=(b.r.sort_order==null||!isFinite(y))?Infinity:y;return x===y?a.i-b.i:(x<y?-1:1)});
-    for(var k=0;k<list.length&&left>0;k++){
-      var r=list[k].r,src=Array.isArray(r.photos)?r.photos:(r.image_url?[r.image_url]:[]),ph=[];
-      src.forEach(function(u){u=NGEBEL.safeUrl(typeof u==='string'?u.trim():'');if(u&&!seen[u]){seen[u]=1;ph.push(u)}});
-      if(!ph.length)continue;                 // tanpa foto tersimpan: tidak ditampilkan (tidak ada gambar pengganti)
-      ph=ph.slice(0,left);left-=ph.length;
-      out.push({name:r.business_name,slug:r.slug,category:r.category,address:r.address,whatsapp:r.whatsapp,photos:ph});
-    }
+    var order=[],map={};
+    rows.forEach(function(r){
+      if(!r||!r.business_name||!r.slug)return;
+      var key=r.business_id||r.slug,b=map[key];
+      if(!b){b=map[key]={name:r.business_name,slug:r.slug,category:r.category,address:r.address,whatsapp:r.whatsapp,photos:[]};order.push(b)}
+      else{if(!b.address&&r.address)b.address=r.address;if(!b.whatsapp&&r.whatsapp)b.whatsapp=r.whatsapp;if(!b.category&&r.category)b.category=r.category}
+      var u=NGEBEL.safeUrl(typeof r.image_url==='string'?r.image_url.trim():'');
+      if(u&&b.photos.indexOf(u)<0)b.photos.push(u);
+    });
+    var left=max,seen={},out=[];
+    order.forEach(function(b){
+      var ph=b.photos.filter(function(u){if(seen[u])return false;seen[u]=1;return true});
+      if(ph.length){if(left<=0)return;ph=ph.slice(0,left);left-=ph.length}
+      b.photos=ph;out.push(b);
+    });
     return out;
   }
   function vsCard(b,ci){
     var n=b.photos.length,wa=vsWa(b.whatsapp),cat=(NGEBEL.categories||{})[b.category]||b.category||'';
-    var slides=b.photos.map(function(u,k){
+    var href='bisnis-detail.html?slug='+encodeURIComponent(b.slug);
+    var slides=n?b.photos.map(function(u,k){
       return '<div class="vs-sl" role="group" aria-roledescription="slide" aria-label="Foto '+(k+1)+' dari '+n+'"><img src="'+esc(u)+'" alt="'+esc(b.name)+(n>1?' - foto '+(k+1):'')+'"'+(ci===0&&k===0?'':' loading="lazy"')+' decoding="async" draggable="false" onerror="this.style.display=\'none\'"></div>';
-    }).join('');
+    }).join(''):'<div class="vs-sl vs-fb" aria-hidden="true">'+esc(String(b.name).trim().charAt(0).toUpperCase())+'</div>';
     var ctl=n>1?'<button type="button" class="vs-nav vs-prev" data-vs="-1" aria-label="Foto sebelumnya" disabled>'+VS_L+'</button><button type="button" class="vs-nav vs-next" data-vs="1" aria-label="Foto berikutnya">'+VS_R+'</button>'+
       '<span class="vs-count" aria-live="polite">1 / '+n+'</span><div class="vs-dots" aria-hidden="true">'+b.photos.map(function(_,k){return'<i'+(k?'':' class="on"')+'></i>'}).join('')+'</div>':'';
     var msg=encodeURIComponent('Halo, saya melihat '+b.name+' di NGEBEL dan ingin bertanya.');
-    return '<article class="vs-card"><div class="vs-ph"><span class="vs-tag">VIP</span><div class="vs-track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Foto '+esc(b.name)+(n>1?'. Geser untuk melihat foto lainnya.':'')+'">'+slides+'</div>'+ctl+'</div>'+
-      '<div class="vs-b">'+(cat?'<span class="pill">'+esc(cat)+'</span>':'')+'<h3>'+esc(b.name)+'</h3>'+
+    return '<article class="vs-card" data-href="'+esc(href)+'"><div class="vs-ph"><span class="vs-tag">VIP</span><div class="vs-track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Foto '+esc(b.name)+(n>1?'. Geser untuk melihat foto lainnya.':'')+'">'+slides+'</div>'+ctl+'</div>'+
+      '<div class="vs-b">'+(cat?'<span class="pill">'+esc(cat)+'</span>':'')+'<h3><a href="'+esc(href)+'">'+esc(b.name)+'</a></h3>'+
       (b.address?'<p class="vloc">'+VS_PIN+'<span>'+esc(b.address)+'</span></p>':'')+
       '<div class="vs-act">'+(wa?'<a class="btn btn-p vs-wa" href="https://wa.me/'+wa+'?text='+msg+'" target="_blank" rel="noopener" aria-label="Hubungi '+esc(b.name)+' lewat WhatsApp">'+VS_WA+'WhatsApp</a>':'')+
-      '<a class="btn btn-o vs-det" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'" aria-label="Lihat detail '+esc(b.name)+'">Lihat Detail</a></div></div></article>';
+      '<a class="btn btn-o vs-det" href="'+esc(href)+'" aria-label="Lihat detail '+esc(b.name)+'">Lihat Detail</a></div></div></article>';
   }
   function vsSync(tr){
     var card=tr.closest('.vs-card'),n=tr.children.length,w=tr.clientWidth||1,i=Math.max(0,Math.min(n-1,Math.round(tr.scrollLeft/w)));
@@ -666,16 +670,21 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     if(vsBound)return;vsBound=true;               // delegasi: satu set listener untuk semua kartu, aman saat render ulang
     vbox.addEventListener('scroll',function(e){if(e.target.classList&&e.target.classList.contains('vs-track'))vsSync(e.target)},{capture:true,passive:true});
     vbox.addEventListener('click',function(e){
-      var b=e.target.closest&&e.target.closest('[data-vs]');if(!b)return;
+      var t=e.target.closest?e.target:e.target.parentElement;if(!t)return;
+      var b=t.closest('[data-vs]');
+      if(!b){var c=!t.closest('a,button')&&t.closest('.vs-card[data-href]');if(c)location.href=c.getAttribute('data-href');return}
       var tr=b.closest('.vs-card').querySelector('.vs-track'),rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       tr.scrollBy({left:Number(b.getAttribute('data-vs'))*tr.clientWidth,behavior:rm?'auto':'smooth'});
     });
   }
+  var vsSeq=0;
   function vsLoad(){
+    var my=++vsSeq;
     vbox.innerHTML='<div class="vv-state"><div><b>Memuat Slot Iklan VIP…</b></div></div>';
     var q;
-    try{q=NGEBEL.sb().rpc('get_active_vip_slots')}catch(e){return vsErr(e)}
-    q.then(function(r){
+    try{q=NGEBEL.sb().rpc('get_active_business_vip')}catch(e){return vsErr(e)}
+    Promise.resolve(q).then(function(r){
+      if(my!==vsSeq)return;                      // permintaan lama diabaikan jika sudah ada percobaan ulang
       if(r.error)return vsErr(r.error);
       var d=Array.isArray(r.data)?r.data:[];
       if(!d.length)return vsEmpty();
@@ -683,7 +692,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
       if(!d.some(function(x){return x&&x.business_name&&x.slug}))return vsErr(new Error('Respons RPC tidak memuat business_name dan slug. Kolom yang diterima: '+Object.keys(d[0]||{}).join(', ')));
       var plan=vsPlan(d,VS_MAX);
       plan.length?vsRender(plan):vsEmpty();
-    },vsErr);
+    }).catch(function(e){if(my===vsSeq)vsErr(e)});
   }
   function init(){
     try{if(!window.supabase||!window.NGEBEL)vsErr(new Error('Supabase SDK atau NGEBEL belum dimuat.'));else vsLoad()}catch(x){vsErr(x)}
