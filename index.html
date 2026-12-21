@@ -244,6 +244,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .wxp-big{width:84px;height:84px;flex:none}
 .wxp-t{display:block;font:800 3.2rem/1 var(--fd);letter-spacing:-.04em}
 .wxp-d{display:block;font:600 1.05rem var(--fd);margin-top:.3rem}
+.wxp-est{margin:0;font-size:.74rem;line-height:1.45;color:#c6d6da}
 .wxp-sun{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.82rem;color:#d3e2e5}
 .wxp-sun span{display:inline-flex;align-items:center;gap:.4rem}
 .wxp-sun svg{width:17px;height:17px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -764,9 +765,9 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
        1) cache Supabase (ngebel_weather_cache, location_key 'telaga-ngebel') bila ada dan valid
        2) bila cache kosong/gagal/tidak valid: Open-Meteo langsung dari browser (maks. 1 request / 15 menit)
        3) bila keduanya gagal: pesan ramah + tombol coba lagi (tanpa angka karangan) */
-  var WX_NAME='Telaga Ngebel, Ponorogo',WX_LAT=-7.8114,WX_LON=111.6261,FRESH_MIN=60,STALE_MIN=90,FB_TTL=15*6e4,FB_KEY='ngebel_wx_fb_v1',HIDE_KEY='ngebel_wx_hidden_v1';
+  var WX_NAME='Telaga Ngebel, Ponorogo',WX_LAT=-7.8114,WX_LON=111.6261,FRESH_MIN=60,STALE_MIN=90,FB_TTL=15*6e4,FB_KEY='ngebel_wx_fb_v2',HIDE_KEY='ngebel_wx_hidden_v1';
   var WX_API='https://api.open-meteo.com/v1/forecast?latitude='+WX_LAT+'&longitude='+WX_LON
-    +'&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m'
+    +'&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m'
     +'&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index'
     +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max'
     +'&forecast_days=7&timezone='+encodeURIComponent(TZ);
@@ -875,7 +876,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     (d.time||[]).slice(0,7).forEach(function(date,i){function dv(k){return nn(d[k]&&d[k][i])}
       days.push({date:date,weather_code:dv('weather_code'),temp_max:dv('temperature_2m_max'),temp_min:dv('temperature_2m_min'),rain_probability_max:dv('precipitation_probability_max'),sunrise:(d.sunrise&&d.sunrise[i])||null,sunset:(d.sunset&&d.sunset[i])||null,uv_index_max:dv('uv_index_max')})});
     return{location_name:WX_NAME,temperature:c.temperature_2m,feels_like:nn(c.apparent_temperature),humidity:nn(c.relative_humidity_2m),wind_speed:nn(c.wind_speed_10m),rain_probability:at('precipitation_probability'),weather_code:code,weather_description:code!=null?(WXN[code]||null):null,
-      forecast_data:{current:{time:c.time,temperature:nn(c.temperature_2m),feels_like:nn(c.apparent_temperature),humidity:nn(c.relative_humidity_2m),precipitation:nn(c.precipitation),weather_code:code,wind_speed:nn(c.wind_speed_10m),wind_direction:nn(c.wind_direction_10m),rain_probability:at('precipitation_probability'),wind_gusts:at('wind_gusts_10m'),cloud_cover:at('cloud_cover'),visibility:at('visibility'),uv_index:at('uv_index')},hourly:hourly,daily:days},
+      forecast_data:{current:{time:c.time,temperature:nn(c.temperature_2m),feels_like:nn(c.apparent_temperature),humidity:nn(c.relative_humidity_2m),precipitation:nn(c.precipitation),weather_code:code,wind_speed:nn(c.wind_speed_10m),wind_direction:nn(c.wind_direction_10m),rain_probability:at('precipitation_probability'),wind_gusts:at('wind_gusts_10m'),cloud_cover:first(nn(c.cloud_cover),at('cloud_cover')),visibility:at('visibility'),uv_index:at('uv_index')},hourly:hourly,daily:days},
       fetched_at:nowIso,updated_at:nowIso};
   }
   var fbMem=null; // {t,row}: hasil Open-Meteo terakhir, dipakai ulang selama 15 menit (juga lewat sessionStorage antar-halaman)
@@ -891,6 +892,23 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   }
 
   /* ---- model tampilan dari satu baris data ---- */
+  function condNow(code,p,cc){ // kondisi SEKARANG: weather_code + curah hujan saat ini + tutupan awan, bukan peluang hujan
+    var o={code:code,desc:wxName(code),adj:false,p:p,cc:cc};
+    var rainCode=code!=null&&((code>=51&&code<=67)||(code>=80&&code<=82));
+    if(rainCode&&p!=null&&p<0.1){ // kode hujan tetapi tidak ada curah hujan terukur
+      o.adj=true;
+      if(cc==null){o.code=null;o.desc='Tidak ada hujan saat ini'}
+      else if(cc>=88){o.code=3;o.desc='Mendung'}
+      else if(cc>=25){o.code=2;o.desc='Berawan'}
+      else{o.code=1;o.desc='Cerah berawan'}
+    }
+    return o;
+  }
+  function estText(m){
+    var c=m.cond,t='Kondisi saat ini adalah estimasi model cuaca, bukan pengamatan langsung.';
+    if(c.adj)t+=' Model memberi kode hujan, tetapi curah hujan saat ini '+nf(c.p,1,' mm')+(c.cc!=null?'; kondisi langit ditentukan dari tutupan awan '+Math.round(c.cc)+'%.':'; tutupan awan tidak tersedia.');
+    return t;
+  }
   function wxModel(row){
     var fd=row.forecast_data;if(typeof fd==='string'){try{fd=JSON.parse(fd)}catch(e){fd=null}}fd=fd&&typeof fd==='object'?fd:{};
     var cur=fd.current&&typeof fd.current==='object'?fd.current:{},hours=Array.isArray(fd.hourly)?fd.hourly:[],daily=Array.isArray(fd.daily)?fd.daily:[];
@@ -898,10 +916,10 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     var list=hours.filter(function(h){var t=h&&pd(h.time);return t&&Math.floor(t.d.getTime()/36e5)>=nowH}).slice(0,24);
     var mh=list.length&&Math.floor(pd(list[0].time).d.getTime()/36e5)===nowH?list[0]:{};
     function cv(k){return first(num(cur[k]),num(mh[k]))}
-    var code=first(num(row.weather_code),cv('weather_code')),night=isNight(nowD,daily),k=kind(code);
+    var code0=first(num(row.weather_code),cv('weather_code')),cond=condNow(code0,first(num(cur.precipitation),num(mh.precipitation)),cv('cloud_cover')),code=cond.code,night=isNight(nowD,daily),k=kind(code);
     var theme=night&&(k==='clear'||k==='few'||k==='part'||k==='na')?'th-night':k==='clear'||k==='few'?'th-clear':k==='rain'||k==='drizzle'||k==='snow'?'th-rain':k==='storm'?'th-storm':'th-cloud';
     return{row:row,cur:cur,hours:hours,daily:daily,list:list,nowD:nowD,nowH:nowH,at:at,age:age,old:old,code:code,night:night,theme:theme,
-      name:row.location_name||WX_NAME,desc:row.weather_description||wxName(code),temp:num(row.temperature),
+      name:row.location_name||WX_NAME,cond:cond,desc:cond.desc,temp:num(row.temperature),
       feels:first(num(row.feels_like),cv('feels_like')),hum:first(num(row.humidity),cv('humidity')),ws:first(num(row.wind_speed),cv('wind_speed')),
       dir:cv('wind_direction'),gust:cv('wind_gusts'),rain:first(num(row.rain_probability),cv('rain_probability')),
       t0:daily.filter(function(d){return d&&d.date===fYmd.format(nowD)})[0]||{}};
@@ -911,20 +929,20 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     return(m.old?'Data terakhir diperbarui ':'Diperbarui ')+fDay.format(m.at)+' pukul '+fTime.format(m.at).replace(':','.')+' WIB ('+ago(m.at.getTime())+')'+(m.old?'. Pembaruan terbaru belum tersedia.':'');
   }
   function panelHtml(m){
-    var M=[['thermo','Terasa seperti',nf(m.feels,0,'\u00b0C'),''],['hum','Kelembapan',nf(m.hum,0,'%'),''],['wind','Angin',nf(m.ws,0,' km/j'),m.dir!=null?compassFull(m.dir):''],['drop','Peluang hujan',nf(m.rain,0,'%'),'']];
+    var M=[['thermo','Terasa seperti',nf(m.feels,0,'\u00b0C'),''],['hum','Kelembapan',nf(m.hum,0,'%'),''],['wind','Angin',nf(m.ws,0,' km/j'),m.dir!=null?compassFull(m.dir):''],['drop','Peluang hujan',nf(m.rain,0,'%'),'Prakiraan jam ini']];
     var h='<div class="wxp-hero '+m.theme+'"><div class="wxp-main"><div class="wxp-big">'+ico(m.code,m.night,true)+'</div><div><b class="wxp-t">'+nf(m.temp,0,'\u00b0C')+'</b><span class="wxp-d">'+esc(m.desc)+'</span></div></div>'
-      +((m.t0.sunrise||m.t0.sunset)?'<div class="wxp-sun">'+(m.t0.sunrise?'<span>'+si('up')+'Terbit '+hhmm(m.t0.sunrise)+'</span>':'')+(m.t0.sunset?'<span>'+si('dn')+'Terbenam '+hhmm(m.t0.sunset)+'</span>':'')+'</div>':'')+'</div>';
+      +((m.t0.sunrise||m.t0.sunset)?'<div class="wxp-sun">'+(m.t0.sunrise?'<span>'+si('up')+'Terbit '+hhmm(m.t0.sunrise)+'</span>':'')+(m.t0.sunset?'<span>'+si('dn')+'Terbenam '+hhmm(m.t0.sunset)+'</span>':'')+'</div>':'')+'<p class="wxp-est">'+esc(estText(m))+'</p></div>';
     h+='<div class="wxp-mt">'+M.map(function(x){var na=x[2]==='\u2014';return'<div class="wxp-m'+(na?' na':'')+'">'+si(x[0])+'<span>'+x[1]+'</span><b>'+esc(x[2])+'</b>'+(x[3]&&!na?'<small>'+esc(x[3])+'</small>':'<small></small>')+'</div>'}).join('')+'</div>';
     h+='<div class="wxp-sec"><h3>'+si('cloud')+'Prakiraan per jam <small>(WIB)</small></h3>'
-      +(m.list.length?'<ul class="wxp-hr" id="wxHr" tabindex="0" aria-label="Prakiraan cuaca per jam">'+m.list.map(function(x){var t=pd(x.time),isNow=Math.floor(t.d.getTime()/36e5)===m.nowH,c=num(x.weather_code),rp=num(x.rain_probability);
-        return'<li'+(isNow?' class="now"':'')+' title="'+esc(wxName(c))+'"><span class="h">'+(isNow?'Sekarang':esc(fTime.format(t.d).replace(':','.')))+'</span><span class="i">'+ico(c,isNight(t.d,m.daily),false)+'</span><span class="t">'+nf(num(x.temperature),0,'\u00b0')+'</span><span class="r">'+(rp==null?'':Math.round(rp)+'%')+'</span></li>'}).join('')+'</ul>'
+      +(m.list.length?'<ul class="wxp-hr" id="wxHr" tabindex="0" aria-label="Prakiraan cuaca per jam">'+m.list.map(function(x){var t=pd(x.time),isNow=Math.floor(t.d.getTime()/36e5)===m.nowH,c=isNow?m.code:num(x.weather_code),rp=num(x.rain_probability);
+        return'<li'+(isNow?' class="now"':'')+' title="'+esc(isNow?m.desc:wxName(c))+'"><span class="h">'+(isNow?'Sekarang':esc(fTime.format(t.d).replace(':','.')))+'</span><span class="i">'+ico(c,isNight(t.d,m.daily),false)+'</span><span class="t">'+nf(num(x.temperature),0,'\u00b0')+'</span><span class="r">'+(rp==null?'':Math.round(rp)+'%')+'</span></li>'}).join('')+'</ul>'
         :'<p class="wxp-na">'+(m.hours.length?'Prakiraan per jam sudah tidak berlaku karena data lama. Menunggu pembaruan.':'Prakiraan per jam belum tersedia.')+'</p>')+'</div>';
     var today=fYmd.format(m.nowD),days=m.daily.slice(0,7);
     h+='<div class="wxp-sec"><h3>'+si('cal')+'Prakiraan harian</h3>'
       +(days.length?'<ul class="wxp-dl">'+days.map(function(x){var dt=pd(x.date),isT=x.date===today,c=num(x.weather_code),rp=num(x.rain_probability_max),mid=dt?new Date(dt.d.getTime()+12*36e5):null;
         return'<li'+(isT?' class="today"':'')+'><span class="wxp-dn"><b>'+(isT?'Hari ini':mid?esc(fWd.format(mid)):'\u2014')+'</b><small>'+(mid?esc(new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',timeZone:TZ}).format(mid)):'')+'</small></span><span class="wxp-di">'+ico(c,false,false)+'</span><span class="wxp-ds">'+esc(c==null?'\u2014':wxName(c))+(rp!=null?'<em>'+si('drop')+Math.round(rp)+'%</em>':'')+'</span><span class="wxp-dt">'+nf(num(x.temp_max),0,'\u00b0')+' <small>'+nf(num(x.temp_min),0,'\u00b0')+'</small></span></li>'}).join('')+'</ul>'
         :'<p class="wxp-na">Prakiraan harian belum tersedia.</p>')+'</div>';
-    h+='<div class="wxp-sec wxp-adv"><h3>'+si('info')+'Saran untuk wisatawan</h3><ul>'+wxAdvice(m.row,Object.assign({},m.cur,{wind_gusts:m.gust}),m.list,m.old).map(function(t){return'<li>'+esc(t)+'</li>'}).join('')+'</ul><p>Saran bersifat umum berdasarkan prakiraan dan bukan jaminan kondisi di lapangan.</p></div>';
+    h+='<div class="wxp-sec wxp-adv"><h3>'+si('info')+'Saran untuk wisatawan</h3><ul>'+wxAdvice(Object.assign({},m.row,{weather_code:m.code}),Object.assign({},m.cur,{wind_gusts:m.gust}),m.list,m.old).map(function(t){return'<li>'+esc(t)+'</li>'}).join('')+'</ul><p>Saran bersifat umum berdasarkan prakiraan dan bukan jaminan kondisi di lapangan.</p></div>';
     return h;
   }
 
