@@ -285,20 +285,6 @@
       pointer-events: none;
     }
 
-    .hero::after {
-      content: "N";
-      position: absolute;
-      right: 8%;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: 'Outfit', sans-serif;
-      font-size: clamp(250px, 38vw, 520px);
-      font-weight: 800;
-      line-height: 1;
-      color: rgba(33,198,183,.035);
-      pointer-events: none;
-    }
-
     .hero-content {
       position: relative;
       z-index: 2;
@@ -633,19 +619,6 @@
         linear-gradient(120deg, #10323b, #0a222b);
     }
 
-    .cta-box::after {
-      content: "N";
-      position: absolute;
-      right: 35px;
-      bottom: -90px;
-      font-family: 'Outfit', sans-serif;
-      font-size: 290px;
-      line-height: 1;
-      font-weight: 800;
-      color: rgba(103,232,249,.045);
-      pointer-events: none;
-    }
-
     .cta-content {
       position: relative;
       z-index: 2;
@@ -708,6 +681,17 @@
       color: #718890;
       font-size: 11px;
     }
+
+    /* Footer: disalin dari index.html (.foot / .fg / .copy) */
+    .foot{background:#051218;border-top:1px solid var(--border);padding:3.5rem 0 2rem}
+    .fg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:2rem}
+    .foot a{display:block;color:var(--muted);text-decoration:none;padding:.25rem 0;font-size:.95rem}
+    .foot a:hover{color:var(--primary)}
+    .foot p{color:var(--muted);font-size:.93rem;max-width:340px}
+    .foot .brand{display:flex;align-items:center;gap:11px;color:var(--white);padding:0}
+    .foot .brand-name{font:800 21px 'Outfit',system-ui,sans-serif;letter-spacing:1px}
+    .copy{margin-top:2.5rem;padding-top:1.4rem;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+    @media(max-width:760px){.fg{grid-template-columns:1fr 1fr}.fg>div:first-child{grid-column:1/-1}}
 
     /* REVEAL */
 
@@ -892,6 +876,53 @@
       }
     }
   </style>
+  <style id="about-tidy">
+    /* Perapian tata letak: judul bagian rata tengah, isi kotak rapi dan seragam */
+    .hero-content { margin-inline: auto; text-align: center; padding: 90px 0; }
+    .hero p { margin-inline: auto; }
+    .hero-actions { justify-content: center; }
+    .hero h1 { line-height: 1.08; }
+
+    .section > .container > .eyebrow,
+    .section-heading > .eyebrow,
+    .cta-content > .eyebrow,
+    .intro-text > .eyebrow { display: flex; justify-content: center; }
+    .section > .container > .eyebrow::after,
+    .section-heading > .eyebrow::after,
+    .cta-content > .eyebrow::after,
+    .intro-text > .eyebrow::after { content: ""; width: 24px; height: 1px; background: var(--primary); }
+    .section > .container > h2,
+    .section-heading > h2,
+    .intro-text > h2,
+    .cta-content > h2 { text-align: center; }
+    .section-desc { margin-inline: auto; text-align: center; }
+
+    .intro-text { margin-inline: auto; text-align: center; max-width: 760px; }
+    .intro-panel { padding: 46px 38px; }
+
+    .section-heading { text-align: center; }
+    .mission-vision-grid { align-items: stretch; }
+    .info-card { display: flex; flex-direction: column; }
+    .info-card .card-body { flex: 1; }
+    .card-header { justify-content: flex-start; }
+
+    .values-grid { align-items: stretch; }
+    .value-card { text-align: center; }
+    .value-icon { margin-inline: auto; }
+
+    .team-grid { margin-top: 38px; }
+
+    .cta-box { text-align: center; }
+    .cta-content { margin-inline: auto; }
+    .cta-content p { margin-inline: auto; max-width: 560px; }
+
+    @media (max-width: 720px) {
+      .hero { min-height: 0; }
+      .hero-content { padding: 64px 0; }
+      .intro-panel { padding: 32px 22px; }
+      .intro-text { text-align: center; }
+    }
+  </style>
 </head>
 
 <body>
@@ -900,7 +931,6 @@
   <header class="site-header">
     <div class="container site-header-inner">
       <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
-        <div class="brand-mark">N</div>
         <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
       </a>
       <button class="site-menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
@@ -1179,21 +1209,13 @@
 
   </main>
 
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="sf-grid">
-        <div class="sf-about">
-          <a href="index.html" class="brand"><div class="brand-mark">N</div><div><div class="brand-name">NGEBEL</div></div></a>
-          <p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p>
-        </div>
-        <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
-        <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
-        <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="disqus.html">Diskusi</a></div>
-      </div>
-      <div class="sf-bottom"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Konten berlabel Promosi adalah iklan berbayar.</span></div>
+  <!-- FOOTER: identik dengan index.html -->
+  <footer class="foot"><div class="container">
+    <div class="fg">
+      <div><a href="index.html" class="brand"><div class="brand-name">NGEBEL</div></a><p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p></div>
     </div>
-  </footer>
+    <div class="copy"><span>&copy; <span id="year">2026</span> NGEBEL. Seluruh hak cipta dilindungi.</span><span>Telaga Ngebel, Ponorogo, Jawa Timur</span></div>
+  </div></footer>
 
   <script>
     // SCROLL REVEAL
