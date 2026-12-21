@@ -1359,7 +1359,7 @@ function annRow(a){
   const acts=!M?masterOnly:`<button class="btn btn-light btn-sm" data-action="edit-ann" data-id="${esc(a.id)}">Edit</button>
     <button class="btn ${pub?'btn-warning':'btn-success'} btn-sm" data-action="ann-publish" data-id="${esc(a.id)}" data-value="${!pub}">${pub?'Sembunyikan':'Terbitkan'}</button>`;
   return `<tr><td><strong>${esc(val(a,'announcements','title')||'(tanpa judul)')}</strong><div class="muted small">${esc(String(val(a,'announcements','body')||'').slice(0,90))}</div></td>
-  <td>${esc(val(a,'announcements','category')||'-')}</td><td>${esc(val(a,'announcements','priority')??'-')}</td>
+  <td>${esc(annCatLabel(val(a,'announcements','category')))}</td><td>${esc(val(a,'announcements','priority')??'-')}</td>
   <td>${esc(dayOnly(val(a,'announcements','start')))} – ${esc(dayOnly(val(a,'announcements','end')))}<div><span class="status ${v==='berlaku'?'green':v==='terjadwal'?'yellow':'red'}">${v}</span></div></td>
   <td>${pub?'<span class="status green">Terbit</span>':'<span class="status gray">Disembunyikan</span>'}</td><td>${acts}</td></tr>`;
 }
@@ -1373,13 +1373,19 @@ function renderAnnouncements(){
     `<div class="notice">Situs publik hanya menampilkan pengumuman dengan is_published = true dan di dalam masa berlaku, diurutkan menurut prioritas.</div>`;
   if(!state.errors.announcements) bindFilter('ann-search','ann-table',list,annRow,()=>'');
 }
+/* Kategori pengumuman: harus persis sama dengan constraint ngebel_announcements_category_check di database. */
+const ANN_CATS=[['informasi','Informasi'],['peringatan','Peringatan'],['kegiatan','Kegiatan'],['layanan','Layanan']];
+const ANN_CAT_DEFAULT='informasi';
+function annCatNorm(x){ const k=String(x==null?'':x).trim().toLowerCase(); return ANN_CATS.some(c=>c[0]===k)?k:null; }
+function annCatLabel(x){ const k=annCatNorm(x); return k?ANN_CATS.find(c=>c[0]===k)[1]:(x?String(x):'-'); }
 function annForm(a){
   needCol('announcements','title'); needCol('announcements','published');
   const body=col('announcements','body'), cat=col('announcements','category'), pr=col('announcements','priority'), pub=col('announcements','published');
   const prNum=pr&&colKind('announcements',pr)!=='text';
   return `<div class="form-grid"><div class="form-group full"><label>Judul</label><input class="field" name="title" value="${esc(a?val(a,'announcements','title'):'')}" required></div>
     ${body?`<div class="form-group full"><label>Isi pengumuman</label><textarea class="field" name="body">${esc(a?.[body]||'')}</textarea></div>`:''}
-    ${cat?`<div class="form-group"><label>Kategori</label><input class="field" name="category" value="${esc(a?.[cat]||'')}" placeholder="mis. info, cuaca, acara"></div>`:''}
+    ${cat?(()=>{ const raw=a?a[cat]:null, cur=annCatNorm(raw)||ANN_CAT_DEFAULT, legacy=a&&raw!=null&&String(raw).trim()!==''&&!annCatNorm(raw);
+      return `<div class="form-group"><label>Kategori</label><select class="field" name="category" required>${ANN_CATS.map(c=>`<option value="${c[0]}"${c[0]===cur?' selected':''}>${c[1]}</option>`).join('')}</select>${legacy?`<div class="muted small">Kategori lama "${esc(String(raw))}" tidak dikenal; akan diganti menjadi "${annCatLabel(cur)}" saat disimpan.</div>`:''}</div>`; })():''}
     ${pr?`<div class="form-group"><label>Prioritas ${prNum?'(angka; ≥3 = penting)':'(mis. normal / penting)'}</label><input class="field" name="priority" ${prNum?'type="number"':''} value="${esc(a?.[pr]??'')}"></div>`:''}
     ${dtField('announcements','start','Berlaku mulai',a)}${dtField('announcements','end','Berlaku sampai',a)}
     <div class="form-group full"><label><input type="checkbox" name="published" ${a&&a[pub]?'checked':''}> Terbitkan (tampil di situs publik)</label></div></div>`;
@@ -1388,7 +1394,7 @@ function annValues(){
   const title=formValue('title').trim(); if(title.length<3) throw new Error('Judul minimal 3 karakter.');
   const v={[needCol('announcements','title')]:title,[needCol('announcements','published')]:$('modal-content').querySelector('[name="published"]').checked};
   if(col('announcements','body')){ const b=formValue('body').trim(); if(!b) throw new Error('Isi pengumuman wajib diisi.'); v[col('announcements','body')]=b; }
-  if(col('announcements','category')) v[col('announcements','category')]=formValue('category').trim()||null;
+  if(col('announcements','category')){ const k=annCatNorm(formValue('category'))||ANN_CAT_DEFAULT; v[col('announcements','category')]=k; }
   if(col('announcements','priority')){ const c=col('announcements','priority'), raw=formValue('priority').trim();
     v[c]=raw===''?null:(colKind('announcements',c)==='text'?raw:Number(raw)); if(typeof v[c]==='number'&&!isFinite(v[c])) throw new Error('Prioritas harus angka.'); }
   const s=dtValue('announcements','start'), e=dtValue('announcements','end');
