@@ -55,7 +55,7 @@ button{font:inherit}
   .site-header .site-nav.open{display:flex}
 }
 @media (min-width:1181px){.nav-drop>.drop-menu:not(.eco-menu){left:0;right:auto}}
-</style>
+  </style>
   <style>
     /* =========================================
        NGEBEL CONTACT PAGE
@@ -102,14 +102,10 @@ button{font:inherit}
       overflow: hidden;
       isolation: isolate;
       background:
-        linear-gradient(
-          90deg,
-          rgba(4,17,24,.96) 0%,
-          rgba(4,17,24,.84) 52%,
-          rgba(4,17,24,.62) 100%
-        ),
-        url("https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp")
-        center 48% / cover no-repeat;
+        radial-gradient(circle at 82% 25%, rgba(33,198,183,.19), transparent 32%),
+        radial-gradient(circle at 15% 90%, rgba(103,232,249,.09), transparent 35%),
+        linear-gradient(120deg, #0b242d, #071a22);
+      border-bottom: 1px solid rgba(255,255,255,.10);
     }
 
     .contact-hero::before {
@@ -527,37 +523,18 @@ button{font:inherit}
       outline-offset: 4px;
     }
 
-    /* BACK TO TOP */
-
-    .contact-back-top {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      width: 44px;
-      height: 44px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(33,198,183,.35);
-      border-radius: 13px;
-      background: #102c36;
-      color: #21c6b7;
-      font-size: 1.25rem;
-      font-weight: 800;
-      z-index: 50;
-      box-shadow: 0 8px 25px rgba(0,0,0,.20);
-      transition: background .2s, color .2s, transform .2s;
-    }
-
-    .contact-back-top:hover {
-      background: #21c6b7;
-      color: #06252b;
-      transform: translateY(-3px);
-    }
-
-    .contact-back-top:focus-visible {
-      outline: 2px solid var(--cp-cyan);
-      outline-offset: 4px;
-    }
+    /* Footer: disalin dari index.html (.foot / .fg / .copy) */
+    .foot{background:#051218;border-top:1px solid var(--border);padding:3.5rem 0 2rem;line-height:1.6;-webkit-font-smoothing:antialiased}
+    .foot .w{width:min(1180px,calc(100% - 2rem));margin-inline:auto}
+    .fg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:2rem}
+    .foot a{display:block;color:var(--muted);text-decoration:none;padding:.25rem 0;font-size:.95rem}
+    .foot a:hover{color:var(--primary)}
+    .foot p{color:var(--muted);font-size:.93rem;max-width:340px}
+    .foot .brand{display:flex;align-items:center;gap:11px;color:var(--white);padding:0}
+    .foot .brand-name{font:800 21px 'Outfit',system-ui,sans-serif;letter-spacing:1px}
+    .copy{margin-top:2.5rem;padding-top:1.4rem;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+    @media(max-width:900px){.fg{grid-template-columns:1fr 1fr}}
+    @media(max-width:560px){.fg{grid-template-columns:1fr}}
 
     /* RESPONSIVE */
 
@@ -565,8 +542,6 @@ button{font:inherit}
       .contact-grid {
         grid-template-columns: 1fr 1fr;
       }
-
-
     }
 
     @media (max-width: 720px) {
@@ -576,7 +551,6 @@ button{font:inherit}
 
       .contact-hero {
         min-height: 400px;
-        background-position: 58% center;
       }
 
       .contact-hero-content {
@@ -609,9 +583,6 @@ button{font:inherit}
         height: 320px;
         border-radius: 15px;
       }
-
-
-
     }
 
     @media (max-width: 420px) {
@@ -627,8 +598,6 @@ button{font:inherit}
       .contact-btn {
         width: 100%;
       }
-
-
 
       .contact-map-frame {
         height: 285px;
@@ -654,7 +623,6 @@ button{font:inherit}
     <div class="container site-header-inner">
 
       <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
-        <div class="brand-mark">N</div>
         <div>
           <div class="brand-name">NGEBEL</div>
           <span class="brand-sub">Digital Tourism &amp; Local Business</span>
@@ -944,65 +912,13 @@ button{font:inherit}
 
   </main>
 
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="container">
-
-      <div class="sf-grid">
-
-        <div class="sf-about">
-          <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
-            <div class="brand-mark">N</div>
-            <div>
-              <div class="brand-name">NGEBEL</div>
-            </div>
-          </a>
-
-          <p>
-            Platform digital untuk mengenal destinasi, usaha lokal,
-            dan peluang di kawasan Telaga Ngebel, Ponorogo.
-          </p>
-        </div>
-
-        <div>
-          <h4>Jelajahi</h4>
-          <a href="explore.html">Destinasi</a>
-          <a href="map.html">Peta Wisata</a>
-          <a href="panduan.html">Panduan</a>
-        </div>
-
-        <div>
-          <h4>Bisnis</h4>
-          <a href="bisnis.html">Direktori Usaha</a>
-          <a href="pasang-iklan.html">Pasang Iklan</a>
-          <a href="portal-mitra.html">Portal Mitra</a>
-        </div>
-
-        <div>
-          <h4>Informasi</h4>
-          <a href="about.html">Tentang Ngebel</a>
-          <a href="contact.html" aria-current="page">Kontak</a>
-          <a href="disqus.html">Diskusi</a>
-        </div>
-
-      </div>
-
-      <div class="sf-bottom">
-        <span>
-          &copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.
-        </span>
-
-        <span>
-          Konten berlabel Promosi adalah iklan berbayar.
-        </span>
-      </div>
-
-    </div>
-  </footer>
-
-  <a href="#top" class="contact-back-top" aria-label="Kembali ke atas">
-    ↑
-  </a>
+  <!-- FOOTER: identik dengan index.html -->
+<footer class="foot"><div class="w">
+  <div class="fg">
+    <div><a href="index.html" class="brand"><div class="brand-name">NGEBEL</div></a><p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p></div>
+  </div>
+  <div class="copy"><span>&copy; <span id="year">2026</span> NGEBEL. Seluruh hak cipta dilindungi.</span><span>Telaga Ngebel, Ponorogo, Jawa Timur</span></div>
+</div></footer>
 
   <!-- CONTACT FORM SCRIPT -->
   <script>
