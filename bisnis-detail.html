@@ -116,7 +116,7 @@
   var slug=(new URLSearchParams(location.search).get('slug')||'').trim().toLowerCase();
 
   /* Kolom aktual business_profiles yang dipakai halaman ini */
-  var BIZ_COLS='id,business_name,slug,category,description,address,phone,whatsapp,image_url,status,is_verified';
+  var BIZ_COLS='id,business_name,slug,category,description,address,google_maps_url,phone,whatsapp,image_url,status,is_verified';
   /* Kolom aktual ad_campaigns yang dipakai katalog iklan */
   var AD_COLS='id,business_id,title,description,image_url,target_url,status,start_date,end_date';
 
@@ -140,9 +140,18 @@
     return 'https://wa.me/'+number+'?text='+encodeURIComponent(msg);
   }
 
-  function mapsLink(address){
-    var a=text(address);
-    return a?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a):'';
+  /* Tautan lokasi: 1) google_maps_url bila berupa http/https yang valid, 2) pencarian Google Maps dari alamat,
+     3) kosong (tombol tidak ditampilkan). Nilai tersimpan yang tidak aman (mis. javascript:) diabaikan. */
+  function validMapsUrl(v){
+    var s=text(v);
+    if(!s||/\s/.test(s)) return '';
+    try{var u=new URL(s); return (u.protocol==='https:'||u.protocol==='http:')&&u.hostname.indexOf('.')>0&&!u.username&&!u.password?u.href:'';}catch(e){return '';}
+  }
+  function mapsLink(b){
+    var direct=validMapsUrl(b.google_maps_url);
+    if(direct) return direct;
+    var a=text(b.address);
+    return a?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a):'';
   }
 
   function adCardHtml(ad){
@@ -171,7 +180,7 @@
     var desc=text(b.description);
     var address=text(b.address);
     var wa=waLink(waNumber(b.whatsapp),name);
-    var maps=mapsLink(address);
+    var maps=mapsLink(b);
     var tel=text(b.phone).replace(/[^\d+]/g,'');
     var cat=N.categoryLabel(b.category); /* tabel kategori -> daftar lama -> slug dirapikan; tidak pernah error */
 
@@ -184,7 +193,7 @@
       (address?'<p><strong>Alamat</strong><br>'+N.esc(address)+'</p>':'')+
       '<div style="display:flex;gap:.6rem;flex-wrap:wrap">'+
         (wa?'<a class="btn btn-primary" target="_blank" rel="noopener" href="'+N.esc(wa)+'">Hubungi via WhatsApp</a>':'')+
-        (maps?'<a class="btn btn-outline" target="_blank" rel="noopener" href="'+N.esc(maps)+'">Petunjuk Jalan</a>':'')+
+        (maps?'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="'+N.esc(maps)+'">Lihat Lokasi di Google Maps</a>':'')+
         (tel?'<a class="btn btn-outline" href="tel:'+N.esc(tel)+'">Telepon</a>':'')+
       '</div></div></div>'+
       '<div id="adCatalog"></div>';
