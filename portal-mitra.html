@@ -471,7 +471,7 @@
 
   <!-- LIBRARY -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261219c"></script>
+  <script src="assets/js/ngebel.js?v=20261221c"></script>
   <script src="assets/js/ecosystem.js?v=20261219c"></script>
   <script src="assets/js/ngebel-upload.js?v=20261220a"></script>
 
@@ -496,6 +496,7 @@
     var currentTab = 'ringkasan';
     var initialized = false;
     var loading = false;
+    var formToken = 0;    /* pembatal respons kategori yang usang */
     var bizMode = null;   /* null = daftar | 'new' | id usaha yang diedit */
     var adMode = null;    /* null = daftar | 'new' | { edit: id kampanye } */
     var statsDays = 30;   /* 7, 30, 90, atau 0 = semua waktu */
@@ -656,7 +657,7 @@
       return el.value.trim() || null;
     }
 
-    function categoryLabel(key) { return ((N && N.categories) || {})[key] || key || '-'; }
+    function categoryLabel(key) { return (N && N.categoryLabel && N.categoryLabel(key)) || '-'; }
 
     /* Tautan Google Maps petunjuk jalan. Kolom koordinat tidak ada di database aktual,
        jadi tujuan selalu berupa alamat usaha. Tanpa alamat, tombol tidak ditampilkan. */
@@ -838,6 +839,8 @@
     }
 
     function loadData() {
+      /* Label kategori untuk kartu usaha; kegagalan tidak menghalangi portal (label cadangan dipakai) */
+      if (N && N.loadCategories) N.loadCategories();
       return sb.from('business_profiles').select(BIZ_COLS)
         .eq('owner_id', user.id)
         .order('created_at', { ascending: false })
@@ -1169,6 +1172,7 @@
     act['biz-new'] = function () { bizMode = 'new'; renderBusinesses(); scrollToTop(); };
     act['biz-edit'] = function (id) { bizMode = id; renderBusinesses(); scrollToTop(); };
     act['biz-back'] = function () { bizMode = null; renderBusinesses(); scrollToTop(); };
+    act['biz-retry-cat'] = function () { N.loadCategories(true).then(function () { renderBusinessForm(); }); };
 
     /* ---- Preview usaha (seperti dilihat pengunjung) ---- */
     act['biz-preview'] = function (id) {
@@ -1207,15 +1211,54 @@
       return String(v || '').trim().replace(/^(desa|kelurahan|kel\.?|kecamatan|kec\.?|kabupaten|kab\.?)\s+/i, '');
     }
 
+    /* Opsi kategori: hanya kategori aktif (urut display_order). Saat edit, kategori tersimpan
+       yang sudah nonaktif/tidak ada di daftar tetap muncul dan terpilih agar tidak hilang diam-diam. */
+    function categoryOptions(rows, current, failed) {
+      var found = false;
+      var html = rows.map(function (c) {
+        var sel = current === c.slug;
+        if (sel) found = true;
+        return '<option value="' + esc(c.slug) + '"' + (sel ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+      }).join('');
+      if (current && !found) {
+        html = '<option value="' + esc(current) + '" selected>' + esc(categoryLabel(current)) + (failed ? '' : ' (kategori lama)') + '</option>' + html;
+      }
+      return html;
+    }
+
     function renderBusinessForm() {
       var editing = bizMode !== 'new' ? bizById(bizMode) : null;
       if (bizMode !== 'new' && !editing) { bizMode = null; renderBusinesses(); return; }
 
+      var token = ++formToken;
+      view.innerHTML = '<div class="pm-head"><h3>' + (editing ? 'Edit usaha' : 'Daftarkan usaha') + '</h3></div>' +
+        '<p class="pm-hint" role="status">Memuat daftar kategori...</p>';
+
+      N.loadCategories().then(function (res) {
+        if (token !== formToken || !bizMode) return; /* pengguna sudah berpindah halaman */
+        renderBusinessFormWith(editing, res);
+      });
+    }
+
+    function renderBusinessFormWith(editing, catRes) {
       var b = editing || {};
-      var categories = (N && N.categories) || {};
-      var options = Object.keys(categories).map(function (key) {
-        return '<option value="' + esc(key) + '"' + (b.category === key ? ' selected' : '') + '>' + esc(categories[key]) + '</option>';
-      }).join('');
+      var catFailed = !catRes.ok || !catRes.rows.length;
+
+      /* Gagal memuat saat DAFTAR BARU: jangan tampilkan formulir kosong tanpa penjelasan. */
+      if (catFailed && !editing) {
+        view.innerHTML =
+          '<div class="pm-head"><h3>Daftarkan usaha</h3>' +
+            '<button class="btn btn-outline" type="button" data-act="biz-back">Kembali</button></div>' +
+          '<div class="state state-error"><strong>Kategori usaha belum dapat dimuat</strong>' +
+            esc(catRes.ok ? 'Belum ada kategori aktif. Hubungi admin NGEBEL.' : 'Periksa koneksi lalu coba lagi.') +
+            '<div style="margin-top:1rem"><button class="btn btn-primary" type="button" data-act="biz-retry-cat">Coba lagi</button></div></div>';
+        return;
+      }
+
+      var options = categoryOptions(catRes.rows, b.category, catFailed);
+      var catNotice = catFailed
+        ? '<span class="hint" style="color:var(--danger)">Daftar kategori gagal dimuat. Kategori tersimpan dipertahankan; muat ulang halaman untuk mengubahnya.</span>'
+        : '';
 
       view.innerHTML =
         '<div class="pm-head"><h3>' + (editing ? 'Edit usaha' : 'Daftarkan usaha') + '</h3>' +
@@ -1227,7 +1270,7 @@
             '<input id="businessName" required minlength="3" maxlength="120" autocomplete="off" value="' + esc(b.business_name) + '"></div>' +
 
           '<div class="field"><label for="businessCategory">Kategori</label>' +
-            '<select id="businessCategory" required><option value="">Pilih kategori</option>' + options + '</select></div>' +
+            '<select id="businessCategory" required><option value="">Pilih kategori</option>' + options + '</select>' + catNotice + '</div>' +
 
           '<div class="field"><label for="businessDescription">Deskripsi usaha</label>' +
             '<textarea id="businessDescription" maxlength="2000">' + esc(b.description) + '</textarea></div>' +
