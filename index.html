@@ -433,6 +433,27 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .wxp-chip.old i{animation:none}
 @keyframes lpo{50%{opacity:.35}}
 </style>
+<style id="pf-style">
+/* Menu profil header */
+.pf{position:relative;display:inline-flex;margin-left:.6rem;flex-shrink:0}
+.pf-btn{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:12px;color:var(--tx);cursor:pointer;transition:background .2s,border-color .2s}
+.pf-btn:hover,.pf-btn[aria-expanded=true]{background:rgba(33,198,183,.12);border-color:rgba(33,198,183,.5)}
+.pf-btn:focus-visible,.pf-it:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.pf-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pf-dot{position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-radius:50%;background:#35e08a;border:2px solid #0b242d;box-sizing:content-box}
+.pf-dot[hidden],.pf-menu[hidden],.pf-menu [hidden]{display:none}
+.pf-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:1001;width:300px;max-height:calc(100vh - 100px);overflow-y:auto;background:var(--sf);border:1px solid var(--bd);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:.5rem}
+.pf-id{display:grid;gap:.1rem;min-width:0;padding:.7rem .75rem .8rem;margin-bottom:.35rem;border-bottom:1px solid var(--bd)}
+.pf-id b{font:700 1rem var(--fd);overflow-wrap:anywhere}
+.pf-id span{color:var(--mu);font-size:.85rem;overflow-wrap:anywhere}
+.pf-it{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:46px;padding:.6rem .75rem;border:0;border-radius:10px;background:none;color:var(--tx);font:600 .95rem var(--fb);text-align:left;text-decoration:none;cursor:pointer}
+.pf-it:hover{background:rgba(33,198,183,.12)}
+.pf-pri{justify-content:center;margin-bottom:.35rem;background:var(--pr);color:var(--ink)}
+.pf-pri:hover{background:var(--pr);filter:brightness(1.08)}
+.pf-danger{color:#ff9b9b}
+.pf-msg{padding:.8rem .75rem;color:var(--mu);font-size:.9rem}
+@media(max-width:1180px){.pf{order:1}.pf-menu{position:fixed;top:78px;left:.75rem;right:.75rem;width:auto;max-width:340px;margin-left:auto}}
+</style>
 </head>
 <body>
 <a href="#main" style="position:absolute;left:-999px">Lewati ke konten</a>
@@ -472,6 +493,24 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     <div class="nb-panel" id="nbPanel" role="dialog" aria-label="Pemberitahuan NGEBEL" aria-modal="false">
       <div class="nb-hd"><h2 id="nbTitle">Pemberitahuan</h2><button type="button" class="nb-link" id="nbAll" hidden>Tandai semua dibaca</button><button type="button" class="nb-x" id="nbClose" aria-label="Tutup pemberitahuan">&#10005;</button></div>
       <div class="nb-body" id="nbBody" aria-live="polite"><div class="nb-msg">Memuat pemberitahuan&hellip;</div></div>
+    </div>
+    <div class="pf" id="pf">
+      <button type="button" class="pf-btn" id="pfBtn" aria-label="Masuk atau daftar" aria-haspopup="menu" aria-expanded="false" aria-controls="pfMenu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span class="pf-dot" id="pfDot" hidden></span>
+      </button>
+      <div class="pf-menu" id="pfMenu" role="menu" aria-label="Menu akun" hidden>
+        <div class="pf-msg" id="pfLoad">Memuat&hellip;</div>
+        <div id="pfOut" hidden>
+          <a class="pf-it pf-pri" role="menuitem" href="login.html">Masuk</a>
+          <a class="pf-it" role="menuitem" href="login.html">Daftar akun</a>
+        </div>
+        <div id="pfIn" hidden>
+          <div class="pf-id"><b id="pfName"></b><span id="pfMail"></span><span id="pfPhone" hidden></span></div>
+          <a class="pf-it" role="menuitem" href="portal-mitra.html">Portal Mitra</a>
+          <button type="button" class="pf-it pf-danger" role="menuitem" id="pfOutBtn">Keluar</button>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -564,7 +603,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="assets/js/ngebel.js?v=20261219"></script>
+<script src="assets/js/ngebel.js?v=20261221b"></script>
 <script src="assets/js/ecosystem.js?v=20261219"></script>
 <script>
 (function(){
@@ -614,6 +653,18 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   var VS_PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   var VS_L='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',VS_R='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   var VS_WA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a15 15 0 0 1-1.73-.64c-3.04-1.31-5.02-4.37-5.17-4.57-.15-.2-1.24-1.65-1.24-3.15s.78-2.23 1.06-2.54c.28-.3.6-.38.8-.38l.58.01c.19 0 .44-.07.68.52.25.6.85 2.07.93 2.22.07.15.12.33.02.52-.1.2-.15.32-.3.5l-.45.52c-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.07.12.07.72-.18 1.42z"/></svg>';
+  /* Tombol WhatsApp hanya menjadi tautan wa.me untuk pengguna yang sudah login. Pengunjung diarahkan ke halaman
+     detail, yang meneruskan ke login.html dan kembali ke slug yang sama setelah masuk. Nomor disimpan di memori
+     JS, tidak di atribut DOM. */
+  var vsWaMap={};
+  function vsApplyWa(){
+    var ok=!!(window.NGEBEL&&NGEBEL.authState&&NGEBEL.authState.session);
+    vbox.querySelectorAll('a[data-vswa]').forEach(function(a){
+      var sl=a.getAttribute('data-vswa'),w=vsWaMap[sl];
+      if(ok&&w){a.href=w;a.target='_blank';a.rel='noopener'}
+      else{a.href='bisnis-detail.html?slug='+encodeURIComponent(sl);a.removeAttribute('target');a.removeAttribute('rel')}
+    });
+  }
   function vsEmpty(){vbox.innerHTML='<div class="vv-state"><div><b>Slot Iklan VIP Tersedia</b></div></div>'}
   function vsErr(e){
     try{console.error('[Slot Iklan VIP]',e)}catch(x){}
@@ -652,10 +703,11 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     var ctl=n>1?'<button type="button" class="vs-nav vs-prev" data-vs="-1" aria-label="Foto sebelumnya" disabled>'+VS_L+'</button><button type="button" class="vs-nav vs-next" data-vs="1" aria-label="Foto berikutnya">'+VS_R+'</button>'+
       '<span class="vs-count" aria-live="polite">1 / '+n+'</span><div class="vs-dots" aria-hidden="true">'+b.photos.map(function(_,k){return'<i'+(k?'':' class="on"')+'></i>'}).join('')+'</div>':'';
     var msg=encodeURIComponent('Halo, saya melihat '+b.name+' di NGEBEL dan ingin bertanya.');
+    if(wa)vsWaMap[b.slug]='https://wa.me/'+wa+'?text='+msg;
     return '<article class="vs-card" data-href="'+esc(href)+'"><div class="vs-ph"><span class="vs-tag">VIP</span><div class="vs-track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Foto '+esc(b.name)+(n>1?'. Geser untuk melihat foto lainnya.':'')+'">'+slides+'</div>'+ctl+'</div>'+
       '<div class="vs-b">'+(cat?'<span class="pill">'+esc(cat)+'</span>':'')+'<h3><a href="'+esc(href)+'">'+esc(b.name)+'</a></h3>'+
       (b.address?'<p class="vloc">'+VS_PIN+'<span>'+esc(b.address)+'</span></p>':'')+
-      '<div class="vs-act">'+(wa?'<a class="btn btn-p vs-wa" href="https://wa.me/'+wa+'?text='+msg+'" target="_blank" rel="noopener" aria-label="Hubungi '+esc(b.name)+' lewat WhatsApp">'+VS_WA+'WhatsApp</a>':'')+
+      '<div class="vs-act">'+(wa?'<a class="btn btn-p vs-wa" href="'+esc(href)+'" data-vswa="'+esc(b.slug)+'" aria-label="Hubungi '+esc(b.name)+' lewat WhatsApp">'+VS_WA+'WhatsApp</a>':'')+
       '<a class="btn btn-o vs-det" href="'+esc(href)+'" aria-label="Lihat detail '+esc(b.name)+'">Lihat Detail</a></div></div></article>';
   }
   function vsSync(tr){
@@ -667,6 +719,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   var vsBound=false;
   function vsRender(list){
     vbox.innerHTML='<div class="vs-grid">'+list.map(vsCard).join('')+'</div>';
+    vsApplyWa();
     if(vsBound)return;vsBound=true;               // delegasi: satu set listener untuk semua kartu, aman saat render ulang
     vbox.addEventListener('scroll',function(e){if(e.target.classList&&e.target.classList.contains('vs-track'))vsSync(e.target)},{capture:true,passive:true});
     vbox.addEventListener('click',function(e){
@@ -695,7 +748,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     }).catch(function(e){if(my===vsSeq)vsErr(e)});
   }
   function init(){
-    try{if(!window.supabase||!window.NGEBEL)vsErr(new Error('Supabase SDK atau NGEBEL belum dimuat.'));else vsLoad()}catch(x){vsErr(x)}
+    try{if(!window.supabase||!window.NGEBEL)vsErr(new Error('Supabase SDK atau NGEBEL belum dimuat.'));else{vsLoad();NGEBEL.watchAuth(vsApplyWa)}}catch(x){vsErr(x)}
     if(!window.supabase||!window.NGEBEL){biz(document.getElementById('stayGrid'),[]);return}
     biz(document.getElementById('stayGrid'),['penginapan']);
   }
