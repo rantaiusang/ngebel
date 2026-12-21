@@ -422,6 +422,62 @@
     let processing = false;
 
     // ==========================================
+    // 3b. TUJUAN SETELAH LOGIN (?next=...)
+    // Hanya halaman internal NGEBEL. Disimpan di sessionStorage
+    // karena OAuth Google kembali ke login.html tanpa query ini.
+    // ==========================================
+
+    const NEXT_KEY = "ngebel_next_v1";
+    const NEXT_TTL = 30 * 60 * 1000;
+
+    function safeNext(raw) {
+      if (raw == null) return "";
+      const s = String(raw).trim();
+      if (!s || s.length > 2000 || /[\u0000-\u001f\\]/.test(s)) return "";
+
+      let u;
+      try { u = new URL(s, window.location.href); } catch (e) { return ""; }
+
+      if (u.protocol !== "https:" && u.protocol !== "http:") return "";
+      if (u.origin !== window.location.origin) return "";
+
+      let name = u.pathname.replace(/^\//, "");
+      if (name === "") name = "index.html";
+      if (!/^[A-Za-z0-9._-]+\.html$/.test(name)) return "";
+      if (/^login\.html$/i.test(name)) return "";
+
+      return name + u.search + u.hash;
+    }
+
+    function rememberNext(params) {
+      const n = safeNext(params.get("next"));
+
+      try {
+        if (n) {
+          sessionStorage.setItem(
+            NEXT_KEY,
+            JSON.stringify({ u: n, t: Date.now() })
+          );
+        } else if (!params.get("code") && !params.get("error")) {
+          // Kunjungan baru ke login tanpa tujuan: buang sisa tujuan lama.
+          sessionStorage.removeItem(NEXT_KEY);
+        }
+      } catch (e) { /* penyimpanan tidak tersedia */ }
+    }
+
+    function readNext() {
+      try {
+        const o = JSON.parse(sessionStorage.getItem(NEXT_KEY) || "null");
+        if (o && Date.now() - o.t < NEXT_TTL) return safeNext(o.u);
+      } catch (e) { /* abaikan */ }
+      return "";
+    }
+
+    function clearNext() {
+      try { sessionStorage.removeItem(NEXT_KEY); } catch (e) { /* abaikan */ }
+    }
+
+    // ==========================================
     // 4. TAMPILAN
     // ==========================================
 
@@ -614,11 +670,24 @@
         const role =
           await detectUserRole(user);
 
+        // Tujuan yang diminta sebelum login (mis. detail usaha + slug).
+        const nextUrl = readNext();
+
         // --------------------------------------
         // A. MASTER ADMIN
         // --------------------------------------
 
         if (role === "master_admin") {
+
+          if (nextUrl) {
+            showMessage(
+              "Master Admin terverifikasi. Mengembalikan Anda ke halaman yang diminta...",
+              "success"
+            );
+            clearNext();
+            redirectTo(nextUrl);
+            return;
+          }
 
           showMessage(
             "Master Admin terverifikasi. Membuka dashboard Master Admin...",
@@ -644,6 +713,17 @@
             partner: "Mitra",
             customer: "Pelanggan"
           };
+
+          if (nextUrl) {
+            showMessage(
+              "Akun " + roleNames[role] +
+              " terverifikasi. Mengembalikan Anda ke halaman yang diminta...",
+              "success"
+            );
+            clearNext();
+            redirectTo(nextUrl);
+            return;
+          }
 
           showMessage(
             "Akun " + roleNames[role] +
@@ -771,6 +851,8 @@
           new URLSearchParams(
             window.location.search
           );
+
+        rememberNext(params);
 
         // --------------------------------------
         // A. PERIKSA ERROR OAUTH
