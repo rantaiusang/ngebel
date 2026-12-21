@@ -106,7 +106,7 @@
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261221"></script>
+  <script src="assets/js/ngebel.js?v=20261221b"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
 (function(){
@@ -220,14 +220,20 @@
   /* Tanpa slug: perilaku lama dipertahankan */
   if(!slug) return state('Halaman tidak lengkap','Alamat halaman ini tidak memuat usaha yang dituju. Pilih usaha dari direktori.');
 
-  N.sb().from('business_profiles').select(BIZ_COLS).eq('slug',slug).eq('status','published').maybeSingle().then(function(r){
-    if(r.error) return state('Data belum dapat dimuat','Coba lagi beberapa saat.',true);
-    var b=r.data; if(!b) return state('Usaha tidak ditemukan','Usaha ini belum dipublikasikan atau sudah tidak tersedia.');
-    /* Label kategori dimuat dulu; kegagalan tidak menghalangi halaman (label cadangan dipakai) */
-    return N.loadCategories().then(function(){
-      box.innerHTML=detailHtml(b);
-      applyMeta(b);
-      return loadCatalog(b);
+  /* Detail usaha wajib login. Belum login: ke login.html?next=bisnis-detail.html?slug=... dan data tidak diminta
+     sama sekali (kolom phone dan whatsapp baru dibaca setelah sesi ada). Ini pembatasan alur antarmuka;
+     perlindungan data di sisi API memerlukan perubahan RLS/RPC tersendiri (lihat laporan). */
+  N.requireLogin().then(function(session){
+    if(!session) return;
+    return N.sb().from('business_profiles').select(BIZ_COLS).eq('slug',slug).eq('status','published').maybeSingle().then(function(r){
+      if(r.error) return state('Data belum dapat dimuat','Coba lagi beberapa saat.',true);
+      var b=r.data; if(!b) return state('Usaha tidak ditemukan','Usaha ini belum dipublikasikan atau sudah tidak tersedia.');
+      /* Label kategori dimuat dulu; kegagalan tidak menghalangi halaman (label cadangan dipakai) */
+      return N.loadCategories().then(function(){
+        box.innerHTML=detailHtml(b);
+        applyMeta(b);
+        return loadCatalog(b);
+      });
     });
   }).catch(function(e){
     console.error('[NGEBEL] detail usaha:',e);
