@@ -434,11 +434,219 @@
   };
 
   /* =======================================================
+     AUTH: sesi Supabase bersama, tujuan login, menu profil
+     Satu klien (N.sb) dan satu kunci sesi untuk seluruh halaman.
+     ======================================================= */
+
+  /* Tujuan setelah login hanya boleh halaman internal NGEBEL (satu folder, berakhiran .html).
+     Mengembalikan string relatif seperti 'bisnis-detail.html?slug=x', atau '' bila tidak aman. */
+  N.safeNext = function (raw) {
+    if (raw == null) return '';
+    var s = String(raw).trim();
+    if (!s || s.length > 2000 || /[\u0000-\u001f\\]/.test(s)) return '';
+
+    var u;
+    try { u = new URL(s, window.location.href); } catch (e) { return ''; }
+
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    if (u.origin !== window.location.origin) return '';
+
+    var name = u.pathname.replace(/^\//, '');
+    if (name === '') name = 'index.html';
+    if (!/^[A-Za-z0-9._-]+\.html$/.test(name)) return '';
+    if (/^login\.html$/i.test(name)) return '';
+
+    return name + u.search + u.hash;
+  };
+
+  N.loginUrl = function (next) {
+    var n = N.safeNext(next);
+    return 'login.html' + (n ? '?next=' + encodeURIComponent(n) : '');
+  };
+
+  /* Status login terakhir yang diketahui (sinkron); ready=false sampai sesi pertama dibaca. */
+  N.authState = { ready: false, session: null };
+
+  var authCbs = [];
+  var authWatching = false;
+
+  function setAuth(session) {
+    N.authState.ready = true;
+    N.authState.session = session || null;
+    authCbs.slice().forEach(function (cb) {
+      try { cb(N.authState.session); } catch (e) { console.warn('[NGEBEL Auth]', e); }
+    });
+  }
+
+  /* Daftarkan pendengar perubahan login. Tidak pernah melempar galat. */
+  N.watchAuth = function (cb) {
+    if (typeof cb === 'function') {
+      authCbs.push(cb);
+      if (N.authState.ready) {
+        try { cb(N.authState.session); } catch (e) { console.warn('[NGEBEL Auth]', e); }
+      }
+    }
+    if (authWatching) return;
+    authWatching = true;
+
+    try {
+      var sb = N.sb();
+      sb.auth.onAuthStateChange(function (event, session) {
+        /* Jangan memanggil Supabase di dalam callback ini secara sinkron */
+        setTimeout(function () { setAuth(session); }, 0);
+      });
+      sb.auth.getSession().then(
+        function (r) { setAuth(r && r.data ? r.data.session : null); },
+        function () { setAuth(null); }
+      );
+    } catch (e) {
+      console.warn('[NGEBEL Auth]', e);
+      setAuth(null);
+    }
+  };
+
+  N.getSession = function () {
+    try {
+      return N.sb().auth.getSession().then(
+        function (r) { return (r && r.data && r.data.session) || null; },
+        function () { return null; }
+      );
+    } catch (e) {
+      return Promise.resolve(null);
+    }
+  };
+
+  /* Pastikan pengguna login. Belum login: arahkan ke login.html membawa halaman ini
+     (termasuk query slug) sebagai tujuan, lalu resolve null. */
+  N.requireLogin = function () {
+    return N.getSession().then(function (session) {
+      if (session) return session;
+      window.location.replace(
+        N.loginUrl(window.location.pathname.split('/').pop() + window.location.search + window.location.hash)
+      );
+      return null;
+    });
+  };
+
+  /* Menu profil header. Markup ada di halaman (#pf); fungsi ini hanya mengikat perilaku. */
+  N.initProfileMenu = function () {
+    var root = document.getElementById('pf');
+    if (!root || root.getAttribute('data-ready')) return;
+    root.setAttribute('data-ready', '1');
+
+    var $ = function (id) { return document.getElementById(id); };
+    var btn = $('pfBtn'), menu = $('pfMenu');
+    var vLoad = $('pfLoad'), vOut = $('pfOut'), vIn = $('pfIn');
+    var eName = $('pfName'), eMail = $('pfMail'), ePhone = $('pfPhone');
+    var dot = $('pfDot'), outBtn = $('pfOutBtn');
+    if (!btn || !menu) return;
+
+    var FALLBACK_NAME = 'Pengguna NGEBEL';
+    var profile = { uid: null, name: '', phone: '' };
+    var renderSeq = 0;
+
+    function setOpen(open) {
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    }
+    function close() { setOpen(false); }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(menu.hidden);
+    });
+    /* Klik di luar menu menutupnya */
+    document.addEventListener('click', function (e) {
+      if (!root.contains(e.target)) close();
+    });
+    /* Memilih item menu menutupnya */
+    menu.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a,button')) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); }
+    });
+
+    function show(which) {
+      vLoad.hidden = which !== 'load';
+      vOut.hidden = which !== 'out';
+      vIn.hidden = which !== 'in';
+      dot.hidden = which !== 'in';
+      btn.setAttribute('aria-label', which === 'in' ? 'Menu akun' : 'Masuk atau daftar');
+    }
+
+    function paint(session) {
+      eName.textContent = profile.name || FALLBACK_NAME;
+      eMail.textContent = (session.user && session.user.email) || '';
+      eMail.hidden = !eMail.textContent;
+      ePhone.textContent = profile.phone || '';
+      ePhone.hidden = !profile.phone;
+    }
+
+    /* Profil dibaca dari public.profiles (id = user.id). Hanya kolom yang ditampilkan.
+       business_name sengaja tidak dipakai: itu nama usaha, bukan identitas pribadi. */
+    function loadProfile(session) {
+      var uid = session.user.id;
+      if (profile.uid === uid) { paint(session); return; }
+      profile = { uid: uid, name: '', phone: '' };
+      paint(session);
+
+      var my = ++renderSeq;
+      try {
+        N.sb().from('profiles').select('id,full_name,phone').eq('id', uid).maybeSingle().then(
+          function (r) {
+            if (my !== renderSeq || profile.uid !== uid) return;
+            if (r.error) { console.warn('[NGEBEL Profil]', r.error.message); return; }
+            if (r.data) {
+              profile.name = String(r.data.full_name || '').trim();
+              profile.phone = String(r.data.phone || '').trim();
+              paint(session);
+            }
+          },
+          function (err) { console.warn('[NGEBEL Profil]', err); }
+        );
+      } catch (e) { console.warn('[NGEBEL Profil]', e); }
+    }
+
+    function render(session) {
+      if (!session || !session.user) {
+        renderSeq++;
+        profile = { uid: null, name: '', phone: '' };
+        show('out');
+        return;
+      }
+      show('in');
+      loadProfile(session);
+    }
+
+    outBtn.addEventListener('click', function () {
+      close();
+      outBtn.disabled = true;
+      var sb = N.sb();
+      /* Sesi diakhiri lewat Supabase Auth. Bila permintaan ke server gagal, akhiri sesi di perangkat ini. */
+      sb.auth.signOut().then(function (r) {
+        if (r && r.error) return sb.auth.signOut({ scope: 'local' });
+      }).catch(function () {
+        return sb.auth.signOut({ scope: 'local' }).catch(function () {});
+      }).then(function () {
+        setAuth(null);
+        outBtn.disabled = false;
+        window.location.replace('index.html');
+      });
+    });
+
+    show('load');
+    N.watchAuth(render);
+  };
+
+  /* =======================================================
      DOM INITIALIZATION
      ======================================================= */
 
   function initialize() {
     initNav();
+
+    try { N.initProfileMenu(); } catch (e) { console.warn('[NGEBEL Profil]', e); }
 
     var year = document.getElementById('year');
 
