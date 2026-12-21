@@ -1126,6 +1126,21 @@
       .hero-content { padding: 32px 22px; border-radius: 22px; }
     }
   </style>
+  <style id="explore-perf">
+    /* Performa scroll: tanpa blur real-time & tanpa animasi yang memicu repaint (shadow, background-position, filter) */
+    .site-header, .header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(7,26,34,.97) !important; }
+    .image-caption, .destination-type, .hero-content { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .image-caption, .destination-type { background: rgba(7,26,34,.92); }
+    .hero-content { background: linear-gradient(145deg, #10303a, #0a232c); animation: none; }
+    .hero-grid { animation: none; }
+    .weather-panel { animation: none; }
+    .hero-bg::before, .hero-bg::after { filter: none; will-change: transform; }
+    .hero-bg::before { background: radial-gradient(circle, rgba(33,198,183,.30), transparent 68%); }
+    .hero-bg::after  { background: radial-gradient(circle, rgba(103,232,249,.22), transparent 68%); }
+    .map-section, .platform-section, .foot { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+    .hero.is-off .hero-bg::before, .hero.is-off .hero-bg::after,
+    .hero.is-off .hero-label { animation-play-state: paused; }
+  </style>
 </head>
 
 <body id="top">
@@ -1217,7 +1232,7 @@
           <img
             src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp"
             alt="Pemandangan alam Telaga Ngebel di Ponorogo"
-            loading="lazy">
+            loading="lazy" decoding="async">
 
           <div class="image-caption">
             Telaga Ngebel · Ponorogo, Jawa Timur
@@ -1277,7 +1292,7 @@
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/telaga-ngebel-destinasi.webp"
                 alt="Pemandangan Telaga Ngebel"
-                loading="lazy">
+                loading="lazy" decoding="async">
             </div>
             <div class="destination-content">
               <small>Nature & Landscape</small>
@@ -1293,7 +1308,7 @@
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/mloko-sewu.webp"
                 alt="Pemandangan Mloko Sewu"
-                loading="lazy">
+                loading="lazy" decoding="async">
             </div>
             <div class="destination-content">
               <small>Nature & Viewpoint</small>
@@ -1309,7 +1324,7 @@
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngebel-com.webp"
                 alt="Kawasan wisata Air Mancur Ngebel"
-                loading="lazy">
+                loading="lazy" decoding="async">
             </div>
             <div class="destination-content">
               <small>Local Attraction</small>
@@ -1325,7 +1340,7 @@
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/pemandian-air-panas-tirta-husada.webp"
                 alt="Pemandian Air Panas Tirta Husada"
-                loading="lazy">
+                loading="lazy" decoding="async">
             </div>
             <div class="destination-content">
               <small>Wellness & Relaxation</small>
@@ -1341,7 +1356,7 @@
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/ngambang-tirto.webp"
                 alt="Ngambang Tirto"
-                loading="lazy">
+                loading="lazy" decoding="async">
             </div>
             <div class="destination-content">
               <small>Food & Local Experience</small>
@@ -1357,7 +1372,7 @@
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/air-terjun-widodaren.webp"
                 alt="Air Terjun Widodaren"
-                loading="lazy">
+                loading="lazy" decoding="async">
             </div>
             <div class="destination-content">
               <small>Nature & Adventure</small>
@@ -1373,7 +1388,7 @@
               <img
                 src="https://dikapquhusbwjccbqcsb.supabase.co/storage/v1/object/public/images/masjid-ngebel.webp"
                 alt="Masjid di kawasan Ngebel"
-                loading="lazy">
+                loading="lazy" decoding="async">
             </div>
             <div class="destination-content">
               <small>Local Facility</small>
@@ -1610,6 +1625,15 @@
       io.observe(e);
     });
   })();
+
+    // JEDA ANIMASI HERO SAAT KELUAR LAYAR (meringankan scroll)
+    (function () {
+      var hero = document.querySelector('.hero');
+      if (!hero || !('IntersectionObserver' in window)) return;
+      new IntersectionObserver(function (en) {
+        hero.classList.toggle('is-off', !en[0].isIntersecting);
+      }).observe(hero);
+    })();
 </script>
 <script src="assets/js/ngebel.js?v=20261219"></script>
 <script src="assets/js/ecosystem.js?v=20261219"></script>
