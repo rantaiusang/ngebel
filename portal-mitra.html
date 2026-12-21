@@ -511,7 +511,7 @@
     };
 
     /* Kolom aktual hasil audit database. Jangan menambah kolom lain tanpa audit ulang. */
-    var BIZ_COLS = 'id,owner_id,business_name,slug,category,description,address,phone,whatsapp,image_url,status,is_verified,created_at,updated_at';
+    var BIZ_COLS = 'id,owner_id,business_name,slug,category,description,address,google_maps_url,phone,whatsapp,image_url,status,is_verified,created_at,updated_at';
     var CAMP_COLS = 'id,business_id,package_id,slot_id,title,description,image_url,target_url,status,start_date,end_date,created_at,updated_at';
     var PKG_COLS = 'id,name,description,duration_days,price,is_active';
     var SLOT_COLS = 'id,name,placement,description,is_active';
@@ -665,6 +665,24 @@
       var a = String(address || '').trim();
       if (!a) return '';
       return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(a);
+    }
+
+    /* Tautan Google Maps (opsional). Mengembalikan { ok, value }:
+       - kosong        -> { ok:true,  value:null }
+       - http/https OK -> { ok:true,  value:'https://...' }  (termasuk maps.app.goo.gl)
+       - lainnya       -> { ok:false } (javascript:, data:, ftp:, tanpa host, berisi spasi, dsb.)
+       Tanpa skema tetapi berbentuk domain (mis. maps.app.goo.gl/abc) diberi awalan https://. */
+    function parseMapsUrl(raw) {
+      var v = String(raw == null ? '' : raw).trim();
+      if (!v) return { ok: true, value: null };
+      if (v.length > 2048 || /\s/.test(v)) return { ok: false };
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(v) && /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|\?|#|$)/i.test(v)) v = 'https://' + v;
+      var u;
+      try { u = new URL(v); } catch (e) { return { ok: false }; }
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return { ok: false };
+      if (u.username || u.password) return { ok: false };
+      if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(u.hostname)) return { ok: false };
+      return { ok: true, value: u.href };
     }
 
     function waDigits(v) {
@@ -1305,6 +1323,10 @@
               '<span class="hint">Alamat ini yang dipakai tombol Petunjuk Jalan di Google Maps. Tetap bisa disimpan walaupun GPS tidak dipakai.</span></div>' +
           '</fieldset>' +
 
+          '<div class="field"><label for="businessMapsUrl">Tautan Google Maps (opsional)</label>' +
+            '<input id="businessMapsUrl" type="text" inputmode="url" maxlength="2048" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://maps.app.goo.gl/..." value="' + esc(b.google_maps_url) + '">' +
+            '<span class="hint">Salin tautan lokasi usaha dari Google Maps agar pengunjung bisa langsung membuka titik lokasi usaha Anda.</span></div>' +
+
           '<div class="portal-form-grid">' +
             '<div class="field"><label for="businessPhone">Telepon</label>' +
               '<input id="businessPhone" type="tel" inputmode="tel" maxlength="30" value="' + esc(b.phone) + '"></div>' +
@@ -1351,6 +1373,17 @@
           }
         }
 
+        /* Tautan Google Maps: hanya divalidasi bila diubah, sehingga data lama tidak menghalangi penyimpanan. */
+        var mapsRaw = val('businessMapsUrl');
+        var mapsParsed = parseMapsUrl(mapsRaw);
+        var mapsOld = editing ? (editing.google_maps_url || null) : null;
+        var mapsChanged = editing ? (mapsRaw || null) !== mapsOld && mapsParsed.value !== mapsOld : mapsParsed.value !== null;
+        if (mapsChanged && !mapsParsed.ok) {
+          toast('Tautan Google Maps tidak valid. Gunakan tautan yang diawali https://, contoh https://maps.app.goo.gl/...', false);
+          $('businessMapsUrl').focus();
+          return;
+        }
+
         if (editing && photo.isRemoved() && !window.confirm('Hapus foto usaha ini? Foto lama akan dihapus setelah perubahan tersimpan.')) return;
 
         setBusy(submit, true, 'Menyimpan...');
@@ -1366,6 +1399,9 @@
               phone: val('businessPhone'),
               whatsapp: wa
             };
+
+            /* Kolom google_maps_url: dikirim hanya bila diubah (kosong = NULL). Bila tidak diubah, nilai lama tidak disentuh. */
+            if (mapsChanged) row.google_maps_url = mapsParsed.value;
 
             if (up) row.image_url = up.url;
             else if (photo.isRemoved()) row.image_url = null;
