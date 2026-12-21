@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -50,21 +49,6 @@
       text-align: center;
       color: white;
       margin-bottom: 25px;
-    }
-
-    .brand-logo {
-      width: 66px;
-      height: 66px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #16b985, #087c61);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 29px;
-      font-weight: 900;
-      color: white;
-      box-shadow: 0 12px 35px rgba(18,168,120,.25);
-      margin-bottom: 13px;
     }
 
     .brand h1 {
@@ -202,6 +186,60 @@
       border: 1px solid #b8ead5;
     }
 
+    /* LOG SISTEM */
+    .system-log {
+      margin-top: 18px;
+      background: #06121f;
+      border: 1px solid #16354a;
+      border-radius: 12px;
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+    }
+
+    .log-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      background: #0c2236;
+      color: #8fb3c9;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+    }
+
+    .log-header i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff5f57;
+    }
+
+    .log-header i:nth-child(2) { background: #febc2e; }
+    .log-header i:nth-child(3) { background: #28c840; }
+
+    .log-header span {
+      margin-left: auto;
+    }
+
+    .log-body {
+      height: 130px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .log-body::after {
+      content: "▋";
+      color: #64d8b1;
+      animation: pulse .7s infinite alternate;
+    }
+
+    .log-line.info { color: #8fd3ff; }
+    .log-line.success { color: #64d8b1; }
+    .log-line.error { color: #ff8f87; }
+
     .footer {
       text-align: center;
       color: #a9bdcc;
@@ -252,7 +290,6 @@
   <main class="login-wrapper">
 
     <header class="brand">
-      <div class="brand-logo">N</div>
       <h1>NGEBEL</h1>
       <p>SMART TOURISM & DIGITAL ECOSYSTEM</p>
     </header>
@@ -287,12 +324,20 @@
       <div class="secure-note">
         <span>🔐</span>
         <span>
-          Login menggunakan Google OAuth melalui Supabase.
+          Login menggunakan akun Google.
           NGEBEL tidak meminta atau menyimpan kata sandi Google Anda.
         </span>
       </div>
 
       <div id="message" class="message" role="alert"></div>
+
+      <div class="system-log">
+        <div class="log-header">
+          <i></i><i></i><i></i>
+          <span>LOG SISTEM</span>
+        </div>
+        <div class="log-body" id="logBody"></div>
+      </div>
 
     </section>
 
@@ -368,6 +413,9 @@
     const messageBox =
       document.getElementById("message");
 
+    const logBody =
+      document.getElementById("logBody");
+
     document.getElementById("year").textContent =
       new Date().getFullYear();
 
@@ -377,9 +425,21 @@
     // 4. TAMPILAN
     // ==========================================
 
+    function addLog(text, type = "info") {
+      const line = document.createElement("div");
+      const time = new Date().toLocaleTimeString("en-GB");
+
+      line.className = "log-line " + type;
+      line.textContent = "[" + time + "] " + text;
+
+      logBody.appendChild(line);
+      logBody.scrollTop = logBody.scrollHeight;
+    }
+
     function showMessage(message, type = "info") {
       messageBox.className = "message " + type;
       messageBox.textContent = message;
+      addLog(message, type);
     }
 
     function hideMessage() {
@@ -394,6 +454,7 @@
         buttonText.innerHTML =
           '<span class="loading-dot"></span>' +
           text;
+        addLog(text);
       } else {
         buttonText.textContent =
           "Lanjutkan dengan Google";
@@ -802,6 +863,8 @@
 
         setLoading(false);
 
+        addLog("Sistem siap. Silakan masuk.", "success");
+
       } catch (error) {
 
         console.error(
@@ -822,6 +885,8 @@
     // ==========================================
     // 9. JALANKAN LOGIN
     // ==========================================
+
+    addLog("Memulai sistem NGEBEL...");
 
     initializeLogin();
 
