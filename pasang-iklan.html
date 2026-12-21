@@ -116,17 +116,47 @@
   <script>
 
 (function(){
+  /* Paket dibaca dinamis dari public.ad_packages memakai kolom yang benar-benar ada:
+     id, name, description, duration_days, price, is_active. Tidak ada daftar paket di kode ini. */
   var N=NGEBEL, box=document.getElementById('packages');
-  N.sb().from('ad_packages').select('code,name,price_idr,duration_days,features').eq('is_active',true).order('price_idr').then(function(r){
-    if(r.error) return box.innerHTML='<div class="state state-error" style="grid-column:1/-1"><strong>Paket belum dapat dimuat</strong>Muat ulang halaman atau hubungi kami melalui halaman Kontak.</div>';
-    if(!r.data.length) return box.innerHTML='<div class="state" style="grid-column:1/-1"><strong>Paket belum tersedia</strong>Admin belum membuka paket iklan. Silakan cek kembali nanti.</div>';
-    box.innerHTML=r.data.map(function(p){
+  function errBox(title,detail){
+    box.innerHTML='<div class="state state-error" style="grid-column:1/-1"><strong>'+N.esc(title)+'</strong>'+
+      '<span style="display:block;margin-top:.4rem;word-break:break-word">'+N.esc(detail)+'</span>'+
+      '<button type="button" class="btn btn-outline" id="pkgRetry" style="margin-top:.8rem">Coba lagi</button></div>';
+    var b=document.getElementById('pkgRetry'); if(b) b.addEventListener('click',load);
+  }
+  /* Pesan galat Supabase yang sebenarnya (pesan, kode, detail, petunjuk) agar mudah didiagnosis */
+  function detail(e){
+    if(!e) return 'Galat tidak diketahui.';
+    var t=[e.message||String(e)];
+    if(e.code) t.push('kode: '+e.code);
+    if(e.details) t.push('detail: '+e.details);
+    if(e.hint) t.push('petunjuk: '+e.hint);
+    return t.join(' | ');
+  }
+  function render(rows){
+    box.innerHTML=rows.map(function(p){
+      var days=Number(p.duration_days);
       return '<article class="card card-body" style="display:grid;gap:.6rem"><h3 style="margin:0;font:700 var(--fs-xl) var(--font-display)">'+N.esc(p.name)+'</h3>'+
-        '<div><b style="font:700 1.8rem var(--font-display)">'+N.rupiah(p.price_idr)+'</b> <span style="color:var(--muted)">/ '+p.duration_days+' hari</span></div>'+
-        '<ul style="margin:0;padding-left:1.1rem;color:var(--muted);font-size:var(--fs-sm)">'+(p.features||[]).map(function(f){return '<li>'+N.esc(f)+'</li>';}).join('')+'</ul>'+
-        '<a class="btn btn-outline" href="portal-mitra.html?paket='+encodeURIComponent(p.code)+'">Pilih '+N.esc(p.name)+'</a></article>';
+        '<div><b style="font:700 1.8rem var(--font-display)">'+N.rupiah(p.price)+'</b> <span style="color:var(--muted)">/ '+(isFinite(days)?days:'-')+' hari</span></div>'+
+        (p.description?'<p style="margin:0;color:var(--muted);font-size:var(--fs-sm)">'+N.esc(p.description)+'</p>':'')+
+        /* parameter paket = UUID id sebenarnya dari ad_packages */
+        '<a class="btn btn-outline" href="portal-mitra.html?paket='+encodeURIComponent(p.id)+'">Pilih '+N.esc(p.name)+'</a></article>';
     }).join('');
-  });
+  }
+  function load(){
+    box.innerHTML='<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    var q;
+    try{
+      q=N.sb().from('ad_packages').select('id,name,description,duration_days,price,is_active').eq('is_active',true).order('price',{ascending:true});
+    }catch(e){ console.error('[pasang-iklan] klien Supabase:',e); return errBox('Paket belum dapat dimuat',detail(e)); }
+    q.then(function(r){
+      if(r.error){ console.error('[pasang-iklan] ad_packages:',r.error); return errBox('Paket belum dapat dimuat',detail(r.error)); }
+      if(!r.data||!r.data.length){ box.innerHTML='<div class="state" style="grid-column:1/-1"><strong>Paket belum tersedia</strong>Admin belum membuka paket iklan. Silakan cek kembali nanti.</div>'; return; }
+      render(r.data);
+    },function(e){ console.error('[pasang-iklan] ad_packages:',e); errBox('Paket belum dapat dimuat',detail(e)); });
+  }
+  load();
 })();
   </script>
 </body>
