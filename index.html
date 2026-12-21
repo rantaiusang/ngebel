@@ -441,11 +441,34 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .pf-btn:focus-visible,.pf-it:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
 .pf-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .pf-dot{position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-radius:50%;background:#35e08a;border:2px solid #0b242d;box-sizing:content-box}
-.pf-dot[hidden],.pf-menu[hidden],.pf-menu [hidden]{display:none}
-.pf-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:1001;width:300px;max-height:calc(100vh - 100px);overflow-y:auto;background:var(--sf);border:1px solid var(--bd);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:.5rem}
-.pf-id{display:grid;gap:.1rem;min-width:0;padding:.7rem .75rem .8rem;margin-bottom:.35rem;border-bottom:1px solid var(--bd)}
-.pf-id b{font:700 1rem var(--fd);overflow-wrap:anywhere}
-.pf-id span{color:var(--mu);font-size:.85rem;overflow-wrap:anywhere}
+.pf-dot[hidden],.pf-nm[hidden],.pf-menu[hidden],.pf-menu [hidden]{display:none}
+.pf-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:1001;width:340px;max-height:calc(100vh - 100px);overflow-y:auto;background:var(--sf);border:1px solid var(--bd);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:.5rem}
+.pf-hd{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem .35rem .6rem .5rem}
+.pf-ttl{margin:0;font:800 .8rem var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--pr)}
+.pf-x{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--mu);font-size:1rem;cursor:pointer}
+.pf-x:hover{background:rgba(255,255,255,.08);color:var(--tx)}
+.pf-x:focus-visible,.pf-in:focus-visible,.pf-save:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+#pfForm{display:grid;gap:.35rem;padding:0 .5rem .5rem}
+.pf-lb{margin-top:.5rem;font:700 .82rem var(--fd);color:#d3e2e5}
+.pf-lb small{font:500 .78rem var(--fb);color:var(--mu)}
+.pf-in{box-sizing:border-box;width:100%;min-height:46px;padding:.6rem .8rem;border:1px solid var(--bd);border-radius:10px;background:rgba(255,255,255,.05);color:var(--tx);font:500 16px var(--fb)}
+.pf-in::placeholder{color:#6f8790}
+.pf-in:focus{border-color:rgba(33,198,183,.6);background:rgba(33,198,183,.06);outline:none}
+.pf-in:disabled{opacity:.6}
+.pf-ro{color:var(--mu);background:rgba(255,255,255,.02);cursor:default}
+.pf-status{margin-top:.4rem;padding:.6rem .75rem;border-radius:10px;font-size:.88rem;line-height:1.45;overflow-wrap:anywhere}
+.pf-status.ok{background:rgba(53,224,138,.12);color:#7ff0b0;border:1px solid rgba(53,224,138,.3)}
+.pf-status.err{background:rgba(255,120,120,.1);color:#ffb0b0;border:1px solid rgba(255,120,120,.3)}
+.pf-status[hidden]{display:none}
+.pf-save{position:relative;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;margin-top:.6rem;border:0;border-radius:12px;background:var(--pr);color:var(--ink);font:800 .95rem var(--fd);cursor:pointer}
+.pf-save:disabled{opacity:.55;cursor:not-allowed}
+.pf-spin{display:none;width:16px;height:16px;border:2px solid rgba(4,32,31,.3);border-top-color:var(--ink);border-radius:50%;animation:pfSp .7s linear infinite}
+.pf-save.loading .pf-spin{display:inline-block}
+@keyframes pfSp{to{transform:rotate(360deg)}}
+.pf-lnk{margin-top:.2rem;border-top:1px solid var(--bd);border-radius:0 0 10px 10px;color:var(--mu);font-weight:500;font-size:.88rem}
+.pf-logout{justify-content:center}
+.pf-nm{display:none;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 .88rem var(--fb)}
+@media(min-width:1181px){.pf-btn:has(.pf-nm:not([hidden])){width:auto;padding:0 .8rem 0 .7rem;gap:.5rem;display:inline-flex;align-items:center}.pf-nm:not([hidden]){display:block}.pf-dot{right:auto;left:30px}}
 .pf-it{display:flex;align-items:center;box-sizing:border-box;width:100%;min-height:46px;padding:.6rem .75rem;border:0;border-radius:10px;background:none;color:var(--tx);font:600 .95rem var(--fb);text-align:left;text-decoration:none;cursor:pointer}
 .pf-it:hover{background:rgba(33,198,183,.12)}
 .pf-pri{justify-content:center;margin-bottom:.35rem;background:var(--pr);color:var(--ink)}
@@ -497,7 +520,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     <div class="pf" id="pf">
       <button type="button" class="pf-btn" id="pfBtn" aria-label="Masuk atau daftar" aria-haspopup="menu" aria-expanded="false" aria-controls="pfMenu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-        <span class="pf-dot" id="pfDot" hidden></span>
+        <span class="pf-nm" id="pfNm" hidden></span><span class="pf-dot" id="pfDot" hidden></span>
       </button>
       <div class="pf-menu" id="pfMenu" role="menu" aria-label="Menu akun" hidden>
         <div class="pf-msg" id="pfLoad">Memuat&hellip;</div>
@@ -506,9 +529,19 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
           <a class="pf-it" role="menuitem" href="login.html">Daftar akun</a>
         </div>
         <div id="pfIn" hidden>
-          <div class="pf-id"><b id="pfName"></b><span id="pfMail"></span><span id="pfPhone" hidden></span></div>
-          <a class="pf-it" role="menuitem" href="portal-mitra.html">Portal Mitra</a>
-          <button type="button" class="pf-it pf-danger" role="menuitem" id="pfOutBtn">Keluar</button>
+          <div class="pf-hd"><h2 class="pf-ttl" id="pfTtl">Profil Saya</h2><button type="button" class="pf-x" data-pf-x aria-label="Tutup profil">&#10005;</button></div>
+          <form id="pfForm" novalidate autocomplete="off">
+            <label class="pf-lb" for="pfFullName">Nama</label>
+            <input class="pf-in" id="pfFullName" type="text" maxlength="100" placeholder="Masukkan nama" autocomplete="name" required>
+            <label class="pf-lb" for="pfPhoneIn">Nomor HP <small>(opsional)</small></label>
+            <input class="pf-in" id="pfPhoneIn" type="tel" inputmode="tel" maxlength="20" placeholder="Masukkan nomor HP" autocomplete="tel">
+            <label class="pf-lb" for="pfEmail">Email</label>
+            <input class="pf-in pf-ro" id="pfEmail" type="email" readonly tabindex="-1" aria-readonly="true">
+            <div class="pf-status" id="pfStatus" role="status" aria-live="polite" hidden></div>
+            <button type="submit" class="pf-save" id="pfSave" disabled><span class="pf-spin" aria-hidden="true"></span><span id="pfSaveTxt">Simpan Perubahan</span></button>
+          </form>
+          <a class="pf-it pf-lnk" role="menuitem" href="portal-mitra.html">Portal Mitra</a>
+          <button type="button" class="pf-it pf-danger pf-logout" role="menuitem" id="pfOutBtn">Logout</button>
         </div>
       </div>
     </div>
@@ -603,7 +636,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="assets/js/ngebel.js?v=20261221b"></script>
+<script src="assets/js/ngebel.js?v=20261221c"></script>
 <script src="assets/js/ecosystem.js?v=20261219"></script>
 <script>
 (function(){
