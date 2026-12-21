@@ -483,11 +483,71 @@
       max-width: 650px;
     }
 
+    /* Carousel horizontal (geser jari / tombol), mengikuti index.html */
     .destination-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      display: flex;
       gap: 22px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 10px 2px 18px;
+      margin: -10px -2px -18px;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+
+    .destination-grid::-webkit-scrollbar { display: none; }
+    .destination-grid:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+
+    .destination-grid > .destination-card {
+      flex: 0 0 78%;
+      min-width: 0;
+      scroll-snap-align: start;
+    }
+
+    @media(min-width: 561px) {
+      .destination-grid > .destination-card { flex-basis: calc((100% - 22px) / 2.3); }
+    }
+
+    @media(min-width: 901px) {
+      .destination-grid > .destination-card { flex-basis: calc((100% - 44px) / 3); }
+    }
+
+    .dest-ctl {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .dest-ctl[hidden] { display: none; }
+
+    .dest-btn {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: rgba(255,255,255,.05);
+      color: var(--white);
+      cursor: pointer;
+      transition: background .2s, border-color .2s, opacity .2s, transform .2s;
+    }
+
+    .dest-btn:hover:not(:disabled) {
+      background: rgba(33,198,183,.14);
+      border-color: rgba(33,198,183,.5);
+      transform: scale(1.08);
+    }
+
+    .dest-btn:disabled { opacity: .35; cursor: default; }
+    .dest-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .dest-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+    @media(max-width: 760px) { .dest-ctl { display: none; } }
 
     .destination-card {
       overflow: hidden;
@@ -661,19 +721,6 @@
         linear-gradient(120deg, #10323b, #0a222b);
     }
 
-    .platform-panel::after {
-      content: "N";
-      position: absolute;
-      right: 35px;
-      bottom: -115px;
-      font-family: 'Outfit', sans-serif;
-      font-size: 340px;
-      font-weight: 800;
-      line-height: 1;
-      color: rgba(255,255,255,.025);
-      pointer-events: none;
-    }
-
     .platform-content {
       position: relative;
       z-index: 2;
@@ -786,29 +833,6 @@
       font-size: 11px;
     }
 
-    .back-top {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      width: 43px;
-      height: 43px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(33,198,183,.35);
-      border-radius: 50%;
-      background: linear-gradient(120deg, var(--primary), var(--cyan));
-      color: #052329;
-      font-size: 20px;
-      font-weight: 800;
-      box-shadow: 0 5px 20px rgba(0,0,0,.25);
-      z-index: 50;
-      transition: .25s;
-    }
-
-    .back-top:hover {
-      transform: translateY(-4px);
-    }
-
     /* RESPONSIVE */
 
     @media(max-width: 900px) {
@@ -822,10 +846,6 @@
 
       .intro-grid {
         gap: 35px;
-      }
-
-      .destination-grid {
-        grid-template-columns: repeat(2, 1fr);
       }
 
       .footer-grid {
@@ -906,10 +926,6 @@
 
       .section-heading > a {
         margin-top: 10px;
-      }
-
-      .destination-grid {
-        grid-template-columns: 1fr;
       }
 
       .destination-image {
@@ -1014,6 +1030,59 @@
       }
     }
   </style>
+
+  <style id="explore-motion">
+    /* Footer: disalin dari index.html (.foot / .fg / .copy) agar tampilannya sama persis */
+    .foot{background:#051218;border-top:1px solid var(--border);padding:3.5rem 0 2rem}
+    .fg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:2rem}
+    .foot a{display:block;color:var(--muted);text-decoration:none;padding:.25rem 0;font-size:.95rem}
+    .foot a:hover{color:var(--primary)}
+    .foot p{color:var(--muted);font-size:.93rem;max-width:340px}
+    .foot .brand{display:flex;align-items:center;gap:11px;color:var(--white);padding:0}
+    .foot .brand-name{font:800 21px 'Outfit',system-ui,sans-serif;letter-spacing:1px}
+    .copy{margin-top:2.5rem;padding-top:1.4rem;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+    @media(max-width:760px){.fg{grid-template-columns:1fr 1fr}.fg>div:first-child{grid-column:1/-1}}
+
+
+    /* ANIMASI: elemen muncul halus saat di-scroll (kelas rv ditambahkan oleh JS, jadi konten tetap tampil bila JS mati) */
+    .rv { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s ease; }
+    .rv.in { opacity: 1; transform: none; transition-delay: var(--d, 0s); }
+
+    /* Hero: masuk bertahap + latar bergerak pelan */
+    @keyframes riseIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+    @keyframes heroZoom { from { transform: scale(1.02); } to { transform: scale(1.09); } }
+    @keyframes gridDrift { to { background-position: 65px 65px, 65px 65px; } }
+    @keyframes shine { 0% { transform: translateX(-130%) skewX(-20deg); } 60%, 100% { transform: translateX(260%) skewX(-20deg); } }
+    @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes glowPulse { 0%, 100% { box-shadow: 0 0 0 rgba(33,198,183,0); } 50% { box-shadow: 0 0 28px rgba(33,198,183,.18); } }
+
+    .hero-bg { animation: heroZoom 22s ease-in-out infinite alternate; }
+    .hero-grid { animation: gridDrift 24s linear infinite; }
+    .hero-content > * { animation: riseIn .9s cubic-bezier(.2,.7,.2,1) both; }
+    .hero-content > :nth-child(1) { animation-delay: .1s; }
+    .hero-content > :nth-child(2) { animation-delay: .25s; }
+    .hero-content > :nth-child(3) { animation-delay: .4s; }
+    .hero-content > :nth-child(4) { animation-delay: .55s; }
+    .hero-content > :nth-child(5) { animation-delay: .7s; }
+
+    .tech-button::after, .btn-primary { position: relative; overflow: hidden; }
+    .tech-button::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation: shine 4.5s ease-in-out infinite; }
+    .weather-panel { animation: glowPulse 5s ease-in-out infinite; }
+    .weather-data > span { display: inline-block; animation: floaty 4s ease-in-out infinite; }
+    .service-card { transition: transform .3s, border-color .3s, background .3s; }
+    .service-card:hover { transform: translateY(-6px); border-color: rgba(33,198,183,.45); background: rgba(33,198,183,.07); }
+    .service-icon { transition: transform .5s; }
+    .service-card:hover .service-icon { transform: rotate(-8deg) scale(1.12); }
+    .intro-image img { transition: transform .8s; }
+    .intro-image:hover img { transform: scale(1.03); }
+    .destination-type { transition: transform .3s; }
+    .destination-card:hover .destination-type { transform: translateY(-2px); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rv { opacity: 1; transform: none; }
+      .hero-content > * { opacity: 1; }
+    }
+  </style>
 </head>
 
 <body id="top">
@@ -1022,7 +1091,6 @@
   <header class="site-header">
     <div class="container site-header-inner">
       <a href="index.html" class="brand" aria-label="NGEBEL Beranda">
-        <div class="brand-mark">N</div>
         <div><div class="brand-name">NGEBEL</div><span class="brand-sub">Digital Tourism &amp; Local Business</span></div>
       </a>
       <button class="site-menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false" aria-controls="siteNav">&#9776;</button>
@@ -1158,7 +1226,7 @@
           </div>
         </div>
 
-        <div class="destination-grid">
+        <div class="destination-grid" id="destGrid" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Destinasi pilihan. Geser atau gunakan tombol panah untuk melihat destinasi lainnya.">
 
           <article class="destination-card">
             <div class="destination-image">
@@ -1273,6 +1341,8 @@
           </article>
 
         </div>
+
+        <div class="dest-ctl" id="destCtl"><button type="button" class="dest-btn" id="destPrev" aria-label="Destinasi sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="dest-btn" id="destNext" aria-label="Destinasi berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
 
         <!-- WEATHER -->
         <div class="weather-panel">
@@ -1391,22 +1461,13 @@
   </main>
 
   <!-- FOOTER: SAMA DENGAN INDEX -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="sf-grid">
-        <div class="sf-about">
-          <a href="index.html" class="brand"><div class="brand-mark">N</div><div><div class="brand-name">NGEBEL</div></div></a>
-          <p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p>
-        </div>
-        <div><h4>Jelajahi</h4><a href="explore.html">Destinasi</a><a href="map.html">Peta Wisata</a><a href="panduan.html">Panduan</a></div>
-        <div><h4>Bisnis</h4><a href="bisnis.html">Direktori Usaha</a><a href="pasang-iklan.html">Pasang Iklan</a><a href="portal-mitra.html">Portal Mitra</a></div>
-        <div><h4>Informasi</h4><a href="about.html">Tentang Ngebel</a><a href="contact.html">Kontak</a><a href="disqus.html">Diskusi</a></div>
-      </div>
-      <div class="sf-bottom"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Konten berlabel Promosi adalah iklan berbayar.</span></div>
+  <!-- FOOTER: identik dengan index.html -->
+  <footer class="foot"><div class="container">
+    <div class="fg">
+      <div><a href="index.html" class="brand"><div class="brand-name">NGEBEL</div></a><p>Platform digital untuk mengenal destinasi, usaha lokal, dan peluang di kawasan Telaga Ngebel, Ponorogo.</p></div>
     </div>
-  </footer>
-
-  <a href="#top" class="back-top" aria-label="Kembali ke atas">↑</a>
+    <div class="copy"><span>&copy; <span id="year">2026</span> NGEBEL. Seluruh hak cipta dilindungi.</span><span>Telaga Ngebel, Ponorogo, Jawa Timur</span></div>
+  </div></footer>
 
   <script>
     // MOBILE NAVIGATION - SAMA DENGAN INDEX
@@ -1468,6 +1529,45 @@
     setInterval(loadWeather, 15 * 60 * 1000);
   </script>
 
+
+<script>
+  /* Carousel destinasi: tombol kiri-kanan (desktop); geser jari memakai scroll-snap, tanpa autoplay */
+  (function () {
+    var dg = document.getElementById('destGrid'), pv = document.getElementById('destPrev'),
+        nx = document.getElementById('destNext'), ctl = document.getElementById('destCtl'), raf = 0;
+    if (!dg || !pv || !nx || !ctl) return;
+    function rm() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+    function upd() { raf = 0; var max = dg.scrollWidth - dg.clientWidth; ctl.hidden = max <= 2; pv.disabled = dg.scrollLeft <= 2; nx.disabled = dg.scrollLeft >= max - 2; }
+    function sched() { if (!raf) raf = requestAnimationFrame(upd); }
+    function step(dir) { var c = dg.querySelector('.destination-card'); if (!c) return; var gap = parseFloat(getComputedStyle(dg).columnGap) || 0; dg.scrollBy({ left: dir * (c.offsetWidth + gap), behavior: rm() ? 'auto' : 'smooth' }); }
+    pv.addEventListener('click', function () { step(-1); });
+    nx.addEventListener('click', function () { step(1); });
+    dg.addEventListener('scroll', sched, { passive: true });
+    window.addEventListener('resize', sched);
+    dg.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { step(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); } });
+    upd();
+  })();
+
+  /* Animasi muncul saat scroll */
+  (function () {
+    var sel = '.intro-image, .intro-text, .section-heading, .destination-card, .weather-panel, .map-frame, .platform-panel, .service-card, .footer-about, .sf-about';
+    var els = document.querySelectorAll(sel);
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        if (!x.isIntersecting) return;
+        var t = x.target; t.classList.add('in'); io.unobserve(t);
+        /* setelah selesai, lepas kelas reveal agar transisi hover bawaan kartu kembali normal */
+        setTimeout(function () { t.classList.remove('rv', 'in'); t.style.removeProperty('--d'); }, 1500);
+      });
+    }, { threshold: .12 });
+    els.forEach(function (e, i) {
+      e.classList.add('rv');
+      if (e.classList.contains('destination-card') || e.classList.contains('service-card')) e.style.setProperty('--d', ((i % 3) * .12) + 's');
+      io.observe(e);
+    });
+  })();
+</script>
 <script src="assets/js/ngebel.js?v=20261219"></script>
 <script src="assets/js/ecosystem.js?v=20261219"></script>
 </body>
