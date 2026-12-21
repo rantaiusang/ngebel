@@ -96,7 +96,7 @@
       </div>
       <form id="filters" class="card" style="padding:1rem;display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:1.5rem" role="search">
         <div class="field" style="margin:0"><label for="q">Cari usaha</label><input id="q" type="search" placeholder="Nama atau deskripsi"></div>
-        <div class="field" style="margin:0"><label for="cat">Kategori</label><select id="cat"><option value="">Semua kategori</option></select></div>
+        <div class="field" style="margin:0"><label for="cat">Kategori</label><select id="cat"><option value="">Semua kategori</option></select><span id="catNote" class="hint" role="status" hidden></span></div>
         <div class="field" style="margin:0"><label for="ver">Status</label><select id="ver"><option value="">Semua usaha</option><option value="1">Terverifikasi saja</option></select></div>
       </form>
       <div id="list" class="grid" aria-live="polite"></div>
@@ -109,41 +109,63 @@
     <div class="copy"><span>&copy; <span id="year">2026</span> NGEBEL. Seluruh hak cipta dilindungi.</span><span>Telaga Ngebel, Ponorogo, Jawa Timur</span></div>
   </div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261219"></script>
+  <script src="assets/js/ngebel.js?v=20261221"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
 
 (function(){
   var N=NGEBEL, list=document.getElementById('list'), cat=document.getElementById('cat'), q=document.getElementById('q'), ver=document.getElementById('ver');
   var sponsorIds={}, t;
-  Object.keys(N.categories).forEach(function(k){ cat.insertAdjacentHTML('beforeend','<option value="'+k+'">'+N.categories[k]+'</option>'); });
-  var p=new URLSearchParams(location.search); if(p.get('kategori')&&N.categories[p.get('kategori')]) cat.value=p.get('kategori');
+  var seq=0;
+  var param=new URLSearchParams(location.search).get('kategori')||'';
+
+  /* Kategori aktif dari business_categories. Gagal memuat tidak memblokir direktori:
+     pilihan kategori diganti pesan jelas, usaha tetap tampil lewat "Semua kategori". */
+  function fillCategories(res){
+    var note=document.getElementById('catNote');
+    if(!res.ok||!res.rows.length){
+      note.textContent=res.ok?'Daftar kategori belum tersedia. Semua usaha tetap ditampilkan.':'Daftar kategori gagal dimuat, filter kategori sementara tidak tersedia. Muat ulang halaman untuk mencoba lagi.';
+      note.hidden=false; cat.disabled=!param;
+    }
+    res.rows.forEach(function(c){ cat.insertAdjacentHTML('beforeend','<option value="'+N.esc(c.slug)+'">'+N.esc(c.name)+'</option>'); });
+    /* Tautan lama (?kategori=slug-lama) tetap berfungsi walau slug tidak ada di daftar aktif */
+    if(param){
+      if(!res.rows.some(function(c){return c.slug===param;})){
+        cat.insertAdjacentHTML('beforeend','<option value="'+N.esc(param)+'">'+N.esc(N.categoryLabel(param))+'</option>');
+      }
+      cat.value=param; cat.disabled=false;
+    }
+  }
   function card(b){
-    var img=N.safeUrl(b.cover_url);
+    var img=N.safeUrl(b.image_url), label=N.categoryLabel(b.category);
     return '<a class="card" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'" style="text-decoration:none">'+
-      '<div class="card-media">'+(img?'<img src="'+N.esc(img)+'" alt="'+N.esc(b.name)+'" loading="lazy" width="400" height="250">':'')+'</div>'+
-      '<div class="card-body"><div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.4rem"><span class="badge">'+N.esc(N.categories[b.category]||b.category)+'</span>'+
+      '<div class="card-media">'+(img?'<img src="'+N.esc(img)+'" alt="'+N.esc(b.business_name)+'" loading="lazy" width="400" height="250">':'')+'</div>'+
+      '<div class="card-body"><div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.4rem">'+(label?'<span class="badge">'+N.esc(label)+'</span>':'')+
       (sponsorIds[b.id]?'<span class="badge badge-sponsor">Promosi</span>':'')+(b.is_verified?'<span class="badge badge-verified">Terverifikasi</span>':'')+'</div>'+
-      '<h3 style="margin:0 0 .3rem;font:600 var(--fs-lg) var(--font-display)">'+N.esc(b.name)+'</h3>'+
+      '<h3 style="margin:0 0 .3rem;font:600 var(--fs-lg) var(--font-display)">'+N.esc(b.business_name)+'</h3>'+
       '<p style="margin:0;color:var(--muted);font-size:var(--fs-sm)">'+N.esc(b.address||'')+'</p></div></a>';
   }
   function load(){
     list.innerHTML='<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-    var s=N.sb().from('business_profiles').select('id,name,slug,category,address,cover_url,is_verified').eq('status','published');
+    var my=++seq;
+    /* Kolom aktual: business_name dan image_url (sama dengan portal-mitra dan bisnis-detail) */
+    var s=N.sb().from('business_profiles').select('id,business_name,slug,category,address,image_url,is_verified').eq('status','published');
     if(cat.value) s=s.eq('category',cat.value);
     if(ver.value) s=s.eq('is_verified',true);
     var term=q.value.replace(/[,()%*]/g,' ').trim();
-    if(term) s=s.or('name.ilike.%'+term+'%,description.ilike.%'+term+'%');
-    s.order('is_verified',{ascending:false}).order('name').limit(60).then(function(r){
+    if(term) s=s.or('business_name.ilike.%'+term+'%,description.ilike.%'+term+'%');
+    s.order('is_verified',{ascending:false}).order('business_name').limit(60).then(function(r){
+      if(my!==seq) return; /* abaikan respons usang saat pengguna mengetik cepat */
       if(r.error){ list.innerHTML='<div class="state state-error" style="grid-column:1/-1"><strong>Direktori belum dapat dimuat</strong>Periksa koneksi lalu muat ulang halaman.</div>'; return; }
       if(!r.data.length){ list.innerHTML='<div class="state" style="grid-column:1/-1"><strong>Belum ada usaha yang cocok</strong>Ubah kata kunci atau kategori. Pemilik usaha dapat <a class="text-link" href="portal-mitra.html">mendaftarkan usahanya</a>.</div>'; return; }
       list.innerHTML=r.data.map(card).join('');
     });
   }
-  N.fetchAds('directory_top',null,4).then(function(ads){
+  var adsReady=N.fetchAds('directory_top',null,4).then(function(ads){
     ads.forEach(function(a){sponsorIds[a.business_id]=1;});
     N.mountAds(document.getElementById('dirSponsorList'),'directory_top',{limit:4,hideTarget:document.getElementById('dirSponsor')});
-  }).catch(function(){}).then(load);
+  }).catch(function(){});
+  Promise.all([N.loadCategories().then(fillCategories),adsReady]).then(load,load);
   q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(load,300);});
   cat.addEventListener('change',load); ver.addEventListener('change',load);
   document.getElementById('filters').addEventListener('submit',function(e){e.preventDefault();load();});
