@@ -36,6 +36,24 @@
 @media (min-width:1181px){.nav-drop>.drop-menu:not(.eco-menu){left:0;right:auto}}
 </style>
   
+  <style id="bd-detail">
+/* Tata letak detail usaha: satu kolom di HP, tidak melebihi lebar layar */
+.bd-main{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:1rem}
+.bd-main>*{min-width:0}
+.bd-main h1{overflow-wrap:anywhere}
+/* Katalog iklan: 2 kolom di HP, 3 kolom tablet, 4 kolom desktop */
+.bd-ads{display:grid;gap:.8rem;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1rem}
+@media(min-width:760px){.bd-ads{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}}
+@media(min-width:1100px){.bd-ads{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bd-ad{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:inherit}
+.bd-ad-media{aspect-ratio:4/3;background:var(--surface-2);overflow:hidden}
+.bd-ad-media img{width:100%;height:100%;object-fit:cover;display:block}
+.bd-ad-body{padding:.7rem .8rem;display:grid;gap:.3rem;align-content:start}
+.bd-ad-body .badge{justify-self:start}
+.bd-ad-body h3{margin:0;font:600 var(--fs-sm) var(--font-display);overflow-wrap:anywhere}
+.bd-ad-body p{margin:0;color:var(--muted);font-size:var(--fs-xs);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bd-note{color:var(--muted);font-size:var(--fs-xs);margin-top:.8rem}
+  </style>
 </head>
 <body class="ngebel">
   <a href="#main" class="sr-only">Lewati ke konten</a>
@@ -95,34 +113,125 @@
   <script src="assets/js/ngebel.js?v=20261219"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
-
 (function(){
+  'use strict';
   var N=NGEBEL, box=document.getElementById('detail');
   var slug=new URLSearchParams(location.search).get('slug');
+
+  /* Kolom aktual business_profiles yang dipakai halaman ini */
+  var BIZ_COLS='id,business_name,slug,category,description,address,phone,whatsapp,image_url,status,is_verified';
+  /* Kolom aktual ad_campaigns yang dipakai katalog iklan */
+  var AD_COLS='id,business_id,title,description,image_url,target_url,status,start_date,end_date';
+
   function state(t,m,err){box.innerHTML='<div class="state '+(err?'state-error':'')+'"><strong>'+t+'</strong>'+m+' <a class="text-link" href="bisnis.html">Kembali ke direktori</a></div>';}
+
+  function text(v){return v==null?'':String(v).trim();}
+  function pad(n){return n<10?'0'+n:String(n);}
+  function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+
+  /* Nomor WhatsApp: hanya angka, awalan 0 menjadi 62. Tidak valid -> '' (tombol tidak ditampilkan). */
+  function waNumber(v){
+    var d=text(v).replace(/\D/g,'');
+    if(d.indexOf('0')===0) d='62'+d.slice(1);
+    return /^[0-9]{8,15}$/.test(d)?d:'';
+  }
+
+  /* Pesan WhatsApp tidak pernah memuat 'undefined': tanpa nama usaha memakai kalimat umum. */
+  function waLink(number,name){
+    if(!number) return '';
+    var msg=name?('Halo, saya melihat '+name+' di NGEBEL.'):'Halo, saya melihat usaha Anda di NGEBEL.';
+    return 'https://wa.me/'+number+'?text='+encodeURIComponent(msg);
+  }
+
+  function mapsLink(address){
+    var a=text(address);
+    return a?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a):'';
+  }
+
+  function adCardHtml(ad){
+    var img=N.safeUrl(ad.image_url), href=N.safeUrl(ad.target_url), title=text(ad.title)||'Promosi';
+    var inner=
+      '<div class="bd-ad-media">'+(img?'<img loading="lazy" src="'+N.esc(img)+'" alt="'+N.esc(title)+'">':'')+'</div>'+
+      '<div class="bd-ad-body"><span class="badge badge-sponsor">Promosi</span>'+
+      '<h3>'+N.esc(title)+'</h3>'+
+      (text(ad.description)?'<p>'+N.esc(ad.description)+'</p>':'')+'</div>';
+    return href
+      ?'<a class="card bd-ad" href="'+N.esc(href)+'" target="_blank" rel="noopener sponsored">'+inner+'</a>'
+      :'<div class="card bd-ad">'+inner+'</div>';
+  }
+
+  function catalogHtml(ads){
+    if(!ads||!ads.length) return '';
+    return '<h2 style="margin-top:2rem">Katalog promosi</h2>'+
+      '<div class="bd-ads">'+ads.map(adCardHtml).join('')+'</div>'+
+      '<p class="bd-note">Konten berlabel Promosi adalah iklan berbayar.</p>';
+  }
+
+  function detailHtml(b){
+    var name=text(b.business_name);
+    var shown=name||'Usaha tanpa nama';
+    var cover=N.safeUrl(b.image_url);
+    var desc=text(b.description);
+    var address=text(b.address);
+    var wa=waLink(waNumber(b.whatsapp),name);
+    var maps=mapsLink(address);
+    var tel=text(b.phone).replace(/[^\d+]/g,'');
+    var cat=(N.categories&&N.categories[b.category])||text(b.category);
+
+    return '<a class="text-link" href="bisnis.html">Direktori usaha</a>'+
+      '<div class="bd-main">'+
+      '<div class="card"><div class="card-media">'+(cover?'<img src="'+N.esc(cover)+'" alt="'+N.esc(shown)+'" width="800" height="500">':'')+'</div></div>'+
+      '<div><div style="display:flex;gap:.4rem;flex-wrap:wrap">'+(cat?'<span class="badge">'+N.esc(cat)+'</span>':'')+(b.is_verified?'<span class="badge badge-verified">Terverifikasi</span>':'')+'</div>'+
+      '<h1 class="page-title" style="margin:.6rem 0">'+N.esc(shown)+'</h1>'+
+      (desc?'<p style="color:var(--muted);white-space:pre-line">'+N.esc(desc)+'</p>':'')+
+      (address?'<p><strong>Alamat</strong><br>'+N.esc(address)+'</p>':'')+
+      '<div style="display:flex;gap:.6rem;flex-wrap:wrap">'+
+        (wa?'<a class="btn btn-primary" target="_blank" rel="noopener" href="'+N.esc(wa)+'">Hubungi via WhatsApp</a>':'')+
+        (maps?'<a class="btn btn-outline" target="_blank" rel="noopener" href="'+N.esc(maps)+'">Petunjuk Jalan</a>':'')+
+        (tel?'<a class="btn btn-outline" href="tel:'+N.esc(tel)+'">Telepon</a>':'')+
+      '</div></div></div>'+
+      '<div id="adCatalog"></div>';
+  }
+
+  function applyMeta(b){
+    var name=text(b.business_name);
+    document.title=(name||'Detail Usaha')+' | Direktori Usaha NGEBEL';
+    var d=text(b.description).replace(/\s+/g,' ').slice(0,155);
+    var m=document.querySelector('meta[name="description"]');
+    if(m&&d) m.setAttribute('content',d);
+    var ld={"@context":"https://schema.org","@type":"LocalBusiness","name":name||undefined,"description":text(b.description)||undefined,
+      "image":N.safeUrl(b.image_url)||undefined,
+      "telephone":waNumber(b.whatsapp)?'+'+waNumber(b.whatsapp):undefined,
+      "address":text(b.address)?{"@type":"PostalAddress","streetAddress":text(b.address),"addressCountry":"ID"}:undefined};
+    var s=document.createElement('script'); s.type='application/ld+json'; s.textContent=JSON.stringify(ld); document.head.appendChild(s);
+  }
+
+  /* Iklan milik usaha ini yang berstatus aktif dan periode tayangnya sedang berjalan. */
+  function loadCatalog(b){
+    var t=todayStr();
+    return N.sb().from('ad_campaigns').select(AD_COLS)
+      .eq('business_id',b.id).eq('status','active')
+      .lte('start_date',t).gte('end_date',t)
+      .order('start_date',{ascending:false}).limit(12)
+      .then(function(r){
+        if(r.error){console.warn('[NGEBEL] katalog iklan tidak dapat dimuat:',r.error.message);return;}
+        var host=document.getElementById('adCatalog');
+        if(host) host.innerHTML=catalogHtml(r.data||[]);
+      });
+  }
+
+  /* Tanpa slug: perilaku lama dipertahankan */
   if(!slug) return state('Usaha tidak ditemukan','Alamat halaman tidak lengkap.');
-  N.sb().from('business_profiles').select('*').eq('slug',slug).eq('status','published').maybeSingle().then(function(r){
+
+  N.sb().from('business_profiles').select(BIZ_COLS).eq('slug',slug).eq('status','published').maybeSingle().then(function(r){
     if(r.error) return state('Data belum dapat dimuat','Coba lagi beberapa saat.',true);
     var b=r.data; if(!b) return state('Usaha tidak ditemukan','Usaha ini belum dipublikasikan atau sudah tidak tersedia.');
-    document.title=b.name+' | Direktori Usaha NGEBEL';
-    var wa=b.whatsapp?'https://wa.me/'+b.whatsapp+'?text='+encodeURIComponent('Halo, saya melihat '+b.name+' di NGEBEL.'):'';
-    var cover=N.safeUrl(b.cover_url), gal=(b.gallery_urls||[]).map(N.safeUrl).filter(Boolean);
-    var hasMap=b.latitude!=null&&b.longitude!=null;
-    var map=hasMap?'<iframe title="Peta lokasi '+N.esc(b.name)+'" loading="lazy" style="width:100%;height:280px;border:0;border-radius:14px" src="https://www.openstreetmap.org/export/embed.html?bbox='+(b.longitude-0.006)+','+(b.latitude-0.004)+','+(b.longitude+0.006)+','+(b.latitude+0.004)+'&layer=mapnik&marker='+b.latitude+','+b.longitude+'"></iframe><p><a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+b.latitude+','+b.longitude+'">Buka di Google Maps</a></p>':'';
-    box.innerHTML='<a class="text-link" href="bisnis.html">Direktori usaha</a>'+
-      '<div style="display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:1rem">'+
-      '<div class="card"><div class="card-media">'+(cover?'<img src="'+N.esc(cover)+'" alt="'+N.esc(b.name)+'" width="800" height="500">':'')+'</div></div>'+
-      '<div><div style="display:flex;gap:.4rem;flex-wrap:wrap"><span class="badge">'+N.esc(N.categories[b.category]||b.category)+'</span>'+(b.is_verified?'<span class="badge badge-verified">Terverifikasi</span>':'')+'</div>'+
-      '<h1 class="page-title" style="margin:.6rem 0">'+N.esc(b.name)+'</h1>'+
-      '<p style="color:var(--muted);white-space:pre-line">'+N.esc(b.description||'')+'</p>'+
-      (b.address?'<p><strong>Alamat</strong><br>'+N.esc(b.address)+'</p>':'')+
-      '<div style="display:flex;gap:.6rem;flex-wrap:wrap">'+(wa?'<a class="btn btn-primary" target="_blank" rel="noopener" href="'+N.esc(wa)+'">Hubungi via WhatsApp</a>':'')+
-      (N.safeUrl(b.website_url)?'<a class="btn btn-outline" target="_blank" rel="noopener" href="'+N.esc(b.website_url)+'">Website</a>':'')+
-      (N.safeUrl(b.instagram_url)?'<a class="btn btn-outline" target="_blank" rel="noopener" href="'+N.esc(b.instagram_url)+'">Instagram</a>':'')+'</div></div></div>'+
-      (gal.length?'<div class="grid" style="margin-top:1.5rem">'+gal.map(function(u){return '<div class="card card-media"><img loading="lazy" src="'+N.esc(u)+'" alt="Foto '+N.esc(b.name)+'"></div>';}).join('')+'</div>':'')+
-      (map?'<h2 style="margin-top:2rem">Lokasi</h2>'+map:'');
-    var ld={"@context":"https://schema.org","@type":"LocalBusiness","name":b.name,"description":b.description||undefined,"image":cover||undefined,"telephone":b.whatsapp?'+'+b.whatsapp:undefined,"address":b.address?{"@type":"PostalAddress","streetAddress":b.address,"addressCountry":"ID"}:undefined,"geo":hasMap?{"@type":"GeoCoordinates","latitude":b.latitude,"longitude":b.longitude}:undefined};
-    var s=document.createElement('script'); s.type='application/ld+json'; s.textContent=JSON.stringify(ld); document.head.appendChild(s);
+    box.innerHTML=detailHtml(b);
+    applyMeta(b);
+    return loadCatalog(b);
+  }).catch(function(e){
+    console.error('[NGEBEL] detail usaha:',e);
+    if(!box.querySelector('.bd-main')) state('Data belum dapat dimuat','Coba lagi beberapa saat.',true);
   });
 })();
   </script>
