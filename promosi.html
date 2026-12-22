@@ -404,7 +404,18 @@
       /* respons berisi baris tetapi tanpa nama/slug: itu kesalahan bentuk data, bukan "tidak ada VIP" */
       if (rows.length && !list.length) throw stepErr('get_active_business_vip', new Error('Respons RPC tidak memuat business_name dan slug'));
       console.info('[Promosi] get_active_business_vip OK: ' + list.length + ' usaha.');
-      return list;
+      /* RPC VIP tidak memuat is_verified: ambil dari business_profiles. Jika gagal, kartu VIP tetap tampil tanpa badge. */
+      var ids = list.map(function(x){ return x.business_id; }).filter(Boolean);
+      if (!ids.length) return list;
+      return withTimeout(N.sb().from('business_profiles').select('id,is_verified').in('id', ids).eq('status', 'published'))
+        .then(function(br){
+          if (br.error) throw br.error;
+          var ok = {};
+          (br.data || []).forEach(function(b){ if (b.is_verified === true) ok[b.id] = true; });
+          list.forEach(function(x){ x.verified = ok[x.business_id] === true; });
+          return list;
+        })
+        .catch(function(e){ console.warn('[Promosi] status verifikasi VIP gagal dimuat:', e); return list; });
     });
   }
 
