@@ -284,6 +284,13 @@
     .pm-dl dt{color:var(--muted)}
     .pm-dl dd{margin:0}
     .pm-note{padding:.8rem 1rem;border-radius:var(--radius-sm);background:var(--bg-soft);border:1px solid var(--border);font-size:var(--fs-sm);line-height:1.5}
+    .pm-summary h4{margin:0 0 .6rem}
+    .pm-summary img{display:block;width:100%;max-width:320px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-sm)}
+    .pm-summary img[hidden],.pm-pop[hidden]{display:none}
+    .pm-summary dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35rem .9rem;margin:.6rem 0 0}
+    .pm-summary dt{color:var(--muted)}
+    .pm-summary dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+    .pm-pop{display:inline-block;padding:0 .5rem;border:1px solid rgba(251,191,36,.7);border-radius:99px;font-size:.75rem}
     .pm-note.warn{border-color:rgba(251,191,36,.45)}
     .pm-note.err{border-color:rgba(248,113,113,.45)}
     .stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1648,9 +1655,22 @@
     act['ad-edit-close'] = function (id) { closeModal(); act['ad-edit'](id); };
 
     /* ---- Formulir pengajuan iklan baru ---- */
-    function pkgInfoText(p) {
-      if (!p) return '';
-      return money(p.price) + ' untuk ' + Number(p.duration_days) + ' hari.' + (p.description ? ' ' + p.description : '');
+    /* Lokasi yang ditawarkan ke mitra: kode slot di database -> nama yang mudah dipahami. */
+    var AD_LOCATIONS = [
+      { code: 'directory_top', label: 'Sponsor di Direktori Usaha', help: 'Iklan tampil di bagian sponsor direktori bisnis.' },
+      { code: 'home_featured', label: 'Unggulan di Halaman Depan', help: 'Iklan tampil di bagian unggulan halaman utama NGEBEL.' }
+    ];
+    var VIP_SLOT = 'home_featured';
+
+    function isVip(p) { return !!p && /\bvip\b/i.test(p.name || ''); }
+    function isPopular(p) { return !!p && /\bpopular\b/i.test(p.name || ''); }
+
+    /* Hanya slot aktif (sudah disaring saat dimuat). Kolom kode di skema aktif: placement. */
+    function adLocations() {
+      return AD_LOCATIONS.map(function (loc) {
+        var slot = data.slots.filter(function (s) { return [s.placement, s.code, s.name].indexOf(loc.code) >= 0; })[0];
+        return slot ? { id: slot.id, code: loc.code, label: loc.label, help: loc.help } : null;
+      }).filter(Boolean);
     }
 
     /* Bentuk kembalian RPC submit_ad_campaign belum dipastikan (uuid / baris / json): dibaca selonggar mungkin,
@@ -1708,7 +1728,7 @@
         view.innerHTML = head + emptyState('Belum ada usaha yang terbit', 'Iklan dapat diajukan setelah usaha disetujui admin.');
         return;
       }
-      if (!data.packages.length || !data.slots.length) {
+      if (!data.packages.length || !adLocations().length) {
         view.innerHTML = head + emptyState('Paket atau slot belum tersedia', 'Admin perlu mengaktifkan paket iklan dan lokasi penayangan terlebih dahulu.');
         return;
       }
@@ -1724,11 +1744,12 @@
       }
 
       var packageOptions = data.packages.map(function (p) {
-        return '<option value="' + esc(p.id) + '"' + (p === chosenPkg ? ' selected' : '') + '>' + esc(p.name) + ' — ' + esc(money(p.price)) + ' / ' + Number(p.duration_days) + ' hari</option>';
+        return '<option value="' + esc(p.id) + '"' + (p === chosenPkg ? ' selected' : '') + '>' + esc(p.name) + ' — ' + esc(money(p.price)) + ' / ' + Number(p.duration_days) + ' hari' + (isPopular(p) ? ' ★ Popular' : '') + '</option>';
       }).join('');
 
-      var slotOptions = data.slots.map(function (s) {
-        return '<option value="' + esc(s.id) + '">' + esc(s.name) + (s.placement ? ' (' + esc(s.placement) + ')' : '') + '</option>';
+      var locations = adLocations();
+      var slotOptions = '<option value="">Pilih lokasi tayang</option>' + locations.map(function (l, i) {
+        return '<option value="' + esc(l.id) + '"' + (i === 0 ? ' selected' : '') + '>' + esc(l.label) + '</option>';
       }).join('');
 
       view.innerHTML = head +
@@ -1737,14 +1758,21 @@
             published.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.business_name) + '</option>'; }).join('') +
           '</select></div>' +
           '<div class="field"><label for="campaignPackage">Paket iklan</label><select id="campaignPackage" required>' + packageOptions + '</select>' +
-            '<span class="hint" id="pkgInfo">' + esc(pkgInfoText(chosenPkg)) + '</span></div>' +
+            '</div>' +
           '<div class="field"><label for="campaignSlot">Lokasi tayang</label><select id="campaignSlot" required>' + slotOptions + '</select>' +
-            '<span class="hint" id="slotInfo">' + esc(data.slots[0].description || '') + '</span></div>' +
+            '<span class="hint" id="slotInfo" aria-live="polite"></span></div>' +
           '<div class="field"><label for="campaignTitle">Judul iklan</label><input id="campaignTitle" required minlength="3" maxlength="80" autocomplete="off"></div>' +
           '<div class="field"><label for="campaignDescription">Deskripsi iklan</label>' +
             '<textarea id="campaignDescription" maxlength="2000" placeholder="Jelaskan promosi atau keunggulan usaha"></textarea></div>' +
           '<div class="field"><label for="campaignUrl">Tautan tujuan (opsional)</label><input id="campaignUrl" type="url" inputmode="url" placeholder="https://"></div>' +
           '<div class="field"><label>Foto iklan</label><div id="campaignPhotoMount"></div></div>' +
+          '<section class="pm-note pm-summary" aria-labelledby="sumHead" aria-live="polite">' +
+            '<h4 id="sumHead">Ringkasan pengajuan</h4>' +
+            '<img id="sumPhoto" alt="Foto iklan yang dipilih" hidden><span id="sumNoPhoto" class="muted">Foto iklan belum dipilih</span>' +
+            '<dl><dt>Paket</dt><dd><span id="sumName"></span> <span class="pm-pop" id="sumPop" hidden>Popular</span></dd>' +
+              '<dt>Harga</dt><dd id="sumPrice"></dd><dt>Durasi tayang</dt><dd id="sumDays"></dd>' +
+              '<dt>Lokasi</dt><dd id="sumSlot"></dd><dt>Judul iklan</dt><dd id="sumTitle"></dd></dl>' +
+          '</section>' +
           '<fieldset class="pm-loc"><legend>Metode pembayaran</legend>' +
             '<label style="display:flex;gap:.6rem;align-items:flex-start;min-height:44px;margin-bottom:.6rem"><input type="radio" name="campaignPay" value="manual" checked style="margin-top:.3rem">' +
               '<span><b>Manual (hubungi admin)</b><br><small class="muted">Admin memverifikasi pembayaran dan materi iklan, lalu mengaktifkannya. Bukti transfer tidak wajib.</small></span></label>' +
@@ -1756,11 +1784,51 @@
           '<p class="pm-hint">Iklan tidak tayang sebelum pembayaran terverifikasi dan materi disetujui admin (ACC &amp; Aktifkan).</p>' +
         '</form>';
 
-      $('campaignPackage').onchange = function () { $('pkgInfo').textContent = pkgInfoText(data.pkgMap[this.value]); };
-      $('campaignSlot').onchange = function () { var s = data.slotMap[this.value]; $('slotInfo').textContent = (s && s.description) || ''; };
-
       var form = $('campaignForm');
       var photo = mountUploader({ mount: $('campaignPhotoMount'), hint: 'Foto iklan wajib. JPG, PNG, atau WebP; dikompres otomatis.' });
+
+      var lastSlot = $('campaignSlot').value;   /* pilihan sebelum VIP, dikembalikan saat ganti paket */
+
+      function updateSummary() {
+        var p = data.pkgMap[$('campaignPackage').value];
+        var loc = locations.filter(function (l) { return l.id === $('campaignSlot').value; })[0];
+        $('sumName').textContent = p ? p.name : '-';
+        $('sumPop').hidden = !isPopular(p);
+        $('sumPrice').textContent = p ? money(p.price) : '-';
+        $('sumDays').textContent = p ? Number(p.duration_days) + ' hari' : '-';
+        $('sumSlot').textContent = loc ? loc.label : 'Belum dipilih';
+        $('sumTitle').textContent = val('campaignTitle') || 'Belum diisi';
+        var img = $('campaignPhotoMount').querySelector('[data-up="img"]');
+        var src = img && !img.closest('[hidden]') ? img.getAttribute('src') : '';
+        if (src) $('sumPhoto').src = src; else $('sumPhoto').removeAttribute('src');
+        $('sumPhoto').hidden = !src;
+        $('sumNoPhoto').hidden = !!src;
+      }
+
+      function applyPackage() {
+        var select = $('campaignSlot');
+        var vip = isVip(data.pkgMap[$('campaignPackage').value]);
+        if (vip) {
+          if (!select.disabled) lastSlot = select.value;
+          var home = locations.filter(function (l) { return l.code === VIP_SLOT; })[0];
+          select.value = home ? home.id : '';
+        } else if (select.disabled) {
+          select.value = lastSlot;
+        }
+        select.disabled = vip;
+        var loc = locations.filter(function (l) { return l.id === select.value; })[0];
+        $('slotInfo').textContent = vip
+          ? (loc ? 'Paket VIP mendapat penempatan unggulan di halaman depan, jadi lokasi dikunci.'
+                 : 'Lokasi halaman depan untuk VIP sedang tidak aktif. Pilih paket lain atau hubungi admin.')
+          : (loc ? loc.help : 'Pilih lokasi tayang.');
+        updateSummary();
+      }
+
+      $('campaignPackage').onchange = applyPackage;
+      $('campaignSlot').onchange = applyPackage;
+      $('campaignTitle').oninput = updateSummary;
+      new MutationObserver(updateSummary).observe($('campaignPhotoMount'), { subtree: true, attributes: true, attributeFilter: ['src', 'hidden'] });
+      applyPackage();
 
       /* Pastikan sesi, kepemilikan usaha, paket, dan slot masih sah sesaat sebelum dikirim.
          Penegakan akhir tetap di database (RPC submit_ad_campaign). */
