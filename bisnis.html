@@ -49,7 +49,7 @@
 @media(max-width:900px){.foot .fg{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.foot .fg{grid-template-columns:1fr}}
 </style>
-  <link rel="stylesheet" href="assets/css/kartu-bisnis.css?v=20261222">
+  <link rel="stylesheet" href="assets/css/kartu-bisnis.css?v=20261222c">
 </head>
 <body class="ngebel">
   <a href="#main" class="sr-only">Lewati ke konten</a>
@@ -142,10 +142,9 @@
     var img=N.safeUrl(b.image_url), label=N.categoryLabel(b.category), ok=b.is_verified===true;
     return '<a class="biz" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'">'+
       '<div class="biz-photo">'+(img?'<img src="'+N.esc(img)+'" alt="'+N.esc(b.business_name)+'" loading="lazy" width="400" height="300">':'Belum ada foto')+'</div>'+
-      '<div class="biz-body"><div class="biz-tags">'+(label?'<span class="badge">'+N.esc(label)+'</span>':'')+
-      (sponsorIds[b.id]?'<span class="badge badge-sponsor">Promosi</span>':'')+'</div>'+
-      '<h3>'+N.esc(b.business_name)+'</h3>'+
-      (ok?'<span class="biz-ver">Terverifikasi '+tick+'</span>':'')+
+      '<div class="biz-body"><h3>'+N.esc(b.business_name)+'</h3><div class="biz-tags">'+
+      (sponsorIds[b.id]?'<span class="badge badge-sponsor">Promosi</span>':'')+(label?'<span class="badge">'+N.esc(label)+'</span>':'')+
+      (ok?'<span class="badge biz-ver">'+tick+'Terverifikasi</span>':'')+'</div>'+
       '</div></a>';
   }
   function load(){
@@ -171,8 +170,7 @@
     var name=a.business_name||a.title||'Promosi NGEBEL';
     return '<a class="biz" data-ad="'+N.esc(a.id||a.campaign_id)+'" data-biz="'+N.esc(a.business_id||'')+'" href="'+N.esc(href)+'"'+(target?' target="_blank" rel="noopener sponsored"':'')+'>'+
       '<div class="biz-photo">'+(img?'<img src="'+N.esc(img)+'" alt="'+N.esc(name)+'" loading="lazy" width="400" height="300">':'Belum ada foto')+'</div>'+
-      '<div class="biz-body"><div class="biz-tags"><span class="badge badge-sponsor">Promosi</span>'+(label?'<span class="badge">'+N.esc(label)+'</span>':'')+'</div>'+
-      '<h3>'+N.esc(name)+'</h3></div></a>';
+      '<div class="biz-body"><h3>'+N.esc(name)+'</h3><div class="biz-tags"><span class="badge badge-sponsor">Promosi</span>'+(label?'<span class="badge">'+N.esc(label)+'</span>':'')+'</div></div></a>';
   };
   /* Centang blok Promosi hanya dari business_profiles.is_verified */
   function markVerified(ads){
@@ -181,8 +179,8 @@
     N.sb().from('business_profiles').select('id,is_verified').in('id',ids).eq('status','published').then(function(r){
       (r.data||[]).forEach(function(x){
         if(x.is_verified!==true) return;
-        document.querySelectorAll('#dirSponsorList [data-biz="'+x.id+'"] .biz-body').forEach(function(el){
-          if(!el.querySelector('.biz-ver')) el.insertAdjacentHTML('beforeend','<span class="biz-ver">Terverifikasi '+tick+'</span>');
+        document.querySelectorAll('#dirSponsorList [data-biz="'+x.id+'"] .biz-tags').forEach(function(el){
+          if(!el.querySelector('.biz-ver')) el.insertAdjacentHTML('beforeend','<span class="badge biz-ver">'+tick+'Terverifikasi</span>');
         });
       });
     });
