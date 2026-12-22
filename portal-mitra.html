@@ -205,6 +205,7 @@
     .pm-linkbtn{min-height:40px}
     #view{overflow-wrap:anywhere}
     .pm-up{display:grid;gap:.75rem;max-width:100%}
+    .pm-up [hidden]{display:none!important}
     .pm-up-drop{display:grid;gap:.6rem;justify-items:center;text-align:center;padding:1.25rem 1rem;border:2px dashed var(--border);border-radius:14px;background:var(--bg-soft);cursor:pointer;transition:border-color .15s,background .15s}
     .pm-up-drop:hover,.pm-up-drop:focus-visible,.pm-up-over{border-color:var(--primary);outline:none}
     .pm-up-over{background:rgba(33,198,183,.08)}
@@ -284,6 +285,7 @@
     .pm-dl dt{color:var(--muted)}
     .pm-dl dd{margin:0}
     .pm-note{padding:.8rem 1rem;border-radius:var(--radius-sm);background:var(--bg-soft);border:1px solid var(--border);font-size:var(--fs-sm);line-height:1.5}
+    #campaignTitle::placeholder,#campaignDescription::placeholder,#editTitle::placeholder,#editDescription::placeholder{font-size:.85rem;opacity:.7}
     .pm-summary h4{margin:0 0 .6rem}
     .pm-summary img{display:block;width:100%;max-width:320px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-sm)}
     .pm-summary img[hidden],.pm-pop[hidden]{display:none}
@@ -1625,7 +1627,7 @@
       var html =
         '<p class="pm-meta" style="margin-top:0">Tampilan di bawah menggambarkan iklan Anda bagi pengunjung.</p>' +
         '<div class="pm-adpreview">' +
-          '<div class="pm-hero" style="border-radius:0;margin:0">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(c.title) + '">' : '<span>Tanpa foto</span>') + '</div>' +
+          '<div class="pm-hero" style="border-radius:0;margin:0">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(c.title) + '">' : '<span>No Image</span>') + '</div>' +
           '<div class="pm-body">' +
             '<span class="badge badge-sponsor" style="justify-self:start">Promosi</span>' +
             '<h4 class="pm-title">' + esc(c.title) + '</h4>' +
@@ -1664,6 +1666,19 @@
 
     function isVip(p) { return !!p && /\bvip\b/i.test(p.name || ''); }
     function isPopular(p) { return !!p && /\bpopular\b/i.test(p.name || ''); }
+
+    /* Contoh tulisan memakai placeholder: hilang sendiri saat mengetik dan tidak ikut terkirim. */
+    var TITLE_EXAMPLE = 'Contoh: Promo Akhir Pekan Ikan Nila Bakar';
+    var DESC_EXAMPLE = 'Contoh: Nikmati ikan nila bakar segar di tepi Telaga Ngebel. Cocok untuk makan bersama keluarga. Hubungi kami untuk pemesanan.';
+    var PHOTO_HINT = 'Foto iklan opsional. Jika kosong, dipakai foto usaha; jika usaha belum punya foto, tampil "No Image".';
+
+    /* Gambar cadangan bila iklan dan usaha sama-sama tidak punya foto. */
+    var NO_IMAGE_URL = new URL('assets/img/no-image.svg', window.location.href).href;
+
+    function fallbackAdImage(businessId) {
+      var biz = bizById(businessId);
+      return (biz && safeUrl(biz.image_url)) || NO_IMAGE_URL;
+    }
 
     /* Hanya slot aktif (sudah disaring saat dimuat). Kolom kode di skema aktif: placement. */
     function adLocations() {
@@ -1748,10 +1763,6 @@
       }).join('');
 
       var locations = adLocations();
-      var slotOptions = '<option value="">Pilih lokasi tayang</option>' + locations.map(function (l, i) {
-        return '<option value="' + esc(l.id) + '"' + (i === 0 ? ' selected' : '') + '>' + esc(l.label) + '</option>';
-      }).join('');
-
       view.innerHTML = head +
         '<form id="campaignForm" class="card card-body pm-form" novalidate>' +
           '<div class="field"><label for="campaignBusiness">Usaha</label><select id="campaignBusiness" required>' +
@@ -1759,16 +1770,16 @@
           '</select></div>' +
           '<div class="field"><label for="campaignPackage">Paket iklan</label><select id="campaignPackage" required>' + packageOptions + '</select>' +
             '</div>' +
-          '<div class="field"><label for="campaignSlot">Lokasi tayang</label><select id="campaignSlot" required>' + slotOptions + '</select>' +
+          '<div class="field"><label for="campaignSlot">Lokasi tayang</label><select id="campaignSlot" required disabled></select>' +
             '<span class="hint" id="slotInfo" aria-live="polite"></span></div>' +
-          '<div class="field"><label for="campaignTitle">Judul iklan</label><input id="campaignTitle" required minlength="3" maxlength="80" autocomplete="off"></div>' +
+          '<div class="field"><label for="campaignTitle">Judul iklan</label><input id="campaignTitle" required minlength="3" maxlength="80" autocomplete="off" placeholder="' + esc(TITLE_EXAMPLE) + '"></div>' +
           '<div class="field"><label for="campaignDescription">Deskripsi iklan</label>' +
-            '<textarea id="campaignDescription" maxlength="2000" placeholder="Jelaskan promosi atau keunggulan usaha"></textarea></div>' +
+            '<textarea id="campaignDescription" maxlength="2000" placeholder="' + esc(DESC_EXAMPLE) + '"></textarea></div>' +
           '<div class="field"><label for="campaignUrl">Tautan tujuan (opsional)</label><input id="campaignUrl" type="url" inputmode="url" placeholder="https://"></div>' +
           '<div class="field"><label>Foto iklan</label><div id="campaignPhotoMount"></div></div>' +
           '<section class="pm-note pm-summary" aria-labelledby="sumHead" aria-live="polite">' +
             '<h4 id="sumHead">Ringkasan pengajuan</h4>' +
-            '<img id="sumPhoto" alt="Foto iklan yang dipilih" hidden><span id="sumNoPhoto" class="muted">Foto iklan belum dipilih</span>' +
+            '<img id="sumPhoto" alt="Foto iklan yang dipilih" hidden><span id="sumNoPhoto" class="muted">No Image</span>' +
             '<dl><dt>Paket</dt><dd><span id="sumName"></span> <span class="pm-pop" id="sumPop" hidden>Popular</span></dd>' +
               '<dt>Harga</dt><dd id="sumPrice"></dd><dt>Durasi tayang</dt><dd id="sumDays"></dd>' +
               '<dt>Lokasi</dt><dd id="sumSlot"></dd><dt>Judul iklan</dt><dd id="sumTitle"></dd></dl>' +
@@ -1785,23 +1796,42 @@
         '</form>';
 
       var form = $('campaignForm');
-      var photo = mountUploader({ mount: $('campaignPhotoMount'), hint: 'Foto iklan wajib. JPG, PNG, atau WebP; dikompres otomatis.' });
+      var photo = mountUploader({ mount: $('campaignPhotoMount'), hint: PHOTO_HINT });
+
+      function updateSummary() {
+        var pkg = data.pkgMap[$('campaignPackage').value];
+        var slot = $('campaignSlot');
+        var bizUrl = fallbackAdImage($('campaignBusiness').value);
+        var url = photo.hasNewFile()
+          ? $('campaignPhotoMount').querySelector('[data-up="img"]').src
+          : (bizUrl === NO_IMAGE_URL ? '' : bizUrl);
+        if (url) $('sumPhoto').src = url;
+        $('sumPhoto').hidden = !url;
+        $('sumNoPhoto').hidden = !!url;
+        $('sumName').textContent = pkg ? pkg.name : '-';
+        $('sumPop').hidden = !isPopular(pkg);
+        $('sumPrice').textContent = pkg ? money(pkg.price) : '-';
+        $('sumDays').textContent = pkg ? Number(pkg.duration_days) + ' hari' : '-';
+        $('sumSlot').textContent = slot.value ? slot.options[slot.selectedIndex].text : '-';
+        $('sumTitle').textContent = val('campaignTitle') || '-';
+      }
 
       function applyPackage() {
         var select = $('campaignSlot');
         var vip = isVip(data.pkgMap[$('campaignPackage').value]);
         var want = locations.filter(function (l) { return l.code === (vip ? VIP_SLOT : 'directory_top'); })[0];
-        Array.prototype.forEach.call(select.options, function (o) { o.hidden = o.disabled = !want || o.value !== String(want.id); });
-        select.value = want ? want.id : '';
+        /* Hanya lokasi yang sesuai paket yang dibuat: halaman depan khusus VIP. */
+        select.innerHTML = want
+          ? '<option value="' + esc(want.id) + '">' + esc(want.label) + '</option>'
+          : '<option value="">Lokasi tidak tersedia</option>';
         select.disabled = true;
-        var loc = locations.filter(function (l) { return l.id === select.value; })[0];
-        $('slotInfo').textContent = !loc ? 'Lokasi untuk paket ini sedang tidak aktif. Hubungi admin.'
+        $('slotInfo').textContent = !want ? 'Lokasi untuk paket ini sedang tidak aktif. Hubungi admin.'
           : (vip ? 'Paket VIP otomatis tampil di halaman depan.' : 'Paket ini tampil sebagai sponsor di Direktori Usaha.');
         updateSummary();
       }
 
       $('campaignPackage').onchange = applyPackage;
-      $('campaignSlot').onchange = applyPackage;
+      $('campaignBusiness').onchange = updateSummary;
       $('campaignTitle').oninput = updateSummary;
       new MutationObserver(updateSummary).observe($('campaignPhotoMount'), { subtree: true, attributes: true, attributeFilter: ['src', 'hidden'] });
       applyPackage();
@@ -1862,7 +1892,6 @@
         }
 
         if (photo.isBusy()) { toast('Tunggu proses foto selesai.', false); return; }
-        if (!photo.hasNewFile()) { toast('Foto iklan wajib diunggah.', false); return; }
 
         var methodEl = form.querySelector('input[name="campaignPay"]:checked');
         var method = methodEl ? methodEl.value : '';
@@ -1893,8 +1922,7 @@
         verifySubmission(payload, uid)
           .then(function () { return photo.upload(sb, 'business-media', 'iklan', uid); })
           .then(function (up) {
-            if (!up) throw new Error('Foto iklan wajib diunggah.');
-            payload.p_image_url = up.url;
+            payload.p_image_url = up ? up.url : fallbackAdImage(payload.p_business_id);
             rpcSent = true;
 
             /* Pembuatan kampanye + tagihan HANYA lewat RPC; status dan tanggal ditentukan database. */
@@ -1946,8 +1974,8 @@
       view.innerHTML =
         '<div class="pm-head"><h3>Edit iklan</h3><button class="btn btn-outline" type="button" data-act="ad-back">Kembali</button></div>' +
         '<form id="adEditForm" class="card card-body pm-form" novalidate>' +
-          '<div class="field"><label for="editTitle">Judul iklan</label><input id="editTitle" required minlength="3" maxlength="80" value="' + esc(c.title) + '"></div>' +
-          '<div class="field"><label for="editDescription">Deskripsi iklan</label><textarea id="editDescription" maxlength="2000">' + esc(c.description) + '</textarea></div>' +
+          '<div class="field"><label for="editTitle">Judul iklan</label><input id="editTitle" required minlength="3" maxlength="80" placeholder="' + esc(TITLE_EXAMPLE) + '" value="' + esc(c.title) + '"></div>' +
+          '<div class="field"><label for="editDescription">Deskripsi iklan</label><textarea id="editDescription" maxlength="2000" placeholder="' + esc(DESC_EXAMPLE) + '">' + esc(c.description) + '</textarea></div>' +
           '<div class="field"><label for="editUrl">Tautan tujuan (opsional)</label><input id="editUrl" type="url" inputmode="url" placeholder="https://" value="' + esc(c.target_url) + '"></div>' +
           '<div class="field"><label>Foto iklan</label><div id="editPhotoMount"></div></div>' +
           '<div class="pm-actions"><button class="btn btn-primary" type="submit">Simpan perubahan</button>' +
@@ -1956,7 +1984,7 @@
         '</form>';
 
       var form = $('adEditForm');
-      var photo = mountUploader({ mount: $('editPhotoMount'), currentUrl: c.image_url, hint: 'Foto iklan wajib. Pilih foto baru untuk menggantinya.' });
+      var photo = mountUploader({ mount: $('editPhotoMount'), currentUrl: c.image_url === NO_IMAGE_URL ? null : c.image_url, hint: PHOTO_HINT });
 
       form.onsubmit = function (event) {
         event.preventDefault();
@@ -1974,16 +2002,18 @@
         }
 
         if (photo.isBusy()) { toast('Tunggu proses foto selesai.', false); return; }
-        if (photo.isRemoved()) { toast('Foto iklan wajib ada. Pilih foto pengganti.', false); return; }
 
         setBusy(submit, true, 'Menyimpan...');
 
         var businessIds = data.biz.map(function (b) { return b.id; });
+        var newImage = null;
 
         photo.upload(sb, 'business-media', 'iklan', user.id)
           .then(function (up) {
             var row = { title: title, description: val('editDescription'), target_url: targetUrl };
             if (up) row.image_url = up.url;
+            else if (photo.isRemoved() || !c.image_url || c.image_url === NO_IMAGE_URL) row.image_url = fallbackAdImage(c.business_id);
+            newImage = row.image_url || null;
 
             return sb.from('ad_campaigns').update(row)
               .eq('id', c.id).in('business_id', businessIds).select('id')
@@ -1995,7 +2025,7 @@
           .catch(function (error) {
             return photo.discardUploaded(sb, 'business-media').then(function () { throw error; });
           })
-          .then(function () { if (photo.hasNewFile() && c.image_url) return deleteIfUnused(c.image_url); })
+          .then(function () { if (newImage && c.image_url && newImage !== c.image_url) return deleteIfUnused(c.image_url); })
           .then(function () { warnings = []; return loadData(); })
           .then(function () {
             adMode = null;
