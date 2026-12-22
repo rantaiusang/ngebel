@@ -211,7 +211,7 @@
   </div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261219"></script>
+  <script src="assets/js/ngebel.js?v=20261222"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
 /* =====================================================================
@@ -221,13 +221,14 @@
    (portal-mitra.html, bisnis.html, bisnis-detail.html), BUKAN migrasi lama di repository:
    1. ad_slots          : select('*') lalu kode slot = placement (atau code bila ada)   [sama dengan bisnis-detail.html]
                           Kolom aktif: id,name,placement,description,is_active. TIDAK ada code/max_items.
-   2. get_active_ads()  : RPC publik, satu-satunya jalur publik iklan (ad_campaigns tidak dibuka untuk anon).
-                          Syarat tayang (status active, masa berlaku, pembayaran lunas, ACC admin) dijalankan di RPC.
-                          Kolom balikan (terverifikasi): id,title,description,image_url,target_url,business_id,
-                          business_name,slot_name,start_date,end_date. TIDAK memuat package_id / slug / kategori.
-                          Label VIP: hanya bila baris RPC membawa package_id (atau package_code) yang cocok dengan
-                          ad_packages bernama/berkode VIP. Tanpa informasi paket, label tidak ditampilkan (tidak menebak).
-   3. ad_packages       : hanya untuk urutan prioritas (opsional; gagal = urutan dilewati)
+   2. get_active_ads(p_slot,p_category,p_limit) : satu-satunya jalur publik iklan (ad_campaigns tidak dibuka untuk anon).
+                          Syarat tayang (status active, ACC admin, pembayaran, masa berlaku) ditentukan di RPC.
+                          Dipakai: id (ID kampanye untuk tracking), package_id, business_id, title, description, image_url,
+                          start_date, end_date.
+   3. ad_packages       : relasi package_id -> id, untuk label VIP (nama/kode memuat kata "VIP") dan urutan prioritas
+                          (opsional; gagal = tanpa label dan tanpa urutan paket).
+   Satu kartu per kampanye: usaha dengan beberapa kampanye aktif tampil beberapa kali, label VIP mengikuti
+   paket kampanye itu sendiri.
    4. business_profiles : id,business_name,slug,category,description,address,whatsapp,image_url,is_verified,status
                           hanya status='published'
    Setiap kegagalan dicatat ke console dengan langkah, kode, pesan, detail, dan hint ASLI dari Supabase.
@@ -303,27 +304,6 @@
   }
 
   /* ---------- pengambilan data ---------- */
-  /* N.fetchAds memanggil get_active_ads(p_slot,p_category,p_limit). Bila database menolak nama parameter itu (PGRST202),
-     PostgREST menyertakan hint berisi tanda tangan fungsi yang SEBENARNYA; nama dari hint itulah yang dipakai.
-     Error lain tidak disamarkan: dilempar apa adanya. */
-  function adsCall(slotVal){
-    return N.fetchAds(slotVal, null, 50).catch(function(e){
-      if (!e || e.code !== 'PGRST202') throw e;
-      var m = /get_active_ads\(([^)]*)\)/.exec(String(e.hint || ''));
-      if (!m) throw e;
-      var args = {}, known = true;
-      m[1].split(',').forEach(function(n){
-        n = n.trim(); if (!n) return;
-        if (/slot/i.test(n)) args[n] = slotVal;
-        else if (/categ|kateg/i.test(n)) args[n] = null;
-        else if (/limit|jumlah/i.test(n)) args[n] = 50;
-        else known = false;
-      });
-      if (!known) throw e;
-      console.warn('[Promosi] nama parameter get_active_ads di database berbeda dari N.fetchAds; memakai:', Object.keys(args).join(', '));
-      return N.sb().rpc('get_active_ads', args).then(function(r){ if (r.error) throw r.error; return r.data || []; });
-    });
-  }
   /* nilai p_slot yang cocok belum pasti (placement / code / name): coba berurutan, berhenti di yang menghasilkan baris */
   function adsForSlot(s){
     var c = [], i = 0;
@@ -331,7 +311,7 @@
     function next(){
       if (i >= c.length) return Promise.resolve([]);
       var v = c[i++];
-      return withTimeout(adsCall(v)).then(function(rows){
+      return withTimeout(N.fetchAds(v, null, 50)).then(function(rows){
         rows = rows || [];
         if (rows.length) { console.info('[Promosi] slot "' + v + '": ' + rows.length + ' iklan'); return rows; }
         return next();
@@ -342,6 +322,14 @@
   function todayJakarta(){
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date()); }
     catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+
+  /* Lapis kedua atas saringan RPC. Nilai tanggal saja dibandingkan per hari WIB; timestamp dibandingkan per waktu. */
+  function inPeriod(a, today, now){
+    var s = String(a.start_date || ''), e = String(a.end_date || '');
+    if (s && (s.length === 10 ? s > today : Date.parse(s) > now)) return false;
+    if (e && (e.length === 10 ? e < today : Date.parse(e) < now)) return false;
+    return true;
   }
 
   function fetchData(){
@@ -362,20 +350,18 @@
         var code = s.placement || s.code || s.name;
         return adsForSlot(s).catch(function(e){ throw stepErr('get_active_ads(' + code + ')', e); });
       });
-      var pk = withTimeout(sb.from('ad_packages').select('*').eq('is_active', true))
+      /* tanpa filter is_active: kampanye berjalan tetap dikenali walau paketnya sudah tidak dijual (selama RLS mengizinkan) */
+      var pk = withTimeout(sb.from('ad_packages').select('*'))
         .then(function(r){ if (r.error) throw r.error; return r.data || []; })
-        .catch(function(e){ console.warn('[Promosi] ad_packages gagal, urutan prioritas dilewati:', e); return []; });
+        .catch(function(e){ console.warn('[Promosi] ad_packages gagal, label VIP dan urutan paket dilewati:', e); return []; });
 
       return Promise.all([Promise.allSettled(calls), pk]).then(function(res){
-        var settled = res[0], pkgs = res[1], prio = {}, pkgById = {}, pkgByCode = {};
-        /* prioritas: kolom priority bila ada, jika tidak harga paket (kolom aktif: price). Kunci: code atau id */
-        pkgs.forEach(function(p){ var w = Number(p.priority) || Number(p.price) || 0; if (p.code) { prio[p.code] = w; pkgByCode[p.code] = p; } if (p.id) { prio[p.id] = w; pkgById[p.id] = p; } });
-        /* VIP hanya dari relasi paket yang dibawa baris RPC (package_id -> ad_packages). Tidak menebak dari harga/urutan/nama usaha. */
-        function isVip(a){
-          var p = (a.package_id && pkgById[a.package_id]) || (a.package_code && pkgByCode[a.package_code]) || null;
-          if (!p) return false;
-          return String(p.name || '').trim().toLowerCase() === 'vip' || String(p.code || '').trim().toLowerCase() === 'vip';
-        }
+        var settled = res[0], pkgs = res[1], pkgById = {};
+        pkgs.forEach(function(p){ pkgById[p.id] = p; });
+        /* prioritas: kolom priority bila ada, jika tidak harga paket */
+        function prioOf(p){ return p ? (Number(p.priority) || Number(p.price) || 0) : 0; }
+        /* VIP hanya dari relasi package_id -> ad_packages.id; "VVIP" tidak dihitung sebagai VIP */
+        function isVip(p){ return !!p && /\bvip\b/i.test((p.name || '') + ' ' + (p.code || '')); }
 
         var ok = 0, ads = [], today = todayJakarta();
         settled.forEach(function(s){
@@ -384,29 +370,17 @@
         });
         if (ok === 0) throw (settled[0] && settled[0].reason) || new Error('Semua slot gagal dimuat');
         console.info('[Promosi] get_active_ads OK: ' + ads.length + ' iklan dari ' + ok + '/' + settled.length + ' slot.');
-        /* lapis kedua: RPC sudah menyaring; baris yang tanggalnya di luar masa tayang tetap dibuang bila RPC lengah */
-        var before = ads.length;
-        ads = ads.filter(function(a){
-          if (!a) return false;
-          var sd = a.start_date ? String(a.start_date).slice(0, 10) : '', ed = a.end_date ? String(a.end_date).slice(0, 10) : '';
-          return !(sd && sd > today) && !(ed && ed < today);
-        });
+        var before = ads.length, now = Date.now();
+        ads = ads.filter(function(a){ return a && inPeriod(a, today, now); });
         if (ads.length !== before) console.warn('[Promosi] ' + (before - ads.length) + ' baris dari RPC di luar masa tayang dibuang di sisi klien.');
 
-        /* satu kartu per usaha: pakai kampanye dengan prioritas paket tertinggi */
-        var byBiz = {};
-        ads.forEach(function(a){
-          if (!a || !a.business_id) return;
-          a._cid = a.id || a.campaign_id;       /* RPC aktif mengembalikan "id", bukan "campaign_id" */
-          if (!a._cid) return;
-          var p = prio[a.package_code] || prio[a.package_id] || 0;
-          var cur = byBiz[a.business_id];
-          if (!cur || p > cur._prio) { a._prio = p; byBiz[a.business_id] = a; }
-        });
-        var list = Object.keys(byBiz).map(function(k){ return byBiz[k]; });
+        /* buang hanya duplikat kampanye yang sama (mis. terbaca dari dua slot), bukan kampanye lain milik usaha itu */
+        var byId = {};
+        ads.forEach(function(a){ if (a.id && a.business_id) byId[a.id] = a; });
+        var list = Object.keys(byId).map(function(k){ return byId[k]; });
         if (!list.length) return { ads: [], warn: warn };
 
-        var ids = list.map(function(a){ return a.business_id; });
+        var ids = list.map(function(a){ return a.business_id; }).filter(function(id, i, all){ return all.indexOf(id) === i; });
         return withTimeout(sb.from('business_profiles')
           .select('id,business_name,slug,category,description,address,whatsapp,image_url,is_verified,status')
           .in('id', ids).eq('status', 'published')).then(function(br){
@@ -419,10 +393,10 @@
               var b = biz[a.business_id];
               if (!b) return;           /* usaha belum/tidak lagi terbit: jangan tampilkan */
               merged.push({
-                campaign_id: a._cid,
+                campaign_id: a.id,
                 title: String(a.title || '').trim(),
-                vip: isVip(a),
-                prio: a._prio || 0,
+                vip: isVip(pkgById[a.package_id]),
+                prio: prioOf(pkgById[a.package_id]),
                 name: b.business_name || a.business_name || '',
                 slug: b.slug || a.business_slug || '',
                 category: b.category || a.category || '',
@@ -497,10 +471,7 @@
   }
 
   function track(id, type){
-    if (!TRACK_EVENTS || !id) return;
-    try {
-      N.sb().rpc('track_ad_event', { p_campaign: id, p_type: type }).then(function(){}, function(e){ console.warn('[Promosi tracking]', e); });
-    } catch (e) { console.warn('[Promosi tracking]', e); }
+    if (TRACK_EVENTS) N.trackAd(id, type);
   }
 
   function render(){
@@ -550,6 +521,7 @@
 
   function start(){
     showLoading();
+    syncClear();                     /* peramban bisa memulihkan isi kotak cari saat kembali ke halaman */
     if (!window.supabase || !N || !N.sb) { logErr('inisialisasi', new Error('Supabase SDK/NGEBEL.sb belum dimuat (cek CDN supabase-js dan assets/js/ngebel.js)')); showError(); return; }
     var p;
     try { p = fetchData(); } catch (e) { logErr('inisialisasi', e); showError(); return; }
