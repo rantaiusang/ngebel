@@ -108,14 +108,14 @@
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="assets/js/ngebel.js?v=20261222a"></script>
+  <script src="assets/js/ngebel-ads-admin.js?v=4"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
 
 (function(){
   var N=NGEBEL, sb=N.sb(), D={}, tab='camp', isMaster=null;
   var view=document.getElementById('view'), gate=document.getElementById('gate'), app=document.getElementById('app');
-  var DONE=['active','rejected','expired'];   /* status akhir: tidak ada tombol ACC/Tolak */
-
+  
   function msg(t,ok){var d=document.createElement('div');d.className='notice '+(ok?'ok':'err');d.textContent=t;d.setAttribute('role','alert');view.prepend(d);setTimeout(function(){d.remove();},ok?6000:15000);}
   /* Pesan galat Supabase selengkap mungkin agar mudah didiagnosis */
   function errText(e){
@@ -135,17 +135,6 @@
 
   /* Panggil RPC dengan beberapa kemungkinan nama parameter. Hanya "fungsi dengan parameter itu tidak ada"
      (PGRST202 / 42883) yang memicu percobaan berikutnya; galat lain (akses ditolak, validasi) langsung dilempar. */
-  function rpcTry(name,variants){
-    var i=0;
-    function next(){
-      return sb.rpc(name,variants[i++]).then(function(r){
-        if(r.error&&(r.error.code==='PGRST202'||r.error.code==='42883')&&i<variants.length)return next();
-        return r;
-      });
-    }
-    return next();
-  }
-
   sb.auth.getSession().then(function(r){
     if(!r.data.session){try{sessionStorage.setItem('ngebel_next','admin-iklan.html');}catch(e){}gate.innerHTML='<strong>Masuk diperlukan</strong>Halaman ini khusus admin. <div style="margin-top:1rem"><a class="btn btn-primary" href="login.html">Masuk</a></div>';return;}
     return sb.from('ngebelusers').select('role').eq('id',r.data.session.user.id).maybeSingle().then(function(u){
@@ -172,7 +161,7 @@
   function render(){({camp:rCamp,pay:rPay,biz:rBiz,cfg:rCfg,rep:rRep})[tab]();}
   function act(sel,fn){view.querySelectorAll(sel).forEach(function(b){b.onclick=function(){b.disabled=true;Promise.resolve(fn(b)).then(reload).catch(function(e){bad(e);b.disabled=false;});};});}
   function payOf(c){return D.pay.filter(function(p){return p.campaign_id===c.id;})[0]||null;}
-  function methodLabel(m){return m==='gateway'?'Duitku (online)':m==='manual'?'Manual':(m||'-');}
+  function methodLabel(m){return m==='gateway'?'Duitku (online)':m==='manual'?'Manual':m==='transfer_manual'?'Transfer manual':(m||'-');}
 
   function rCamp(){
     if(!D.camp.length){view.innerHTML=empty('Belum ada kampanye','Kampanye dari mitra akan muncul di sini.');return;}
@@ -182,9 +171,8 @@
       var price=p?p.amount:pk.price;
       var target=N.safeUrl(c.target_url);
       var a='';
-      if(DONE.indexOf(c.status)<0){
-        var gwUnpaid=p&&p.payment_method==='gateway'&&p.status!=='paid';
-        var reason=!p?'Tagihan belum ada':(gwUnpaid?'Menunggu pembayaran Duitku (belum lunas)':'');
+      if(NgebelAdsAdmin.canDecide(c.status)){
+        var reason=NgebelAdsAdmin.blockReason(p);
         a='<button class="btn btn-primary btn-sm" data-ok="'+c.id+'"'+(reason?' disabled title="'+N.esc(reason)+'"':'')+'>ACC &amp; AKTIFKAN</button> <button class="btn btn-danger btn-sm" data-no="'+c.id+'">Tolak</button>'+(reason?'<div style="margin-top:.4rem"><small style="color:var(--muted)">'+N.esc(reason)+'</small></div>':'');
       }
       var slots=D.sl.map(function(s){return '<option value="'+s.id+'"'+(s.id===c.slot_id?' selected':'')+'>'+N.esc(s.name)+'</option>';}).join('');
@@ -200,17 +188,16 @@
     /* Aktivasi dan penolakan hanya lewat RPC; status tidak pernah diubah dengan UPDATE dari browser. */
     act('[data-ok]',function(b){
       var c=D.camp.filter(function(x){return x.id===b.getAttribute('data-ok');})[0], p=c&&payOf(c);
-      var q=(p&&p.payment_method==='manual'&&p.status!=='paid')
+      var q=(p&&p.payment_method!=='gateway'&&p.status!=='paid')
         ?'Pembayaran manual ini akan dianggap LUNAS dan iklan langsung aktif. Pastikan Anda sudah memverifikasi pembayaran dan materi iklan. Lanjutkan?'
         :'Materi iklan disetujui dan kampanye diaktifkan. Lanjutkan?';
       if(!confirm(q))return cancelled();
       var id=b.getAttribute('data-ok');
-      return rpcTry('admin_approve_ad_campaign',[{p_campaign_id:id},{p_campaign:id}]).then(chk).then(function(){msg('Kampanye diaktifkan.',true);});
+      return NgebelAdsAdmin.approve(sb,id).then(function(){msg('Kampanye diaktifkan.',true);});
     });
     act('[data-no]',function(b){
-      var n=prompt('Alasan penolakan (dilihat mitra), minimal 5 karakter:');
-      if(n===null||n.trim().length<5){if(n!==null)msg('Alasan penolakan minimal 5 karakter.',false);return cancelled();}
-      return sb.rpc('admin_review_campaign',{p_campaign:b.getAttribute('data-no'),p_approve:false,p_note:n.trim()}).then(chk);
+      if(!confirm('Tolak kampanye ini?'))return cancelled();
+      return NgebelAdsAdmin.reject(sb,b.getAttribute('data-no'));
     });
     view.querySelectorAll('[data-slot]').forEach(function(s){s.onchange=function(){sb.from('ad_campaigns').update({slot_id:s.value}).eq('id',s.getAttribute('data-slot')).then(chk).then(function(){msg('Slot diperbarui.',true);}).catch(bad);};});
   }
