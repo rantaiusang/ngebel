@@ -1400,8 +1400,8 @@ function campaignRow(c){
   let act='';
   const why=NgebelAdsAdmin.blockReason(NgebelAdsAdmin.latest(state.data.adpayments,c.id));
   if(['pending_review','approved','awaiting_payment'].includes(c.status)) act=`<button class="btn btn-success btn-sm" data-action="camp-approve" data-id="${esc(c.id)}" ${why?`disabled title="${esc(why)}"`:''}>Setujui &amp; Aktifkan</button>${why?`<div class="muted small">${esc(why)}</div>`:''} <button class="btn btn-danger btn-sm" data-action="camp-reject" data-id="${esc(c.id)}">Tolak</button>`;
-  else if(c.status==='active') act=`<button class="btn btn-warning btn-sm" data-action="camp-pause" data-id="${esc(c.id)}">Jeda</button>`;
-  else if(c.status==='paused') act=`<button class="btn btn-success btn-sm" data-action="camp-resume" data-id="${esc(c.id)}">Lanjutkan</button>`;
+  else if(c.status==='active') act=`<button class="btn btn-warning btn-sm" data-action="camp-pause" data-id="${esc(c.id)}">Jeda</button> <button class="btn btn-danger btn-sm" data-action="camp-revoke" data-id="${esc(c.id)}">Cabut</button>`;
+  else if(c.status==='paused') act=`<button class="btn btn-success btn-sm" data-action="camp-resume" data-id="${esc(c.id)}">Lanjutkan</button> <button class="btn btn-danger btn-sm" data-action="camp-revoke" data-id="${esc(c.id)}">Cabut</button>`;
   return `<tr><td><strong>${esc(c.title)}</strong><div class="muted small">${esc(c.id)}</div></td>
   <td>${esc(nameOf(b)||'Mitra tidak ditemukan')}</td>
   <td>${esc(pk?.name||'-')}<div class="muted small">Slot: ${esc(sl?.name||'-')}</div></td>
@@ -1459,12 +1459,33 @@ async function campaignReview(id,approve){
   await NgebelAdsAdmin.reject(sb,id);
   toast('Kampanye ditolak','success'); await loadAll();
 }
+/* Status kampanye HANYA diubah lewat RPC SECURITY DEFINER: authenticated tidak punya hak UPDATE pada ad_campaigns. */
+const campBusy=new Set();
+async function campaignRpc(id,fn,expected,message){
+  if(campBusy.has(id)) return;
+  campBusy.add(id);
+  try{
+    const result=await rpc(fn,{p_campaign_id:id});
+    if(result===false) throw new Error(fn+' mengembalikan false: kampanye tidak diubah.');
+    /* Sukses hanya bila status yang dibaca ulang dari database sudah sesuai */
+    const {data,error}=await sb.from(TABLES.campaigns).select('status').eq('id',id).maybeSingle();
+    if(error) throw wrap(error);
+    if(data?.status!==expected){ await loadAll(); throw new Error(`${fn} selesai, tetapi status kampanye masih "${data?.status||'tidak terbaca'}".`); }
+    toast(message,'success'); await loadAll();
+  }finally{ campBusy.delete(id); }
+}
 async function campaignToggle(id,status){
   const c=state.data.campaigns.find(x=>x.id===id); if(!c) return;
   const end=val(c,'campaigns','end');
   if(status==='active'&&end&&String(end).slice(0,10)<todayStr()) throw new Error('Periode tayang sudah lewat; kampanye tidak dapat dilanjutkan.');
   if(!confirm(status==='paused'?`Jeda "${c.title}"? Iklan langsung hilang dari situs publik.`:`Lanjutkan "${c.title}"?`)) return;
-  await updateRow('campaigns',id,{status}); toast('Status kampanye: '+status,'success');
+  if(status==='paused') return campaignRpc(id,'admin_pause_ad_campaign','paused','Kampanye dijeda');
+  return campaignRpc(id,'admin_resume_ad_campaign','active','Kampanye dilanjutkan');
+}
+async function campaignRevoke(id){
+  const c=state.data.campaigns.find(x=>x.id===id); if(!c) return;
+  if(!confirm(`Cabut "${c.title}"?\n\nStatus menjadi rejected dan iklan tidak tayang lagi. Riwayat pembayaran tetap disimpan.`)) return;
+  return campaignRpc(id,'admin_revoke_ad_campaign','rejected','Kampanye dicabut');
 }
 
 /* =========================================================
@@ -2270,6 +2291,7 @@ document.addEventListener('click',async event=>{
       case 'camp-reject': await campaignReview(id,false); break;
       case 'camp-pause': await campaignToggle(id,'paused'); break;
       case 'camp-resume': await campaignToggle(id,'active'); break;
+      case 'camp-revoke': await campaignRevoke(id); break;
       case 'new-package': newPackage(); break;
       case 'edit-package': editPackage(id); break;
       case 'toggle-package': if(!isMaster()) return toast('Hanya Master Admin','error'); await updateRow('packages',id,{is_active:value==='true'}); toast('Status paket diubah','success'); break;
