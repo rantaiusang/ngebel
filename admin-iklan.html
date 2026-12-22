@@ -36,6 +36,7 @@
 @media (min-width:1181px){.nav-drop>.drop-menu:not(.eco-menu){left:0;right:auto}}
 </style>
   
+  <style>.app[hidden]{display:none}</style>
 </head>
 <body class="ngebel">
   <a href="#main" class="sr-only">Lewati ke konten</a>
@@ -106,96 +107,170 @@
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261219"></script>
+  <script src="assets/js/ngebel.js?v=20261222a"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
 
 (function(){
-  var N=NGEBEL, sb=N.sb(), D={}, tab='camp';
+  var N=NGEBEL, sb=N.sb(), D={}, tab='camp', isMaster=null;
   var view=document.getElementById('view'), gate=document.getElementById('gate'), app=document.getElementById('app');
-  function msg(t,ok){var d=document.createElement('div');d.className='notice '+(ok?'ok':'err');d.textContent=t;d.setAttribute('role','alert');view.prepend(d);setTimeout(function(){d.remove();},6000);}
-  function bad(e){msg((e&&e.message)||'Terjadi kesalahan.',false);}
+  var DONE=['active','rejected','expired'];   /* status akhir: tidak ada tombol ACC/Tolak */
+
+  function msg(t,ok){var d=document.createElement('div');d.className='notice '+(ok?'ok':'err');d.textContent=t;d.setAttribute('role','alert');view.prepend(d);setTimeout(function(){d.remove();},ok?6000:15000);}
+  /* Pesan galat Supabase selengkap mungkin agar mudah didiagnosis */
+  function errText(e){
+    if(!e)return 'Terjadi kesalahan.';
+    var t=[e.message||String(e)];
+    if(e.code)t.push('kode: '+e.code);
+    if(e.details)t.push('detail: '+e.details);
+    if(e.hint)t.push('petunjuk: '+e.hint);
+    return t.join(' | ');
+  }
+  function bad(e){if(e&&e.message==='Dibatalkan')return;console.error('[admin-iklan]',e);msg(errText(e),false);}
   function fd(d){return d?new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';}
   function chk(r){if(r.error)throw r.error;return r;}
+  function cancelled(){return Promise.reject(new Error('Dibatalkan'));}
+  function empty(t,m){return '<div class="state"><strong>'+t+'</strong>'+m+'</div>';}
+  function bizName(b){return b?(b.business_name||b.name||''):'';}
+
+  /* Panggil RPC dengan beberapa kemungkinan nama parameter. Hanya "fungsi dengan parameter itu tidak ada"
+     (PGRST202 / 42883) yang memicu percobaan berikutnya; galat lain (akses ditolak, validasi) langsung dilempar. */
+  function rpcTry(name,variants){
+    var i=0;
+    function next(){
+      return sb.rpc(name,variants[i++]).then(function(r){
+        if(r.error&&(r.error.code==='PGRST202'||r.error.code==='42883')&&i<variants.length)return next();
+        return r;
+      });
+    }
+    return next();
+  }
 
   sb.auth.getSession().then(function(r){
-    if(!r.data.session){sessionStorage.setItem('ngebel_next','admin-iklan.html');gate.innerHTML='<strong>Masuk diperlukan</strong>Halaman ini khusus admin. <div style="margin-top:1rem"><a class="btn btn-primary" href="login.html">Masuk</a></div>';return;}
+    if(!r.data.session){try{sessionStorage.setItem('ngebel_next','admin-iklan.html');}catch(e){}gate.innerHTML='<strong>Masuk diperlukan</strong>Halaman ini khusus admin. <div style="margin-top:1rem"><a class="btn btn-primary" href="login.html">Masuk</a></div>';return;}
     return sb.from('ngebelusers').select('role').eq('id',r.data.session.user.id).maybeSingle().then(function(u){
-      if(!u.data||u.data.role!=='admin'){gate.className='state state-error';gate.innerHTML='<strong>Akses ditolak</strong>Akun ini bukan admin.';return;}
-      return load().then(function(){gate.hidden=true;app.hidden=false;render();});
+      if(!u.data||['admin','master_admin'].indexOf(u.data.role)<0){gate.className='state state-error';gate.innerHTML='<strong>Akses ditolak</strong>Akun ini bukan admin.';return;}
+      /* Penegakan sebenarnya ada di database (admin_approve_ad_campaign memeriksa master admin); ini hanya penjelasan di layar. */
+      return sb.rpc('is_master_admin').then(function(m){isMaster=m.error?null:m.data===true;},function(){isMaster=null;})
+        .then(load).then(function(){gate.hidden=true;app.hidden=false;render();});
     });
   });
+
   function load(){
     return Promise.all([
-      sb.from('ad_campaigns').select('*,business_profiles(name),ad_packages(name,price_idr),ad_slots(name)').order('created_at',{ascending:false}),
-      sb.from('ad_payments').select('*,ad_campaigns(title,business_profiles(name))').order('created_at',{ascending:false}),
+      sb.from('ad_campaigns').select('*,business_profiles(business_name),ad_packages(name,price,duration_days),ad_slots(name)').order('created_at',{ascending:false}),
+      sb.from('ad_payments').select('*,ad_campaigns(title,business_profiles(business_name))').order('created_at',{ascending:false}),
       sb.from('business_profiles').select('*').order('created_at',{ascending:false}),
-      sb.from('ad_packages').select('*').order('price_idr'),
-      sb.from('ad_slots').select('*').order('code'),
+      sb.from('ad_packages').select('*').order('price'),
+      sb.from('ad_slots').select('*').order('name'),
       sb.from('ad_daily_stats').select('*')
     ]).then(function(a){a.forEach(chk);D.camp=a[0].data;D.pay=a[1].data;D.biz=a[2].data;D.pk=a[3].data;D.sl=a[4].data;D.st=a[5].data;})
-    .catch(function(e){gate.hidden=false;gate.className='state state-error';gate.innerHTML='<strong>Data belum dapat dimuat</strong>'+N.esc(e.message||'')+' Pastikan migrasi database sudah dijalankan.';throw e;});
+    .catch(function(e){gate.hidden=false;app.hidden=true;gate.className='state state-error';gate.innerHTML='<strong>Data belum dapat dimuat</strong>'+N.esc(errText(e));throw e;});
   }
   function reload(){return load().then(render).catch(bad);}
   document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;tab=b.getAttribute('data-tab');document.querySelectorAll('#tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b);});render();});
   function render(){({camp:rCamp,pay:rPay,biz:rBiz,cfg:rCfg,rep:rRep})[tab]();}
-  function empty(t,m){return '<div class="state"><strong>'+t+'</strong>'+m+'</div>';}
   function act(sel,fn){view.querySelectorAll(sel).forEach(function(b){b.onclick=function(){b.disabled=true;Promise.resolve(fn(b)).then(reload).catch(function(e){bad(e);b.disabled=false;});};});}
+  function payOf(c){return D.pay.filter(function(p){return p.campaign_id===c.id;})[0]||null;}
+  function methodLabel(m){return m==='gateway'?'Duitku (online)':m==='manual'?'Manual':(m||'-');}
 
   function rCamp(){
     if(!D.camp.length){view.innerHTML=empty('Belum ada kampanye','Kampanye dari mitra akan muncul di sini.');return;}
-    var slots=function(c){return D.sl.map(function(s){return '<option value="'+s.id+'"'+(s.id===c.slot_id?' selected':'')+'>'+N.esc(s.name)+'</option>';}).join('');};
-    view.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>Kampanye</th><th>Status</th><th>Masa tayang</th><th>Tindakan</th></tr></thead><tbody>'+D.camp.map(function(c){
+    var note=(isMaster===false)?'<div class="notice err" role="note">Akun ini bukan Master Admin. Tombol ACC &amp; AKTIFKAN akan ditolak oleh database bila RPC mensyaratkan Master Admin.</div>':'';
+    view.innerHTML=note+'<div class="table-wrap"><table class="tbl"><thead><tr><th>Materi iklan</th><th>Usaha / paket</th><th>Pembayaran</th><th>Status / tanggal</th><th>Tindakan</th></tr></thead><tbody>'+D.camp.map(function(c){
+      var p=payOf(c), pk=c.ad_packages||{};
+      var price=p?p.amount:pk.price;
+      var target=N.safeUrl(c.target_url);
       var a='';
-      if(c.status==='pending_review') a='<button class="btn btn-primary btn-sm" data-ok="'+c.id+'">Setujui</button> <button class="btn btn-danger btn-sm" data-no="'+c.id+'">Tolak</button>';
-      if(c.status==='active') a='<button class="btn btn-outline btn-sm" data-pause="'+c.id+'">Jeda</button>';
-      if(c.status==='paused') a='<button class="btn btn-outline btn-sm" data-resume="'+c.id+'">Aktifkan</button>';
-      return '<tr><td><img src="'+N.esc(N.safeUrl(c.image_url))+'" alt="" width="64" height="48" style="object-fit:cover;border-radius:8px;float:left;margin-right:.6rem" loading="lazy">'+N.esc(c.title)+'<br><small style="color:var(--muted)">'+N.esc(c.business_profiles&&c.business_profiles.name)+' / '+N.esc(c.ad_packages&&c.ad_packages.name)+'</small></td>'+
-        '<td><span class="badge">'+N.esc(c.status)+'</span></td><td>'+fd(c.starts_on)+' - '+fd(c.ends_on)+'</td>'+
-        '<td>'+a+'<div style="margin-top:.4rem"><select data-slot="'+c.id+'" aria-label="Slot" style="min-height:36px;background:var(--bg-soft);color:var(--white);border:1px solid var(--border);border-radius:8px">'+slots(c)+'</select></div></td></tr>';
+      if(DONE.indexOf(c.status)<0){
+        var gwUnpaid=p&&p.payment_method==='gateway'&&p.status!=='paid';
+        var reason=!p?'Tagihan belum ada':(gwUnpaid?'Menunggu pembayaran Duitku (belum lunas)':'');
+        a='<button class="btn btn-primary btn-sm" data-ok="'+c.id+'"'+(reason?' disabled title="'+N.esc(reason)+'"':'')+'>ACC &amp; AKTIFKAN</button> <button class="btn btn-danger btn-sm" data-no="'+c.id+'">Tolak</button>'+(reason?'<div style="margin-top:.4rem"><small style="color:var(--muted)">'+N.esc(reason)+'</small></div>':'');
+      }
+      var slots=D.sl.map(function(s){return '<option value="'+s.id+'"'+(s.id===c.slot_id?' selected':'')+'>'+N.esc(s.name)+'</option>';}).join('');
+      return '<tr><td style="min-width:220px"><img src="'+N.esc(N.safeUrl(c.image_url))+'" alt="" width="72" height="54" style="object-fit:cover;border-radius:8px;float:left;margin-right:.6rem" loading="lazy"><strong>'+N.esc(c.title)+'</strong>'+
+          (c.description?'<br><small style="color:var(--muted)">'+N.esc(c.description)+'</small>':'')+
+          (target?'<br><a class="text-link" target="_blank" rel="noopener noreferrer" href="'+N.esc(target)+'">Tautan tujuan</a>':'')+'</td>'+
+        '<td>'+N.esc(bizName(c.business_profiles))+'<br><small style="color:var(--muted)">'+N.esc(pk.name||'-')+' &middot; '+N.esc(c.ad_slots&&c.ad_slots.name||'-')+'</small></td>'+
+        '<td>'+(p?'<b>'+N.rupiah(price)+'</b><br>'+N.esc(methodLabel(p.payment_method))+'<br><span class="badge '+(p.status==='paid'?'badge-ok':'badge-warn')+'">'+N.esc(p.status)+'</span>':'<b>'+N.rupiah(price)+'</b><br><small style="color:var(--muted)">belum ada tagihan</small>')+'</td>'+
+        '<td><span class="badge">'+N.esc(c.status)+'</span><br><small style="color:var(--muted)">Diajukan '+fd(c.created_at)+'<br>Tayang '+fd(c.start_date)+' - '+fd(c.end_date)+'</small></td>'+
+        '<td>'+a+'<div style="margin-top:.4rem"><select data-slot="'+c.id+'" aria-label="Slot" style="min-height:36px;background:var(--bg-soft);color:var(--white);border:1px solid var(--border);border-radius:8px">'+slots+'</select></div></td></tr>';
     }).join('')+'</tbody></table></div>';
-    act('[data-ok]',function(b){return sb.rpc('admin_review_campaign',{p_campaign:b.getAttribute('data-ok'),p_approve:true,p_note:null}).then(chk);});
-    act('[data-no]',function(b){var n=prompt('Alasan penolakan (dilihat mitra):');if(n===null){b.disabled=false;return Promise.reject(new Error('Dibatalkan'));}return sb.rpc('admin_review_campaign',{p_campaign:b.getAttribute('data-no'),p_approve:false,p_note:n}).then(chk);});
-    act('[data-pause]',function(b){return sb.from('ad_campaigns').update({status:'paused'}).eq('id',b.getAttribute('data-pause')).then(chk);});
-    act('[data-resume]',function(b){return sb.from('ad_campaigns').update({status:'active'}).eq('id',b.getAttribute('data-resume')).then(chk);});
+
+    /* Aktivasi dan penolakan hanya lewat RPC; status tidak pernah diubah dengan UPDATE dari browser. */
+    act('[data-ok]',function(b){
+      var c=D.camp.filter(function(x){return x.id===b.getAttribute('data-ok');})[0], p=c&&payOf(c);
+      var q=(p&&p.payment_method==='manual'&&p.status!=='paid')
+        ?'Pembayaran manual ini akan dianggap LUNAS dan iklan langsung aktif. Pastikan Anda sudah memverifikasi pembayaran dan materi iklan. Lanjutkan?'
+        :'Materi iklan disetujui dan kampanye diaktifkan. Lanjutkan?';
+      if(!confirm(q))return cancelled();
+      var id=b.getAttribute('data-ok');
+      return rpcTry('admin_approve_ad_campaign',[{p_campaign_id:id},{p_campaign:id}]).then(chk).then(function(){msg('Kampanye diaktifkan.',true);});
+    });
+    act('[data-no]',function(b){
+      var n=prompt('Alasan penolakan (dilihat mitra), minimal 5 karakter:');
+      if(n===null||n.trim().length<5){if(n!==null)msg('Alasan penolakan minimal 5 karakter.',false);return cancelled();}
+      return sb.rpc('admin_review_campaign',{p_campaign:b.getAttribute('data-no'),p_approve:false,p_note:n.trim()}).then(chk);
+    });
     view.querySelectorAll('[data-slot]').forEach(function(s){s.onchange=function(){sb.from('ad_campaigns').update({slot_id:s.value}).eq('id',s.getAttribute('data-slot')).then(chk).then(function(){msg('Slot diperbarui.',true);}).catch(bad);};});
   }
+
+  /* Pembayaran: hanya tampilan. Pembayaran manual disahkan oleh ACC & AKTIFKAN; gateway oleh callback Duitku. */
   function rPay(){
-    if(!D.pay.length){view.innerHTML=empty('Belum ada pembayaran','Tagihan muncul setelah kampanye disetujui dan mitra membuatnya.');return;}
-    view.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>Kampanye</th><th>Jumlah</th><th>Status</th><th>Bukti</th><th></th></tr></thead><tbody>'+D.pay.map(function(p){
+    if(!D.pay.length){view.innerHTML=empty('Belum ada pembayaran','Tagihan dibuat otomatis saat mitra mengajukan kampanye.');return;}
+    view.innerHTML='<div class="notice ok" role="note">Status pembayaran tidak dapat diubah dari sini. Manual: sahkan lewat ACC &amp; AKTIFKAN di tab Kampanye. Duitku: berubah Lunas otomatis setelah callback tervalidasi.</div>'+
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>Kampanye</th><th>Jumlah</th><th>Metode</th><th>Status</th><th>Referensi / bukti</th></tr></thead><tbody>'+D.pay.map(function(p){
       var c=p.ad_campaigns||{};
-      return '<tr><td>'+N.esc(c.title)+'<br><small style="color:var(--muted)">'+N.esc(c.business_profiles&&c.business_profiles.name)+'</small></td><td>'+N.rupiah(p.amount_idr)+'</td><td>'+N.esc(p.status)+'</td><td>'+(p.proof_url?'<a class="text-link" target="_blank" rel="noopener" href="'+N.esc(N.safeUrl(p.proof_url))+'">Lihat</a>':'-')+'</td><td>'+(p.status==='pending'?'<button class="btn btn-primary btn-sm" data-conf="'+p.id+'">Konfirmasi lunas</button>':'')+'</td></tr>';
+      var proof=p.proof_url?(/^https?:\/\//i.test(p.proof_url)?'<a class="text-link" target="_blank" rel="noopener" href="'+N.esc(p.proof_url)+'">Lihat bukti</a>':'<button class="btn btn-outline btn-sm" data-proof="'+N.esc(p.proof_url)+'">Lihat bukti</button>'):'';
+      return '<tr><td>'+N.esc(c.title)+'<br><small style="color:var(--muted)">'+N.esc(bizName(c.business_profiles))+'</small></td><td>'+N.rupiah(p.amount)+'</td><td>'+N.esc(methodLabel(p.payment_method))+'</td><td><span class="badge '+(p.status==='paid'?'badge-ok':'badge-warn')+'">'+N.esc(p.status)+'</span><br><small style="color:var(--muted)">'+(p.paid_at?'Dibayar '+fd(p.paid_at):'Dibuat '+fd(p.created_at))+'</small></td><td>'+(p.gateway_reference?'<small>'+N.esc(p.gateway_reference)+'</small><br>':'')+proof+(!p.gateway_reference&&!proof?'-':'')+'</td></tr>';
     }).join('')+'</tbody></table></div>';
-    act('[data-conf]',function(b){if(!confirm('Konfirmasi pembayaran ini sudah diterima? Iklan akan langsung aktif.')){b.disabled=false;return Promise.reject(new Error('Dibatalkan'));}return sb.rpc('admin_confirm_payment',{p_payment:b.getAttribute('data-conf')}).then(chk);});
+    view.querySelectorAll('[data-proof]').forEach(function(b){b.onclick=function(){
+      var win=window.open('','_blank');b.disabled=true;
+      sb.storage.from('payment-proofs').createSignedUrl(b.getAttribute('data-proof'),120).then(function(r){
+        if(r.error||!r.data||!r.data.signedUrl)throw r.error||new Error('Tautan bukti gagal dibuat.');
+        if(!win)throw new Error('Pop-up diblokir browser.');
+        win.opener=null;win.location.href=r.data.signedUrl;
+      }).catch(function(e){if(win)win.close();bad(e);}).then(function(){b.disabled=false;});
+    };});
   }
+
   function rBiz(){
     if(!D.biz.length){view.innerHTML=empty('Belum ada usaha','Pendaftaran mitra akan muncul di sini.');return;}
     view.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>Usaha</th><th>Status</th><th>Verifikasi</th><th>Tindakan</th></tr></thead><tbody>'+D.biz.map(function(b){
       var a=[];
-      if(b.status!=='published') a.push('<button class="btn btn-primary btn-sm" data-st="published" data-id="'+b.id+'">Terbitkan</button>');
+      if(b.status!=='published') a.push('<button class="btn btn-primary btn-sm" data-pub="'+b.id+'">Terbitkan</button>');
       if(b.status!=='suspended') a.push('<button class="btn btn-danger btn-sm" data-st="suspended" data-id="'+b.id+'">Tangguhkan</button>');
       a.push('<button class="btn btn-outline btn-sm" data-ver="'+b.id+'" data-v="'+(b.is_verified?0:1)+'">'+(b.is_verified?'Cabut verifikasi':'Verifikasi')+'</button>');
-      return '<tr><td>'+N.esc(b.name)+'<br><small style="color:var(--muted)">'+N.esc(N.categories[b.category])+'</small></td><td>'+N.esc(b.status)+'</td><td>'+(b.is_verified?'Ya':'Belum')+'</td><td>'+a.join(' ')+'</td></tr>';
+      return '<tr><td>'+N.esc(bizName(b))+'<br><small style="color:var(--muted)">'+N.esc(N.categoryLabel(b.category))+'</small></td><td>'+N.esc(b.status)+'</td><td>'+(b.is_verified?'Ya':'Belum')+'</td><td>'+a.join(' ')+'</td></tr>';
     }).join('')+'</tbody></table></div>';
+    /* Penerbitan lewat RPC yang sama dengan master-admin.html (UPDATE langsung ke status ditimpa trigger server). */
+    act('[data-pub]',function(b){return sb.rpc('admin_review_business',{p_business:b.getAttribute('data-pub'),p_approve:true}).then(chk);});
     act('[data-st]',function(b){return sb.from('business_profiles').update({status:b.getAttribute('data-st')}).eq('id',b.getAttribute('data-id')).then(chk);});
     act('[data-ver]',function(b){var v=b.getAttribute('data-v')==='1';return sb.from('business_profiles').update({is_verified:v,verified_at:v?new Date().toISOString():null}).eq('id',b.getAttribute('data-ver')).then(chk);});
   }
+
+  /* Paket dan slot: hanya kolom yang benar-benar ada pada baris dari database yang ditampilkan. */
   function rCfg(){
-    view.innerHTML='<h3 style="margin-top:0">Paket</h3><div class="table-wrap" style="margin-bottom:1.5rem"><table class="tbl"><thead><tr><th>Paket</th><th>Harga (Rp)</th><th>Hari</th><th>Prioritas</th><th>Aktif</th><th></th></tr></thead><tbody>'+D.pk.map(function(p){
-      return '<tr data-pk="'+p.id+'"><td>'+N.esc(p.name)+'</td><td><input type="number" min="0" step="1000" value="'+p.price_idr+'" data-f="price_idr" style="width:110px"></td><td><input type="number" min="1" value="'+p.duration_days+'" data-f="duration_days" style="width:70px"></td><td><input type="number" min="1" value="'+p.priority+'" data-f="priority" style="width:70px"></td><td><input type="checkbox" '+(p.is_active?'checked':'')+' data-f="is_active"></td><td><button class="btn btn-primary btn-sm" data-savepk="'+p.id+'">Simpan</button></td></tr>';
+    function num(row,f,label,min,step,w){return (f in row)?'<td><input type="number" min="'+min+'" step="'+step+'" value="'+N.esc(row[f])+'" data-f="'+f+'" aria-label="'+label+'" style="width:'+w+'px"></td>':'<td>-</td>';}
+    function chkb(row){return ('is_active' in row)?'<td><input type="checkbox" '+(row.is_active?'checked':'')+' data-f="is_active" aria-label="Aktif"></td>':'<td>-</td>';}
+    view.innerHTML='<h3 style="margin-top:0">Paket</h3><div class="table-wrap" style="margin-bottom:1.5rem"><table class="tbl"><thead><tr><th>Paket</th><th>Harga (Rp)</th><th>Hari</th><th>Aktif</th><th></th></tr></thead><tbody>'+D.pk.map(function(p){
+      return '<tr data-pk="'+p.id+'"><td>'+N.esc(p.name)+'</td>'+num(p,'price','Harga',0,1000,110)+num(p,'duration_days','Durasi hari',1,1,70)+chkb(p)+'<td><button class="btn btn-primary btn-sm" data-savepk="'+p.id+'">Simpan</button></td></tr>';
     }).join('')+'</tbody></table></div><h3>Slot iklan</h3><div class="table-wrap"><table class="tbl"><thead><tr><th>Slot</th><th>Kapasitas</th><th>Aktif</th><th></th></tr></thead><tbody>'+D.sl.map(function(s){
-      return '<tr data-sl="'+s.id+'"><td>'+N.esc(s.name)+'</td><td><input type="number" min="1" value="'+s.max_items+'" data-f="max_items" style="width:70px"></td><td><input type="checkbox" '+(s.is_active?'checked':'')+' data-f="is_active"></td><td><button class="btn btn-primary btn-sm" data-savesl="'+s.id+'">Simpan</button></td></tr>';
+      return '<tr data-sl="'+s.id+'"><td>'+N.esc(s.name)+'<br><small style="color:var(--muted)">'+N.esc(s.code||s.placement||'')+'</small></td>'+num(s,'max_items','Kapasitas',1,1,70)+chkb(s)+'<td><button class="btn btn-primary btn-sm" data-savesl="'+s.id+'">Simpan</button></td></tr>';
     }).join('')+'</tbody></table></div>';
     function vals(tr){var o={};tr.querySelectorAll('[data-f]').forEach(function(i){o[i.getAttribute('data-f')]=i.type==='checkbox'?i.checked:Number(i.value);});return o;}
     act('[data-savepk]',function(b){return sb.from('ad_packages').update(vals(b.closest('tr'))).eq('id',b.getAttribute('data-savepk')).then(chk);});
     act('[data-savesl]',function(b){return sb.from('ad_slots').update(vals(b.closest('tr'))).eq('id',b.getAttribute('data-savesl')).then(chk);});
   }
+
+  /* Laporan: tayangan dan klik dari ad_daily_stats (kolom tanggal tidak dipakai di sini). */
   function rRep(){
     if(!D.camp.length){view.innerHTML=empty('Belum ada data','Laporan muncul setelah ada kampanye.');return;}
-    var agg={};D.st.forEach(function(s){var a=agg[s.campaign_id]=agg[s.campaign_id]||{i:0,c:0};a.i+=s.impressions;a.c+=s.clicks;});
-    view.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>Kampanye</th><th>Usaha</th><th>Tayangan</th><th>Klik</th><th>Rasio klik</th></tr></thead><tbody>'+D.camp.map(function(c){var a=agg[c.id]||{i:0,c:0};return '<tr><td>'+N.esc(c.title)+'</td><td>'+N.esc(c.business_profiles&&c.business_profiles.name)+'</td><td>'+a.i+'</td><td>'+a.c+'</td><td>'+(a.i?(a.c/a.i*100).toFixed(1)+'%':'-')+'</td></tr>';}).join('')+'</tbody></table></div>';
+    var agg={};D.st.forEach(function(s){var a=agg[s.campaign_id]=agg[s.campaign_id]||{i:0,c:0};a.i+=Number(s.impressions||0);a.c+=Number(s.clicks||0);});
+    view.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>Kampanye</th><th>Usaha</th><th>Tayangan</th><th>Klik</th><th>Rasio klik</th></tr></thead><tbody>'+D.camp.map(function(c){var a=agg[c.id]||{i:0,c:0};return '<tr><td>'+N.esc(c.title)+'</td><td>'+N.esc(bizName(c.business_profiles))+'</td><td>'+a.i+'</td><td>'+a.c+'</td><td>'+(a.i?(a.c/a.i*100).toFixed(1)+'%':'-')+'</td></tr>';}).join('')+'</tbody></table></div>';
   }
 })();
+  
   </script>
 </body>
 </html>
