@@ -151,6 +151,10 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .vs-act .btn{min-height:42px;padding:0 1.15rem;font-size:.88rem;flex:1 1 auto}
 .vs-act .btn svg{width:17px;height:17px;fill:currentColor}
 .vv-more{display:flex;justify-content:center;margin-top:1.6rem}
+.vv-more{gap:.7rem}
+.vv-more .btn{white-space:nowrap}
+.vv-more .btn-glow:hover,.vv-more .btn-glow:focus-visible,.vv-more .btn-glow:active{background:var(--pr);border-color:var(--pr);color:var(--ink);box-shadow:0 0 14px rgba(33,198,183,.85),0 0 34px rgba(33,198,183,.55)}
+@media(max-width:420px){.vv-more{gap:.5rem}.vv-more .btn{padding:0 1rem;font-size:.9rem}}
 .vv-state{display:grid;place-items:center;text-align:center;padding:2.4rem 1.2rem;min-height:170px;border-radius:28px;border:1px solid var(--bd);background:radial-gradient(circle at 20% 20%,rgba(233,199,121,.12),transparent 55%),var(--sf)}
 .vv-state b{font:800 1.4rem var(--fd);display:block;margin-bottom:.4rem}
 .vv-state p{color:var(--mu);margin:0 0 1.2rem;max-width:460px}
@@ -623,7 +627,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   <div class="w">
     <div class="head rv"><div><span class="kick">Mitra VIP</span><h2>Slot Iklan VIP</h2></div></div>
     <div id="vipSlotBox" aria-live="polite"><div class="vv-state"><div><b>Memuat Slot Iklan VIP…</b></div></div></div>
-    <div class="vv-more"><a class="btn btn-o" href="promosi.html">Lihat Promosi Lain &rarr;</a></div>
+    <div class="vv-more"><a class="btn btn-o btn-glow" href="promosi.html">Lihat Promosi Lain &rarr;</a><a class="btn btn-o btn-glow" href="bisnis.html">Platform</a></div>
   </div>
 </section>
 
