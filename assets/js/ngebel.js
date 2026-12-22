@@ -1,4 +1,3 @@
-
 /* =========================================================
    NGEBEL SHARED RUNTIME
    Navigation, Supabase Client, Utilities, Ads Renderer
@@ -41,6 +40,15 @@
           autoRefreshToken: true,
           detectSessionInUrl: true,
           flowType: 'pkce'
+        },
+        global: {
+          /* keepalive: hitungan klik iklan tetap terkirim walau halaman langsung berpindah */
+          fetch: function (input, init) {
+            if (String(input).indexOf('/rpc/track_ad_event') !== -1) {
+              init = Object.assign({}, init, { keepalive: true });
+            }
+            return window.fetch(input, init);
+          }
         }
       }
     );
@@ -267,7 +275,12 @@
           p_type: eventType
         })
         .then(
-          function () {},
+          function (result) {
+            /* supabase-js tidak me-reject: galat database ada di result.error */
+            if (result && result.error) {
+              console.warn('[NGEBEL Ads Tracking]', result.error);
+            }
+          },
           function (error) {
             console.warn('[NGEBEL Ads Tracking]', error);
           }
@@ -308,8 +321,9 @@
 
     var href = targetUrl ||
       (
-        'bisnis-detail.html?slug=' +
-        encodeURIComponent(ad.business_slug || '')
+        ad.business_slug
+          ? 'bisnis-detail.html?slug=' + encodeURIComponent(ad.business_slug)
+          : 'bisnis.html'
       );
 
     var external = targetUrl
@@ -320,7 +334,7 @@
 
     return (
       '<a class="card sponsor-card"' +
-      ' data-ad="' + N.esc(ad.campaign_id) + '"' +
+      ' data-ad="' + N.esc(ad.id || ad.campaign_id) + '"' +
       ' href="' + N.esc(href) + '"' +
       external +
       '>' +
@@ -350,7 +364,7 @@
           '</h3>' +
 
           '<p>' +
-            N.esc(ad.tagline || ad.business_name) +
+            N.esc(ad.tagline || ad.description || ad.business_name) +
           '</p>' +
 
         '</div>' +
@@ -358,6 +372,40 @@
       '</a>'
     );
   };
+
+  /* get_active_ads tidak mengembalikan slug usaha: ambil untuk iklan tanpa target_url.
+     Gagal mengambil slug tidak menyembunyikan iklan (tautan jatuh ke direktori usaha). */
+  function withSlugs(ads) {
+    var ids = ads
+      .filter(function (ad) {
+        return ad.business_id && !ad.business_slug && !N.safeUrl(ad.target_url);
+      })
+      .map(function (ad) { return ad.business_id; });
+
+    if (!ids.length) return Promise.resolve(ads);
+
+    return N.sb()
+      .from('business_profiles')
+      .select('id,slug')
+      .in('id', ids)
+      .eq('status', 'published')
+      .then(function (result) {
+        if (result.error) throw result.error;
+
+        var slugs = {};
+        (result.data || []).forEach(function (b) { slugs[b.id] = b.slug; });
+
+        ads.forEach(function (ad) {
+          if (!ad.business_slug) ad.business_slug = slugs[ad.business_id] || '';
+        });
+
+        return ads;
+      })
+      .catch(function (error) {
+        console.warn('[NGEBEL Ads] slug usaha tidak dapat dimuat:', error);
+        return ads;
+      });
+  }
 
   /* =======================================================
      MOUNT ADS
@@ -380,6 +428,7 @@
       options.category,
       options.limit
     )
+      .then(withSlugs)
       .then(function (ads) {
         if (!ads.length) {
           element.innerHTML = '';
