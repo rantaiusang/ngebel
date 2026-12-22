@@ -106,7 +106,7 @@
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261221b"></script>
+  <script src="assets/js/ngebel.js?v=20261222a"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
 (function(){
@@ -117,8 +117,8 @@
 
   /* Kolom aktual business_profiles yang dipakai halaman ini */
   var BIZ_COLS='id,business_name,slug,category,description,address,google_maps_url,phone,whatsapp,image_url,status,is_verified';
-  /* Kolom aktual ad_campaigns yang dipakai katalog iklan */
-  var AD_COLS='id,business_id,title,description,image_url,target_url,status,start_date,end_date';
+  /* Iklan publik hanya dari RPC get_active_ads (menerapkan aturan: kampanye active, pembayaran paid,
+     usaha published, slot aktif, periode berlaku). Tidak ada query langsung ke ad_campaigns dari halaman ini. */
 
   function state(t,m,err){box.innerHTML='<div class="state '+(err?'state-error':'')+'"><strong>'+t+'</strong>'+m+'<div style="margin-top:1rem"><a class="btn btn-primary" href="bisnis.html">Kembali ke direktori usaha</a></div></div>';}
 
@@ -156,14 +156,15 @@
 
   function adCardHtml(ad){
     var img=N.safeUrl(ad.image_url), href=N.safeUrl(ad.target_url), title=text(ad.title)||'Promosi';
+    var cid=N.esc(ad.campaign_id||ad.id||'');
     var inner=
       '<div class="bd-ad-media">'+(img?'<img loading="lazy" src="'+N.esc(img)+'" alt="'+N.esc(title)+'">':'')+'</div>'+
       '<div class="bd-ad-body"><span class="badge badge-sponsor">Promosi</span>'+
       '<h3>'+N.esc(title)+'</h3>'+
-      (text(ad.description)?'<p>'+N.esc(ad.description)+'</p>':'')+'</div>';
+      (text(ad.description||ad.tagline)?'<p>'+N.esc(ad.description||ad.tagline)+'</p>':'')+'</div>';
     return href
-      ?'<a class="card bd-ad" href="'+N.esc(href)+'" target="_blank" rel="noopener sponsored">'+inner+'</a>'
-      :'<div class="card bd-ad">'+inner+'</div>';
+      ?'<a class="card bd-ad" data-ad="'+cid+'" href="'+N.esc(href)+'" target="_blank" rel="noopener sponsored">'+inner+'</a>'
+      :'<div class="card bd-ad" data-ad="'+cid+'">'+inner+'</div>';
   }
 
   function catalogHtml(ads){
@@ -212,18 +213,29 @@
     var s=document.createElement('script'); s.type='application/ld+json'; s.textContent=JSON.stringify(ld); document.head.appendChild(s);
   }
 
-  /* Iklan milik usaha ini yang berstatus aktif dan periode tayangnya sedang berjalan. */
+  /* Iklan milik usaha ini: kumpulkan hasil get_active_ads dari setiap slot aktif, lalu saring menurut usaha. */
   function loadCatalog(b){
-    var t=todayStr();
-    return N.sb().from('ad_campaigns').select(AD_COLS)
-      .eq('business_id',b.id).eq('status','active')
-      .lte('start_date',t).gte('end_date',t)
-      .order('start_date',{ascending:false}).limit(12)
-      .then(function(r){
-        if(r.error){console.warn('[NGEBEL] katalog iklan tidak dapat dimuat:',r.error.message);return;}
-        var host=document.getElementById('adCatalog');
-        if(host) host.innerHTML=catalogHtml(r.data||[]);
-      });
+    return N.sb().from('ad_slots').select('*').eq('is_active',true).then(function(sr){
+      if(sr.error){console.warn('[NGEBEL] slot iklan tidak dapat dimuat:',sr.error.message);return [];}
+      var codes=(sr.data||[]).map(function(s){return s.code||s.placement;}).filter(Boolean);
+      return Promise.all(codes.map(function(c){
+        return N.fetchAds(c,null,50).catch(function(e){console.warn('[NGEBEL] get_active_ads gagal:',e&&e.message);return [];});
+      }));
+    }).then(function(lists){
+      var seenIds={},ads=[];
+      lists.forEach(function(l){(l||[]).forEach(function(a){
+        var id=a.campaign_id||a.id;
+        if(a.business_id!==b.id||!id||seenIds[id])return;
+        seenIds[id]=1;ads.push(a);
+      });});
+      var host=document.getElementById('adCatalog');
+      if(!host)return;
+      ads=ads.slice(0,12);
+      host.innerHTML=catalogHtml(ads);
+      /* Tayangan dan klik dicatat lewat track_ad_event (sekali per iklan per kunjungan) */
+      ads.forEach(function(a){N.trackAd&&N.trackAd(a.campaign_id||a.id,'impression');});
+      host.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-ad]');if(el&&N.trackAd)N.trackAd(el.getAttribute('data-ad'),'click');});
+    });
   }
 
   /* Tanpa slug: perilaku lama dipertahankan */
