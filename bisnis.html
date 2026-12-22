@@ -49,6 +49,32 @@
 @media(max-width:900px){.foot .fg{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.foot .fg{grid-template-columns:1fr}}
 </style>
+  <style id="dir-cards">
+/* Kartu direktori: dua kolom di semua ukuran layar. Hanya berlaku untuk #list */
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:920px;margin-inline:auto;align-items:stretch}
+#list .biz{display:flex;flex-direction:column;min-width:0;overflow:hidden;padding:0;background:#0d2630;border:1px solid rgba(255,255,255,.10);border-radius:18px;box-shadow:0 8px 22px rgba(0,0,0,.28);color:#f3f8f8;text-decoration:none;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+#list .biz-photo{aspect-ratio:4/3;background:#12323d;display:grid;place-items:center;overflow:hidden;color:#9bb1b8;font-size:.75rem}
+#list .biz-photo img{width:100%;height:100%;object-fit:cover;display:block;grid-area:1/1}
+#list .biz-body{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;padding:14px 16px 16px;min-width:0;overflow-wrap:anywhere}
+#list .biz-tags{display:flex;flex-wrap:wrap;gap:6px}
+#list .biz-tags .badge{font-size:.7rem;max-width:100%;white-space:normal}
+#list .biz h3{margin:0;font:700 1.1rem/1.3 'Outfit',sans-serif}
+#list .biz p{margin:0;color:#9bb1b8;font:400 .875rem/1.55 'DM Sans',sans-serif;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#list .biz-ver{display:inline-flex;align-items:center;gap:5px;margin-top:auto;padding-top:4px;color:#7cc4ff;font:600 .8rem/1.2 'DM Sans',sans-serif}
+#list .biz-ver svg{width:16px;height:16px;flex:none}
+#list .biz:focus-visible{outline:2px solid #21c6b7;outline-offset:3px}
+#list .biz:active{transform:scale(.98)}
+@media (hover:hover){#list .biz:hover{transform:translateY(-3px);border-color:rgba(33,198,183,.55);box-shadow:0 14px 30px rgba(0,0,0,.38)}}
+@media (max-width:600px){
+  #list{gap:10px}
+  #list .biz{border-radius:14px}
+  #list .biz-body{padding:10px;gap:6px}
+  #list .biz h3{font-size:.95rem}
+  #list .biz p{font-size:.78rem;line-height:1.5}
+  #list .biz-ver{font-size:.72rem}
+}
+@media (prefers-reduced-motion:reduce){#list .biz{transition:none}#list .biz:hover,#list .biz:active{transform:none}}
+  </style>
 </head>
 <body class="ngebel">
   <a href="#main" class="sr-only">Lewati ke konten</a>
@@ -136,20 +162,23 @@
       cat.value=param; cat.disabled=false;
     }
   }
+  var tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1d8cf8" d="M12 1.5l2.7 2 3.3-.1 1 3.2 2.7 1.9-1.1 3.1 1.1 3.1-2.7 1.9-1 3.2-3.3-.1-2.7 2-2.7-2-3.3.1-1-3.2-2.7-1.9 1.1-3.1-1.1-3.1 2.7-1.9 1-3.2 3.3.1z"/><path fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.2l2.8 2.8 5.6-5.8"/></svg>';
   function card(b){
-    var img=N.safeUrl(b.image_url), label=N.categoryLabel(b.category);
-    return '<a class="card" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'" style="text-decoration:none">'+
-      '<div class="card-media">'+(img?'<img src="'+N.esc(img)+'" alt="'+N.esc(b.business_name)+'" loading="lazy" width="400" height="250">':'')+'</div>'+
-      '<div class="card-body"><div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.4rem">'+(label?'<span class="badge">'+N.esc(label)+'</span>':'')+
-      (sponsorIds[b.id]?'<span class="badge badge-sponsor">Promosi</span>':'')+(b.is_verified?'<span class="badge badge-verified">Terverifikasi</span>':'')+'</div>'+
-      '<h3 style="margin:0 0 .3rem;font:600 var(--fs-lg) var(--font-display)">'+N.esc(b.business_name)+'</h3>'+
-      '<p style="margin:0;color:var(--muted);font-size:var(--fs-sm)">'+N.esc(b.address||'')+'</p></div></a>';
+    var img=N.safeUrl(b.image_url), label=N.categoryLabel(b.category), desc=(b.description||'').trim();
+    return '<a class="biz" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'">'+
+      '<div class="biz-photo">'+(img?'<img src="'+N.esc(img)+'" alt="'+N.esc(b.business_name)+'" loading="lazy" width="400" height="300">':'Belum ada foto')+'</div>'+
+      '<div class="biz-body"><div class="biz-tags">'+(label?'<span class="badge">'+N.esc(label)+'</span>':'')+
+      (sponsorIds[b.id]?'<span class="badge badge-sponsor">Promosi</span>':'')+'</div>'+
+      '<h3>'+N.esc(b.business_name)+'</h3>'+
+      (desc?'<p>'+N.esc(desc)+'</p>':'')+
+      (b.is_verified===true?'<span class="biz-ver">Terverifikasi '+tick+'</span>':'')+
+      '</div></a>';
   }
   function load(){
     list.innerHTML='<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     var my=++seq;
     /* Kolom aktual: business_name dan image_url (sama dengan portal-mitra dan bisnis-detail) */
-    var s=N.sb().from('business_profiles').select('id,business_name,slug,category,image_url,is_verified').eq('status','published');
+    var s=N.sb().from('business_profiles').select('id,business_name,slug,category,description,image_url,is_verified').eq('status','published');
     if(cat.value) s=s.eq('category',cat.value);
     if(ver.value) s=s.eq('is_verified',true);
     var term=q.value.replace(/[,()%*]/g,' ').trim();
