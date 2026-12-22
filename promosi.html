@@ -80,57 +80,8 @@
 .pm-count{margin:0 0 1rem;color:var(--mu);font-size:.9rem}
 .pm-count[hidden]{display:none}
 
-/* grid: HP wajib 2 kolom berdampingan, tablet 3, desktop 4 */
-.pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
-@media(min-width:700px){.pm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}}
-@media(min-width:1024px){.pm-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem}}
-
-/* kartu iklan (HP: ringkas 2 kolom; tablet/desktop: lebih lega) */
-.pc{position:relative;display:flex;flex-direction:column;min-width:0;background:linear-gradient(180deg,var(--sf),#0e2730);border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.14);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
-.pc-ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(135deg,var(--sf2),var(--bg2))}
-.pc-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
-.pc-ph .pc-ph-fb{position:absolute;inset:0;display:grid;place-items:center;font:800 2.2rem var(--fd);color:rgba(33,198,183,.55)}
-.pc-tag{position:absolute;top:.5rem;left:.5rem;z-index:2;background:rgba(7,26,34,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(233,199,121,.45);border-radius:999px;padding:.16rem .5rem;font:700 .58rem/1.3 var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
-.pc-body{display:flex;flex-direction:column;flex:1;min-width:0;padding:.7rem .7rem .75rem}
-.pc-cat{display:inline-block;align-self:flex-start;max-width:100%;margin:0 0 .4rem;padding:.14rem .5rem;border-radius:999px;background:rgba(33,198,183,.13);color:var(--pr);font:700 .6rem/1.4 var(--fd);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-name{margin:0 0 .25rem;font:700 .92rem/1.28 var(--fd);letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.pc-desc{margin:0 0 .4rem;color:var(--mu);font-size:.78rem;line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.pc-desc:empty{display:none}
-.pc-desc.is-title{color:#d3e2e5;font-weight:500}
-.pc.is-vip{border-color:rgba(233,199,121,.38)}
-.pc-vip{position:absolute;top:.5rem;right:.5rem;z-index:2;display:inline-flex;align-items:center;gap:.22rem;padding:.16rem .5rem .16rem .4rem;border-radius:999px;background:linear-gradient(135deg,#f6e4ac,#e9c779 55%,#c79f4a);color:#3b2a05;font:800 .58rem/1.3 var(--fd);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.pc-vip svg{width:10px;height:10px;fill:currentColor;flex:none}
-.pc-loc{display:flex;align-items:center;gap:.3rem;margin:0 0 .65rem;color:var(--mu);font-size:.74rem;line-height:1.3;min-width:0}
-.pc-loc svg{flex:none;width:13px;height:13px;stroke:var(--pr);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pc-loc span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-act{display:flex;gap:.4rem;margin-top:auto}
-.pc-btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:42px;border-radius:999px;border:1px solid transparent;font:700 .8rem/1.1 var(--fd);text-decoration:none;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease,color .2s ease}
-.pc-btn svg{width:18px;height:18px;flex:none;fill:currentColor}
-.pc-btn:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
-.pc-btn:active{transform:scale(.97)}
-.pc-detail{flex:1;min-width:0;padding:0 .4rem;background:var(--pr);color:var(--ink);box-shadow:0 4px 14px rgba(33,198,183,.22);white-space:nowrap}
-.pc-wa{flex:none;width:42px;padding:0;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#5eead4}
-@media(hover:hover) and (pointer:fine){
-  .pc:hover{transform:translateY(-3px);border-color:rgba(33,198,183,.4);box-shadow:0 2px 4px rgba(0,0,0,.25),0 16px 34px rgba(0,0,0,.3)}
-  .pc:hover .pc-ph img{transform:scale(1.045)}
-  .pc-detail:hover{box-shadow:0 6px 20px rgba(33,198,183,.38)}
-  .pc-wa:hover{background:rgba(52,211,153,.14);border-color:#34d399;color:#34d399}
-}
-@media(min-width:700px){
-  .pc{border-radius:var(--r)}
-  .pc-body{padding:.95rem 1rem 1.05rem}
-  .pc-tag{top:.65rem;left:.65rem;font-size:.62rem;padding:.2rem .6rem}
-  .pc-vip{top:.65rem;right:.65rem;font-size:.62rem;padding:.2rem .6rem .2rem .5rem}
-  .pc-cat{font-size:.64rem;margin-bottom:.5rem}
-  .pc-name{font-size:1.04rem}
-  .pc-desc{font-size:.86rem;margin-bottom:.5rem}
-  .pc-loc{font-size:.8rem;margin-bottom:.85rem}
-  .pc-btn{font-size:.86rem}
-}
-@media(prefers-reduced-motion:reduce){.pc,.pc-ph img,.pc-btn{transition:none}.pc:hover,.pc:hover .pc-ph img{transform:none}}
-
 /* loading, kosong, error */
-.pm-sk{aspect-ratio:3/4;border-radius:18px;background:linear-gradient(90deg,var(--sf) 25%,var(--sf2) 50%,var(--sf) 75%);background-size:200% 100%;animation:pmsk 1.4s infinite;border:1px solid var(--bd)}
+.pm-sk{aspect-ratio:3/4;min-width:0;border-radius:18px;background:linear-gradient(90deg,var(--sf) 25%,var(--sf2) 50%,var(--sf) 75%);background-size:200% 100%;animation:pmsk 1.4s infinite;border:1px solid var(--bd)}
 @keyframes pmsk{to{background-position:-200% 0}}
 .pm-state{grid-column:1/-1;text-align:center;padding:2.4rem 1.2rem;border:1px dashed rgba(255,255,255,.18);border-radius:var(--r);color:var(--mu)}
 .pm-state b{display:block;color:var(--tx);font:700 1.1rem var(--fd);margin-bottom:.3rem}
@@ -141,6 +92,7 @@
 .pm-note{margin:0 0 1rem;padding:.7rem 1rem;border:1px solid rgba(251,191,36,.4);border-radius:14px;color:#fbbf24;font-size:.88rem}
 .pm-foot-note{margin:1.6rem 0 0;color:var(--mu);font-size:.8rem;text-align:center}
   </style>
+  <link rel="stylesheet" href="assets/css/kartu-bisnis.css?v=20261222">
 </head>
 <body class="ngebel">
   <a href="#main" class="sr-only">Lewati ke konten</a>
@@ -229,7 +181,7 @@
                           (opsional; gagal = tanpa label dan tanpa urutan paket).
    Satu kartu per kampanye: usaha dengan beberapa kampanye aktif tampil beberapa kali, label VIP mengikuti
    paket kampanye itu sendiri.
-   4. business_profiles : id,business_name,slug,category,description,address,whatsapp,image_url,is_verified,status
+   4. business_profiles : id,business_name,slug,category,whatsapp,image_url,is_verified,status
                           hanya status='published'
    Setiap kegagalan dicatat ke console dengan langkah, kode, pesan, detail, dan hint ASLI dari Supabase.
    Tambahkan ?debug=1 pada URL untuk menampilkan ringkasan error asli di halaman.
@@ -253,8 +205,6 @@
   var observer = null;
   var state = 'loading';   /* loading | error | ready: input pencarian TIDAK PERNAH disabled */
 
-  var ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
-  var ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
   var ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88zM20.46 3.49A11.8 11.8 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.48-8.41z"/></svg>';
 
   function esc(v){ return N.esc(v); }
@@ -400,11 +350,9 @@
                 name: b.business_name || a.business_name || '',
                 slug: b.slug || a.business_slug || '',
                 category: b.category || a.category || '',
-                desc: (a.tagline || a.description || b.description || '').trim(),
-                address: (b.address || '').trim(),
                 whatsapp: (function(d){ return d.charAt(0) === '0' ? '62' + d.slice(1) : d; })(String(b.whatsapp || '').replace(/\D/g, '')),
                 image: N.safeUrl(a.image_url) || N.safeUrl(b.image_url),
-                verified: !!(b.is_verified || a.is_verified)
+                verified: b.is_verified === true
               });
             });
             merged.sort(function(x, y){
@@ -419,29 +367,22 @@
   /* ---------- render ---------- */
   function catLabel(k){ return (N.categoryLabel && N.categoryLabel(k)) || (N.categories && N.categories[k]) || k || 'Usaha'; }
 
+  var tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1d8cf8" d="M12 1.5l2.7 2 3.3-.1 1 3.2 2.7 1.9-1.1 3.1 1.1 3.1-2.7 1.9-1 3.2-3.3-.1-2.7 2-2.7-2-3.3.1-1-3.2-2.7-1.9 1.1-3.1-1.1-3.1 2.7-1.9 1-3.2 3.3.1z"/><path fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.2l2.8 2.8 5.6-5.8"/></svg>';
+
   function card(a){
     var href = 'bisnis-detail.html?slug=' + encodeURIComponent(a.slug);
     var wa = (a.whatsapp.length >= 8 && a.whatsapp.length <= 15)
       ? 'https://wa.me/' + a.whatsapp + '?text=' + encodeURIComponent('Halo, saya melihat ' + a.name + ' di NGEBEL.') : '';
-    var initial = esc((a.name || 'N').trim().charAt(0).toUpperCase());
-    var sub = (a.title && a.title.toLowerCase() !== (a.name || '').toLowerCase()) ? a.title : a.desc;
-    var subCls = (sub === a.title && a.title) ? 'pc-desc is-title' : 'pc-desc';
-    return '<article class="pc' + (a.vip ? ' is-vip' : '') + '" data-ad="' + esc(a.campaign_id) + '">' +
-      '<div class="pc-ph">' +
-        (a.image ? '<img src="' + esc(a.image) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async" width="400" height="300">' : '<div class="pc-ph-fb" aria-hidden="true">' + initial + '</div>') +
-        '<span class="pc-tag">Promosi</span>' +
-        (a.vip ? '<span class="pc-vip" aria-label="Paket VIP">' + ICON_STAR + 'VIP</span>' : '') +
-      '</div>' +
-      '<div class="pc-body">' +
-        '<span class="pc-cat">' + esc(catLabel(a.category)) + '</span>' +
-        '<h2 class="pc-name">' + esc(a.name) + '</h2>' +
-        '<p class="' + subCls + '">' + esc(sub) + '</p>' +
-        '<p class="pc-loc">' + ICON_PIN + '<span>' + esc(a.address || 'Telaga Ngebel, Ponorogo') + '</span></p>' +
-        '<div class="pc-act">' +
-          '<a class="pc-btn pc-detail" data-click="1" href="' + esc(href) + '" aria-label="Lihat detail ' + esc(a.name) + '">Lihat Detail</a>' +
-          (wa ? '<a class="pc-btn pc-wa" data-click="1" href="' + esc(wa) + '" target="_blank" rel="noopener" aria-label="Chat WhatsApp ' + esc(a.name) + '" title="Chat WhatsApp">' + ICON_WA + '</a>' : '') +
-        '</div>' +
-      '</div>' +
+    return '<article class="biz-wrap' + (wa ? ' has-wa' : '') + '" data-ad="' + esc(a.campaign_id) + '">' +
+      '<a class="biz" data-click="1" href="' + esc(href) + '">' +
+        '<div class="biz-photo">' + (a.image ? '<img src="' + esc(a.image) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async" width="400" height="300">' : 'Belum ada foto') + '</div>' +
+        '<div class="biz-body"><div class="biz-tags"><span class="badge badge-sponsor">Promosi</span>' +
+          (a.vip ? '<span class="badge badge-vip">VIP</span>' : '') +
+          '<span class="badge">' + esc(catLabel(a.category)) + '</span></div>' +
+          '<h3>' + esc(a.name) + '</h3>' +
+          (a.verified ? '<span class="biz-ver">Terverifikasi ' + tick + '</span>' : '') +
+        '</div></a>' +
+      (wa ? '<a class="biz-wa" data-click="1" href="' + esc(wa) + '" target="_blank" rel="noopener" aria-label="Chat WhatsApp ' + esc(a.name) + '">' + ICON_WA + '</a>' : '') +
     '</article>';
   }
 
@@ -489,16 +430,11 @@
     grid.innerHTML = list.map(card).join('');
     countEl.textContent = list.length + ' promosi ditampilkan';
     countEl.hidden = false;
-    grid.querySelectorAll('.pc-ph img').forEach(function(img){
-      img.addEventListener('error', function(){
-        var ph = img.parentNode, fb = document.createElement('div');
-        fb.className = 'pc-ph-fb'; fb.setAttribute('aria-hidden', 'true');
-        fb.textContent = (img.alt || 'N').trim().charAt(0).toUpperCase();
-        ph.replaceChild(fb, img);
-      }, { once: true });
-    });
     watch();
   }
+
+  /* Foto gagal dimuat: tampilkan placeholder */
+  grid.addEventListener('error', function(e){ if (e.target.tagName === 'IMG') e.target.replaceWith('Belum ada foto'); }, true);
 
   /* ---------- interaksi ---------- */
   var timer;
