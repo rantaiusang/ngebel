@@ -8,6 +8,7 @@
 <title>Master Admin | NGEBEL</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/ngebel-ads-admin.js?v=4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -920,7 +921,7 @@ function renderDashboard(){
   const n=(k)=> state.errors[k] ? '—' : (c[k]!=null?c[k]:d[k].length);
   const pendingBiz=d.businesses.filter(x=>x.status==='pending').length;
   const unverifiedPub=d.businesses.filter(x=>x.status==='published'&&!x.is_verified).length;
-  const pendingPay=d.adpayments.filter(x=>x.status==='pending').length;
+  const pendingPay=d.adpayments.filter(x=>['pending','awaiting_payment'].includes(x.status)).length;
   const imp=d.stats.reduce((s,x)=>s+Number(x.impressions||0),0);
   const clk=d.stats.reduce((s,x)=>s+Number(x.clicks||0),0);
   const paidSum=d.adpayments.filter(x=>x.status==='paid').reduce((s,x)=>s+Number(val(x,'adpayments','amount')||0),0);
@@ -1383,7 +1384,8 @@ function campaignRow(c){
   const b=state.data.businesses.find(x=>x.id===c.business_id);
   const pk=state.data.packages.find(x=>x.id===c.package_id), sl=state.data.slots.find(x=>x.id===c.slot_id);
   let act='';
-  if(c.status==='pending_review') act=`<button class="btn btn-success btn-sm" data-action="camp-approve" data-id="${esc(c.id)}">Setujui</button> <button class="btn btn-danger btn-sm" data-action="camp-reject" data-id="${esc(c.id)}">Tolak</button>`;
+  const why=NgebelAdsAdmin.blockReason(NgebelAdsAdmin.latest(state.data.adpayments,c.id));
+  if(['pending_review','approved','awaiting_payment'].includes(c.status)) act=`<button class="btn btn-success btn-sm" data-action="camp-approve" data-id="${esc(c.id)}" ${why?`disabled title="${esc(why)}"`:''}>Setujui &amp; Aktifkan</button>${why?`<div class="muted small">${esc(why)}</div>`:''} <button class="btn btn-danger btn-sm" data-action="camp-reject" data-id="${esc(c.id)}">Tolak</button>`;
   else if(c.status==='active') act=`<button class="btn btn-warning btn-sm" data-action="camp-pause" data-id="${esc(c.id)}">Jeda</button>`;
   else if(c.status==='paused') act=`<button class="btn btn-success btn-sm" data-action="camp-resume" data-id="${esc(c.id)}">Lanjutkan</button>`;
   return `<tr><td><strong>${esc(c.title)}</strong><div class="muted small">${esc(c.id)}</div></td>
@@ -1404,7 +1406,7 @@ function renderCampaigns(){
       `<div class="toolbar"><input class="search" id="campaign-search" placeholder="Cari judul kampanye atau nama mitra...">
       <select class="select" id="campaign-filter">${statusOptions(list,CAMP_STATUS)}<option value="__live">Sedang tayang (active &amp; periode berlaku)</option></select></div>
       <div id="campaign-table">${table(['Kampanye','Mitra','Paket / Slot','Status','Periode','Aksi'],list.map(campaignRow).join(''))}</div>`))+
-    `<div class="notice">Alur: pending_review → (admin menyetujui) approved → mitra menagih → awaiting_payment → (admin konfirmasi pembayaran) active. Aktivasi dan periode tayang ditetapkan oleh fungsi database saat pembayaran dikonfirmasi, bukan diubah manual di sini.</div>`;
+    `<div class="notice">Alur: mitra mengajukan (tagihan otomatis) → pending_review → pembayaran terpenuhi → admin Setujui &amp; Aktifkan → active. Aktivasi dan periode tayang ditetapkan oleh fungsi database saat pembayaran dikonfirmasi, bukan diubah manual di sini.</div>`;
   if(!state.errors.campaigns) bindFilter('campaign-search','campaign-table',list,campaignRow,()=>$('campaign-filter').value,x=>($('campaign-filter').value==='__live'&&campaignActive(x))?'__live':x.status);
 }
 function campaignDetail(id){
@@ -1416,30 +1418,29 @@ function campaignDetail(id){
   const row=(l,v)=>`<div class="activity"><div><strong>${l}</strong><small>${v}</small></div></div>`;
   openModal('Detail Kampanye',`<div class="activity-list">
     ${row('Judul',esc(c.title))}${c.tagline?row('Tagline',esc(c.tagline)):''}${val(c,'campaigns','description')?row('Deskripsi',esc(val(c,'campaigns','description'))):''}
-    ${row('Mitra',esc(nameOf(b)||'-'))}${row('Paket',esc(pk?`${pk.name} · ${money(val(pk,'packages','price'))} · ${pk.duration_days} hari`:'-'))}
+    ${row('Mitra',esc(nameOf(b)||'-'))}${(u=>row('Pemilik',esc(u?[u.full_name,u.email,u.phone].filter(Boolean).join(' · '):b?.owner_id||'-')))(state.data.users.find(x=>x.id===b?.owner_id))}${row('Paket',esc(pk?`${pk.name} · ${money(val(pk,'packages','price'))} · ${pk.duration_days} hari`:'-'))}
     ${row('Slot',esc(sl?.name||'-'))}${row('Status',statusBadge(c.status))}
     ${row('Periode tayang',`${esc(dayOnly(val(c,'campaigns','start')))} – ${esc(dayOnly(val(c,'campaigns','end')))}`)}
     ${val(c,'campaigns','note')?row('Catatan admin',esc(val(c,'campaigns','note'))):''}
     ${row('Gambar',c.image_url&&/^https?:\/\//i.test(c.image_url)?`<a href="${esc(c.image_url)}" target="_blank" rel="noopener noreferrer">Buka gambar ↗</a>`:esc(c.image_url||'-'))}
     ${row('URL tujuan',esc(c.target_url||'-'))}
     ${row('Kinerja',`${im.toLocaleString('id-ID')} impresi · ${ck.toLocaleString('id-ID')} klik`)}
-    ${row('Pembayaran',pays.length?pays.map(p=>`${money(val(p,'adpayments','amount'))} (${esc(p.status)})`).join(', '):'Belum ada')}
+    ${row('Pembayaran',pays.length?pays.map(p=>`${money(val(p,'adpayments','amount'))} · ${esc(val(p,'adpayments','method')||'-')} (${esc(p.status)})${p.gateway_reference?' · ref '+esc(p.gateway_reference):''}${p.proof_url?` <button type="button" class="btn btn-light btn-sm" data-proof-path="${esc(p.proof_url)}">Lihat bukti</button>`:''}`).join('<br>'):'Belum ada')}
   </div>`,null);
   $('modal-save').classList.add('hidden');
 }
 async function campaignReview(id,approve){
   const c=state.data.campaigns.find(x=>x.id===id); if(!c) return;
   if(approve){
-    if(!confirm(`Setujui kampanye "${c.title}"? Mitra dapat melanjutkan ke pembayaran.`)) return;
-    await rpc('admin_review_campaign',{p_campaign:id,p_approve:true,p_note:null});
-    toast('Kampanye disetujui','success'); await loadAll(); return;
+    const p=NgebelAdsAdmin.latest(state.data.adpayments,id), why=NgebelAdsAdmin.blockReason(p);
+    if(why) return toast(why,'error');
+    if(!confirm(p.status==='paid'?`Setujui dan aktifkan "${c.title}"?`:`Pastikan dana pembayaran manual "${c.title}" sudah diterima. Pembayaran menjadi LUNAS dan iklan aktif. Lanjutkan?`)) return;
+    await NgebelAdsAdmin.approve(sb,id);
+    toast('Kampanye diaktifkan','success'); await loadAll(); return;
   }
-  openModal('Tolak Kampanye',`<div class="form-group full"><label>Alasan penolakan (dilihat mitra)</label><textarea class="field" name="note" required></textarea></div>`,
-    async()=>{
-      const note=formValue('note').trim(); if(note.length<5) throw new Error('Alasan penolakan wajib diisi (minimal 5 karakter).');
-      await rpc('admin_review_campaign',{p_campaign:id,p_approve:false,p_note:note});
-      closeModal(); toast('Kampanye ditolak','success'); await loadAll();
-    });
+  if(!confirm(`Tolak kampanye "${c.title}"?`)) return;
+  await NgebelAdsAdmin.reject(sb,id);
+  toast('Kampanye ditolak','success'); await loadAll();
 }
 async function campaignToggle(id,status){
   const c=state.data.campaigns.find(x=>x.id===id); if(!c) return;
@@ -1575,7 +1576,7 @@ async function toggleSlot(id,on){
 function adPaymentRow(p){
   const c=state.data.campaigns.find(x=>x.id===p.campaign_id), b=state.data.businesses.find(x=>x.id===c?.business_id);
   const proof=p.proof_url?`<button type="button" data-proof-path="${esc(p.proof_url)}" style="background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0">Lihat bukti ↗</button>`:'<span class="muted small">belum ada</span>';
-  const act=p.status==='pending'?(isMaster()?`<button class="btn btn-success btn-sm" data-action="confirm-payment" data-id="${esc(p.id)}">Konfirmasi Lunas</button>`:masterOnly):'';
+  const act=['pending','awaiting_payment','paid'].includes(p.status)&&!NgebelAdsAdmin.blockReason(p)&&c&&['pending_review','approved','awaiting_payment'].includes(c.status)?(isMaster()?`<button class="btn btn-success btn-sm" data-action="confirm-payment" data-id="${esc(p.id)}">Verifikasi &amp; Aktifkan</button>`:masterOnly):'';
   return `<tr><td><span class="mono small">${esc(String(p.id).slice(0,8))}</span></td><td>${esc(c?.title||p.campaign_id)}</td>
   <td>${esc(nameOf(b)||'-')}</td><td><strong>${money(val(p,'adpayments','amount'))}</strong></td>
   <td>${esc(val(p,'adpayments','method')||'-')}</td><td>${statusBadge(p.status)}</td><td>${proof}</td><td>${date(p.created_at)}</td><td>${act}</td></tr>`;
@@ -1586,19 +1587,14 @@ function renderAdPayments(){
     pageHead('Pembayaran Iklan','Pantau nominal, metode, bukti, dan status pembayaran iklan.',refreshBtn)+
     (state.errors.adpayments?errBlock('adpayments'):panel('Riwayat Pembayaran Iklan',`${list.length} transaksi`,
       `<div class="toolbar"><input class="search" id="adpayment-search" placeholder="Cari ID, kampanye, mitra...">
-      <select class="select" id="adpayment-filter">${statusOptions(list,['pending','paid','failed','refunded'])}</select></div>
+      <select class="select" id="adpayment-filter">${statusOptions(list,['pending','awaiting_payment','paid','failed','refunded'])}</select></div>
       <div id="adpayment-table">${table(['ID','Kampanye','Mitra','Nominal','Metode','Status','Bukti','Dibuat','Aksi'],list.map(adPaymentRow).join(''))}</div>`))+
-    `<div class="notice">Status pembayaran tidak diubah langsung. “Konfirmasi Lunas” memanggil <b>admin_confirm_payment</b>, yang memeriksa kapasitas slot lalu mengaktifkan kampanye dan menetapkan periode tayang. Bukti dibuka lewat tautan bertanda waktu (bucket privat).</div>`;
+    `<div class="notice">Status pembayaran tidak diubah langsung. Pembayaran manual disahkan bersama persetujuan iklan (<b>admin_approve_ad_campaign</b>). Gateway hanya lunas lewat callback Duitku. Bukti dibuka lewat tautan bertanda waktu (bucket privat).</div>`;
   if(!state.errors.adpayments) bindFilter('adpayment-search','adpayment-table',list,adPaymentRow,()=>$('adpayment-filter').value);
 }
 async function confirmPayment(id){
   if(!isMaster()) return toast('Hanya Master Admin','error');
-  const p=state.data.adpayments.find(x=>x.id===id); if(!p) return;
-  const c=state.data.campaigns.find(x=>x.id===p.campaign_id);
-  const warn=p.proof_url?'':'\n\nPERHATIAN: mitra belum mengunggah bukti pembayaran.';
-  if(!confirm(`Konfirmasi pembayaran ${money(val(p,'adpayments','amount'))} untuk "${c?.title||p.campaign_id}"?\nKampanye akan langsung aktif dan iklan tampil di situs publik.${warn}`)) return;
-  await rpc('admin_confirm_payment',{p_payment:id});
-  toast('Pembayaran dikonfirmasi; kampanye diaktifkan','success'); await loadAll();
+  const p=state.data.adpayments.find(x=>x.id===id); if(p) await campaignReview(p.campaign_id,true);
 }
 function renderSubscriptions(){
   const rows=state.data.subscriptions.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.user_id)}</td><td>${statusBadge(s.status)}</td><td>${date(s.created_at)}</td><td>${esc(s.updated_at?date(s.updated_at):'-')}</td></tr>`).join('');
