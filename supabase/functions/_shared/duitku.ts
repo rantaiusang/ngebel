@@ -2,7 +2,7 @@
 // Dokumentasi resmi: https://docs.duitku.com/pop/id/ (Duitku POP: createInvoice) dan https://docs.duitku.com/api/id/ (callback, cek transaksi).
 // CATATAN: dokumentasi resmi tidak dapat dibuka saat fungsi ini ditulis; rumus signature di bawah mengikuti dokumentasi Duitku
 // yang dikenal, dan WAJIB diverifikasi lewat uji sandbox sebelum dinyatakan siap produksi (lihat docs/NGEBEL-ADS.md).
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 export interface Env {
   merchantCode: string;
@@ -37,20 +37,18 @@ export function loadEnv(get: (k: string) => string | undefined): Env | null {
   };
 }
 
-export const md5 = (s: string) => createHash("md5").update(s).digest("hex");
-export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+export const hmac = (s: string, key: string) => createHmac("sha256", key).update(s).digest("hex");
 
 export function safeEqual(a: string, b: string): boolean {
   const x = Buffer.from(String(a).toLowerCase()), y = Buffer.from(String(b).toLowerCase());
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-// Callback: MD5(merchantCode + amount + merchantOrderId + apiKey)
-export const callbackSignature = (code: string, amount: string, orderId: string, key: string) => md5(code + amount + orderId + key);
-// Cek transaksi: MD5(merchantCode + merchantOrderId + apiKey)
-export const statusSignature = (code: string, orderId: string, key: string) => md5(code + orderId + key);
-// POP createInvoice (header): SHA256(merchantCode + timestamp + apiKey)
-export const invoiceSignature = (code: string, ts: string, key: string) => sha256(code + ts + key);
+// HMAC-SHA256 (docs.duitku.com/pop, berlaku sejak April 2026; MD5/SHA256 polos usang). Wajib diuji di sandbox.
+export const callbackSignature = (code: string, amount: string, orderId: string, key: string) => hmac(code + amount + orderId, key);
+export const statusSignature = (code: string, orderId: string, key: string) => hmac(code + orderId, key);
+export const invoiceSignature = (code: string, ts: string, key: string) => hmac(code + ts, key);
+const PAYABLE = ["pending", "awaiting_payment"];
 
 const ORDER_RE = /^NGB-([0-9a-f]{32})-([0-9a-z]{4,12})$/;
 export const newOrderId = (paymentId: string, now = Date.now()) => `NGB-${paymentId.replace(/-/g, "")}-${now.toString(36)}`;
@@ -87,22 +85,9 @@ export const defaultLog: Log = (event, data) => console.log(JSON.stringify({ fn:
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...extra } });
 
-/** Susunan argumen untuk RPC konfirmasi. Parameter RPC belum dapat diaudit; CONFIRM_RPC_ARGS (JSON, placeholder
- *  {payment_id}, {order_id}, {amount}, {reference}) menimpa daftar tebakan di bawah. */
-export function confirmArgSets(env: Env, v: { paymentId: string; orderId: string; amount: number; reference: string | null }) {
-  if (env.confirmArgsTemplate) {
-    const filled = env.confirmArgsTemplate
-      .replaceAll("{payment_id}", v.paymentId).replaceAll("{order_id}", v.orderId)
-      .replaceAll("{reference}", v.reference ?? "").replaceAll('"{amount}"', String(v.amount)).replaceAll("{amount}", String(v.amount));
-    return [JSON.parse(filled) as Record<string, unknown>];
-  }
-  return [
-    { p_payment_id: v.paymentId, p_gateway_reference: v.orderId },
-    { p_payment_id: v.paymentId },
-    { p_gateway_reference: v.orderId },
-    { p_payment: v.paymentId },
-    { p_payment_id: v.paymentId, p_gateway_reference: v.orderId, p_amount: v.amount },
-  ];
+/** Kontrak live: confirm_gateway_ad_payment(p_payment_id, p_gateway_reference). */
+export function confirmArgSets(_env: Env, v: { paymentId: string; orderId: string; amount: number; reference: string | null }) {
+  return [{ p_payment_id: v.paymentId, p_gateway_reference: v.orderId }];
 }
 
 /** Cek status transaksi langsung ke Duitku (server ke server). */
@@ -143,7 +128,7 @@ export async function handleCreate(
   if (!pay || !own || own.owner_id !== req.userId) { log("create_denied", { paymentId: req.paymentId }); return J({ error: "Tagihan tidak ditemukan." }, 404); }
   if (pay.payment_method !== "gateway") return J({ error: "Tagihan ini bukan pembayaran online." }, 409);
   if (pay.status === "paid") return J({ error: "Tagihan sudah lunas.", status: "paid" }, 409);
-  if (pay.status !== "pending") return J({ error: "Tagihan tidak dapat dibayar (status: " + pay.status + ")." }, 409);
+  if (!PAYABLE.includes(pay.status)) return J({ error: "Tagihan tidak dapat dibayar (status: " + pay.status + ")." }, 409);
   if (own.status === "rejected" || own.status === "expired") return J({ error: "Kampanye sudah ditolak atau kedaluwarsa." }, 409);
   const amount = Number(pay.amount);
   if (!Number.isInteger(amount) || amount <= 0) return J({ error: "Nominal tagihan tidak valid." }, 409);
@@ -235,7 +220,7 @@ export async function handleCallback(
     log("callback_amount_mismatch", { paymentId, expected: Number(pay.amount), got: amountRaw });
     return json({ error: "amount mismatch" }, 400);
   }
-  if (pay.payment_method !== "gateway" || pay.status !== "pending") { log("callback_bad_state", { paymentId, status: pay.status, method: pay.payment_method }); return json({ error: "invalid state" }, 409); }
+  if (pay.payment_method !== "gateway" || !PAYABLE.includes(pay.status)) { log("callback_bad_state", { paymentId, status: pay.status, method: pay.payment_method }); return json({ error: "invalid state" }, 409); }
 
   if (resultCode !== "00") { log("callback_not_success", { paymentId, resultCode }); return json({ status: "ignored", resultCode }); }
 
