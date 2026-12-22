@@ -54,6 +54,7 @@
 .sf-grid{grid-template-columns:1fr}
 .bd-note{color:var(--muted);font-size:var(--fs-xs);margin-top:.8rem}
   </style>
+<link rel="stylesheet" href="assets/css/kartu-bisnis.css">
 </head>
 <body class="ngebel">
   <a href="#main" class="sr-only">Lewati ke konten</a>
@@ -190,6 +191,7 @@
     }).catch(function(e){console.warn('[NGEBEL] kontak usaha:',e&&e.message);return null;});
   }
 
+  var tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1d8cf8" d="M12 1.5l2.7 2 3.3-.1 1 3.2 2.7 1.9-1.1 3.1 1.1 3.1-2.7 1.9-1 3.2-3.3-.1-2.7 2-2.7-2-3.3.1-1-3.2-2.7-1.9 1.1-3.1-1.1-3.1 2.7-1.9 1-3.2 3.3.1z"/><path fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.2l2.8 2.8 5.6-5.8"/></svg>';
   function detailHtml(b){
     var name=text(b.business_name);
     var shown=name||'Usaha tanpa nama';
@@ -204,7 +206,7 @@
     return '<a class="text-link" href="bisnis.html">Direktori usaha</a>'+
       '<div class="bd-main">'+
       '<div class="card"><div class="card-media">'+(cover?'<img src="'+N.esc(cover)+'" alt="'+N.esc(shown)+'" width="800" height="500">':'')+'</div></div>'+
-      '<div><div style="display:flex;gap:.4rem;flex-wrap:wrap">'+(cat?'<span class="badge">'+N.esc(cat)+'</span>':'')+(b.is_verified?'<span class="badge badge-verified">Terverifikasi</span>':'')+'</div>'+
+      '<div><div class="biz-tags">'+(cat?'<span class="badge">'+N.esc(cat)+'</span>':'')+(b.is_verified===true?'<span class="badge biz-ver">'+tick+'Terverifikasi</span>':'')+'</div>'+
       '<h1 class="page-title" style="margin:.6rem 0">'+N.esc(shown)+'</h1>'+
       (desc?'<p style="color:var(--muted);white-space:pre-line">'+N.esc(desc)+'</p>':'')+
       (address?'<p><strong>Alamat</strong><br>'+N.esc(address)+'</p>':'')+
