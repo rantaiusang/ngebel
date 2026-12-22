@@ -786,6 +786,7 @@ async function readTable(key){
     r=await run(ord);
     if(r.error&&ord&&classify(r.error)==='missing-column') r=await run(null);
   }catch(e){ r={error:e}; }
+  if(key==='campaigns') state.campRead=true;
   if(r.error){
     state.errors[key]={kind:classify(r.error),message:r.error.message||String(r.error),code:r.error.code||''};
     state.data[key]=[]; state.counts[key]=null;
@@ -1380,6 +1381,19 @@ document.addEventListener('error',ev=>{
 /* =========================================================
    11. MANAJEMEN IKLAN (status lewat RPC admin_review_campaign)
 ========================================================= */
+function payCell(id){
+  if(state.errors.adpayments) return '<span class="muted small">Gagal dibaca</span>';
+  const p=NgebelAdsAdmin.latest(state.data.adpayments,id);
+  return p?`${statusBadge(p.status)}<div class="muted small">${esc(val(p,'adpayments','method')||'-')}</div>`:'<span class="muted small">Belum ada tagihan</span>';
+}
+/* 0 baris tanpa error bisa berarti kosong ATAU disembunyikan RLS: jelaskan, jangan menebak */
+async function explainEmpty(){
+  let r; try{ r=await sb.rpc('is_master_admin'); }catch(e){ r={error:e}; }
+  const el=$('campaign-empty'); if(!el) return;
+  el.textContent=r.error?'Query berhasil (0 baris), tetapi is_master_admin() gagal diperiksa: '+(r.error.message||r.error)
+    :r.data===true?'Query berhasil tetapi 0 baris. Jika kampanye ada di database, policy RLS SELECT belum mengizinkan Master Admin (jalankan supabase/sql/04_baca_iklan_master_admin.sql).'
+    :'Akun ini tidak dikenali is_master_admin(), sehingga kampanye milik mitra tidak dapat dibaca.';
+}
 function campaignRow(c){
   const b=state.data.businesses.find(x=>x.id===c.business_id);
   const pk=state.data.packages.find(x=>x.id===c.package_id), sl=state.data.slots.find(x=>x.id===c.slot_id);
@@ -1392,6 +1406,7 @@ function campaignRow(c){
   <td>${esc(nameOf(b)||'Mitra tidak ditemukan')}</td>
   <td>${esc(pk?.name||'-')}<div class="muted small">Slot: ${esc(sl?.name||'-')}</div></td>
   <td>${statusBadge(c.status)}</td>
+  <td>${payCell(c.id)}</td>
   <td>${esc(dayOnly(val(c,'campaigns','start')))} – ${esc(dayOnly(val(c,'campaigns','end')))}</td>
   <td><button class="btn btn-light btn-sm" data-action="campaign-detail" data-id="${esc(c.id)}">Detail</button> ${act}</td></tr>`;
 }
@@ -1399,15 +1414,17 @@ const CAMP_STATUS=['draft','pending_review','approved','awaiting_payment','activ
 function renderCampaigns(){
   const list=state.data.campaigns;
   const rel=failedAny('businesses','packages','slots')?`<div class="notice">Relasi mitra/paket/slot tidak lengkap karena salah satu tabel gagal dibaca (${['businesses','packages','slots'].filter(k=>state.errors[k]).map(k=>TABLES[k]).join(', ')}).</div>`:'';
+  if(!state.campRead){ $('page-campaigns').innerHTML=pageHead('Manajemen Iklan','Tinjau pengajuan kampanye.','')+'<div class="empty">Memuat kampanye…</div>'; return; }
   $('page-campaigns').innerHTML=
     pageHead('Manajemen Iklan','Tinjau pengajuan kampanye, setujui atau tolak, dan pantau periode tayang.',refreshBtn)+rel+
     (state.errors.campaigns?errBlock('campaigns'):
     panel('Semua Kampanye',`${list.length} kampanye terbaca`,
-      `<div class="toolbar"><input class="search" id="campaign-search" placeholder="Cari judul kampanye atau nama mitra...">
+      `<div class="toolbar"><input class="search" id="campaign-search" type="search" autocomplete="off" placeholder="Cari judul kampanye atau nama mitra...">
       <select class="select" id="campaign-filter">${statusOptions(list,CAMP_STATUS)}<option value="__live">Sedang tayang (active &amp; periode berlaku)</option></select></div>
-      <div id="campaign-table">${table(['Kampanye','Mitra','Paket / Slot','Status','Periode','Aksi'],list.map(campaignRow).join(''))}</div>`))+
+      ${list.length?'':'<div class="notice" id="campaign-empty">Memeriksa hak akses…</div>'}<div id="campaign-table">${table(['Kampanye','Mitra','Paket / Slot','Status','Pembayaran','Periode','Aksi'],list.map(campaignRow).join(''))}</div>`))+
     `<div class="notice">Alur: mitra mengajukan (tagihan otomatis) → pending_review → pembayaran terpenuhi → admin Setujui &amp; Aktifkan → active. Aktivasi dan periode tayang ditetapkan oleh fungsi database saat pembayaran dikonfirmasi, bukan diubah manual di sini.</div>`;
-  if(!state.errors.campaigns) bindFilter('campaign-search','campaign-table',list,campaignRow,()=>$('campaign-filter').value,x=>($('campaign-filter').value==='__live'&&campaignActive(x))?'__live':x.status);
+  if(!state.errors.campaigns) bindFilter('campaign-search','campaign-table',list.map(c=>({...c,_mitra:nameOf(state.data.businesses.find(x=>x.id===c.business_id))})),campaignRow,()=>$('campaign-filter').value,x=>($('campaign-filter').value==='__live'&&campaignActive(x))?'__live':x.status);
+  if(!state.errors.campaigns&&!list.length) explainEmpty();
 }
 function campaignDetail(id){
   const c=state.data.campaigns.find(x=>x.id===id); if(!c) return;
@@ -1981,6 +1998,7 @@ async function publicCheck(){
 function bindFilter(inputId,containerId,data,rowRenderer,getStatus=()=>'',statusOf=x=>x.status){
   const input=$(inputId); if(!input) return;
   const run=()=>{
+    if(!data.length) return; /* daftar kosong bukan "hasil pencarian" */
     const q=input.value.toLowerCase().trim(), status=(getStatus?.()||'').toLowerCase();
     const filtered=data.filter(item=>JSON.stringify(Object.values(item)).toLowerCase().includes(q)&&(!status||String(statusOf(item)||'').toLowerCase()===status));
     const c=$(containerId), tb=c.querySelector('tbody');
