@@ -243,15 +243,29 @@
     if(!D.biz.length){view.innerHTML=empty('Belum ada usaha','Pendaftaran mitra akan muncul di sini.');return;}
     view.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>Usaha</th><th>Status</th><th>Verifikasi</th><th>Tindakan</th></tr></thead><tbody>'+D.biz.map(function(b){
       var a=[];
-      if(b.status!=='published') a.push('<button class="btn btn-primary btn-sm" data-pub="'+b.id+'">Terbitkan</button>');
+      if(b.status==='pending') a.push('<button class="btn btn-primary btn-sm" data-pub="'+b.id+'">Terbitkan</button>');
+      if(b.status==='suspended') a.push('<button class="btn btn-primary btn-sm" data-st="published" data-id="'+b.id+'">Pulihkan</button>');
       if(b.status!=='suspended') a.push('<button class="btn btn-danger btn-sm" data-st="suspended" data-id="'+b.id+'">Tangguhkan</button>');
       a.push('<button class="btn btn-outline btn-sm" data-ver="'+b.id+'" data-v="'+(b.is_verified?0:1)+'">'+(b.is_verified?'Cabut verifikasi':'Verifikasi')+'</button>');
       return '<tr><td>'+N.esc(bizName(b))+'<br><small style="color:var(--muted)">'+N.esc(N.categoryLabel(b.category))+'</small></td><td>'+N.esc(b.status)+'</td><td>'+(b.is_verified?'Ya':'Belum')+'</td><td>'+a.join(' ')+'</td></tr>';
     }).join('')+'</tbody></table></div>';
     /* Penerbitan lewat RPC yang sama dengan master-admin.html (UPDATE langsung ke status ditimpa trigger server). */
     act('[data-pub]',function(b){return sb.rpc('admin_review_business',{p_business:b.getAttribute('data-pub'),p_approve:true}).then(chk);});
-    act('[data-st]',function(b){return sb.from('business_profiles').update({status:b.getAttribute('data-st')}).eq('id',b.getAttribute('data-id')).then(chk);});
-    act('[data-ver]',function(b){var v=b.getAttribute('data-v')==='1';return sb.from('business_profiles').update({is_verified:v,verified_at:v?new Date().toISOString():null}).eq('id',b.getAttribute('data-ver')).then(chk);});
+    act('[data-st]',function(b){return setBiz(b.getAttribute('data-id'),b.getAttribute('data-st'),null);});
+    act('[data-ver]',function(b){return setBiz(b.getAttribute('data-ver'),null,b.getAttribute('data-v')==='1');});
+  }
+
+  /* Status dan verifikasi usaha hanya lewat RPC (Master Admin). null = tidak diubah. Data dimuat ulang oleh act(). */
+  function setBiz(id,status,verified){
+    return sb.rpc('admin_set_business_status',{p_business:id,p_status:status,p_verified:verified}).then(function(r){
+      if(r.error)throw r.error;
+      if(r.data===false||(r.data&&r.data.success===false))throw new Error((r.data&&r.data.message)||'Usaha tidak diubah.');
+      return sb.from('business_profiles').select('status,is_verified').eq('id',id).maybeSingle();
+    }).then(function(r){
+      if(r.error)throw r.error;
+      if(!r.data||(status!==null&&r.data.status!==status)||(verified!==null&&r.data.is_verified!==verified))
+        throw new Error('RPC selesai, tetapi perubahan belum terlihat di database.');
+    });
   }
 
   /* Paket dan slot: hanya kolom yang benar-benar ada pada baris dari database yang ditampilkan. */
