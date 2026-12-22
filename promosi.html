@@ -150,7 +150,7 @@
         <p class="pm-count" id="pmCount" aria-live="polite" hidden></p>
         <div id="pmNote"></div>
         <div class="pm-grid" id="pmGrid" aria-live="polite" aria-busy="true"></div>
-        <p class="pm-foot-note">Konten berlabel Promosi adalah iklan berbayar.</p>
+        <p class="pm-foot-note">Konten berlabel Promosi adalah iklan berbayar atau usaha mitra VIP.</p>
       </div>
     </section>
   </main>
@@ -179,10 +179,16 @@
                           start_date, end_date.
    3. ad_packages       : relasi package_id -> id, untuk label VIP (nama/kode memuat kata "VIP") dan urutan prioritas
                           (opsional; gagal = tanpa label dan tanpa urutan paket).
-   Satu kartu per kampanye: usaha dengan beberapa kampanye aktif tampil beberapa kali, label VIP mengikuti
-   paket kampanye itu sendiri.
+   Satu kartu per kampanye: usaha NON-VIP dengan beberapa kampanye aktif tampil beberapa kali, label VIP
+   mengikuti paket kampanye itu sendiri.
    4. business_profiles : id,business_name,slug,category,whatsapp,image_url,is_verified,status
                           hanya status='published'
+   5. get_active_business_vip() : usaha dengan hak VIP aktif (syaratnya ditegakkan RPC). Kolom: business_id,
+                          business_name,slug,category,description,address,image_url,whatsapp
+                          (is_verified dipakai hanya bila RPC mengembalikannya).
+   Sumber 1-4 (iklan) dan 5 (VIP) diambil terpisah; salah satu gagal tidak menghilangkan yang lain.
+   Gabungan: usaha VIP tanpa kampanye = satu kartu otomatis tanpa ID kampanye (tanpa tracking);
+   usaha VIP dengan kampanye = satu kartu kampanye berbadge VIP. Kartu VIP selalu paling atas.
    Setiap kegagalan dicatat ke console dengan langkah, kode, pesan, detail, dan hint ASLI dari Supabase.
    Tambahkan ?debug=1 pada URL untuk menampilkan ringkasan error asli di halaman.
    ===================================================================== */
@@ -282,11 +288,17 @@
     return true;
   }
 
-  function fetchData(){
+  /* 62xxxxxxxxxx dari nomor apa pun; hanya digit */
+  function waDigits(raw){
+    var d = String(raw || '').replace(/\D/g, '');
+    return d.charAt(0) === '0' ? '62' + d.slice(1) : d;
+  }
+
+  /* Sumber 1: iklan reguler (kampanye berbayar) */
+  function fetchRegular(){
     var sb = N.sb();
     var warn = false;
 
-    lastErr = null;
     /* select('*'): tidak bergantung pada nama kolom tertentu (skema aktif: placement; migrasi lama: code) */
     return withTimeout(sb.from('ad_slots').select('*').eq('is_active', true)).then(function(sr){
       if (sr.error) throw stepErr('ad_slots', sr.error);
@@ -344,13 +356,14 @@
               if (!b) return;           /* usaha belum/tidak lagi terbit: jangan tampilkan */
               merged.push({
                 campaign_id: a.id,
+                business_id: a.business_id,
                 title: String(a.title || '').trim(),
                 vip: isVip(pkgById[a.package_id]),
                 prio: prioOf(pkgById[a.package_id]),
                 name: b.business_name || a.business_name || '',
                 slug: b.slug || a.business_slug || '',
                 category: b.category || a.category || '',
-                whatsapp: (function(d){ return d.charAt(0) === '0' ? '62' + d.slice(1) : d; })(String(b.whatsapp || '').replace(/\D/g, '')),
+                whatsapp: waDigits(b.whatsapp),
                 image: N.safeUrl(a.image_url) || N.safeUrl(b.image_url),
                 verified: b.is_verified === true
               });
@@ -364,6 +377,75 @@
     });
   }
 
+  /* Sumber 2: usaha VIP aktif. Satu entri per usaha, urutan RPC dipertahankan. */
+  function fetchVip(){
+    return withTimeout(N.sb().rpc('get_active_business_vip')).then(function(r){
+      if (r.error) throw stepErr('get_active_business_vip', r.error);
+      var rows = Array.isArray(r.data) ? r.data : [];
+      var list = [], byKey = {};
+      rows.forEach(function(v){
+        if (!v || !v.business_name || !v.slug) return;
+        var key = v.business_id || v.slug;
+        var item = byKey[key];
+        if (!item) {
+          item = byKey[key] = {
+            campaign_id: null,          /* bukan kampanye iklan: jangan pernah diisi ID lain */
+            business_id: v.business_id || null,
+            title: '', vip: true, name: v.business_name, slug: v.slug,
+            category: '', whatsapp: '', image: '', verified: false
+          };
+          list.push(item);
+        }
+        item.category = item.category || v.category || '';
+        item.whatsapp = item.whatsapp || waDigits(v.whatsapp);
+        item.image = item.image || N.safeUrl(String(v.image_url || '').trim());
+        item.verified = item.verified || v.is_verified === true;
+      });
+      /* respons berisi baris tetapi tanpa nama/slug: itu kesalahan bentuk data, bukan "tidak ada VIP" */
+      if (rows.length && !list.length) throw stepErr('get_active_business_vip', new Error('Respons RPC tidak memuat business_name dan slug'));
+      console.info('[Promosi] get_active_business_vip OK: ' + list.length + ' usaha.');
+      return list;
+    });
+  }
+
+  /* VIP di atas (urutan RPC). Usaha VIP yang punya kampanye memakai SATU kartu kampanye (yang teratas menurut
+     urutan iklan); judul kampanye lainnya tetap bisa dicari. Iklan non-VIP tidak diubah. */
+  function mergeSources(ads, vips){
+    var used = [];
+    var top = vips.map(function(v){
+      var own = ads.filter(function(a){
+        return used.indexOf(a) < 0 &&
+          ((v.business_id && a.business_id === v.business_id) || a.slug === v.slug);
+      });
+      if (!own.length) return v;
+      used = used.concat(own);
+      var c = Object.assign({}, own[0]);
+      c.vip = true;
+      c.verified = c.verified || v.verified;
+      c.title = own.map(function(a){ return a.title; }).filter(Boolean).join('\n');
+      return c;
+    });
+    return top.concat(ads.filter(function(a){ return used.indexOf(a) < 0; }));
+  }
+
+  function fetchData(){
+    lastErr = null;
+    var regular = new Promise(function(resolve){ resolve(fetchRegular()); });
+    var vip = new Promise(function(resolve){ resolve(fetchVip()); });
+    return Promise.allSettled([regular, vip]).then(function(res){
+      var r = res[0], v = res[1];
+      if (r.status === 'rejected' && !(r.reason && r.reason.logged)) logErr('iklan reguler', r.reason);
+      if (v.status === 'rejected' && !(v.reason && v.reason.logged)) logErr('usaha VIP', v.reason);
+      var failed = r.status === 'rejected' || v.status === 'rejected' || r.value.warn;
+      var list = mergeSources(r.status === 'fulfilled' ? r.value.ads : [], v.status === 'fulfilled' ? v.value : []);
+      /* tidak ada yang bisa ditampilkan DAN ada sumber gagal: tampilkan galat, bukan "belum ada promosi" */
+      if (!list.length && (r.status === 'rejected' || v.status === 'rejected')) {
+        var x = new Error('Promosi gagal dimuat'); x.logged = true; throw x;
+      }
+      return { ads: list, warn: failed };
+    });
+  }
+
   /* ---------- render ---------- */
   function catLabel(k){ return (N.categoryLabel && N.categoryLabel(k)) || (N.categories && N.categories[k]) || k || 'Usaha'; }
 
@@ -373,7 +455,8 @@
     var href = 'bisnis-detail.html?slug=' + encodeURIComponent(a.slug);
     var wa = (a.whatsapp.length >= 8 && a.whatsapp.length <= 15)
       ? 'https://wa.me/' + a.whatsapp + '?text=' + encodeURIComponent('Halo, saya melihat ' + a.name + ' di NGEBEL.') : '';
-    return '<article class="biz-wrap' + (wa ? ' has-wa' : '') + '" data-ad="' + esc(a.campaign_id) + '">' +
+    /* data-ad hanya untuk kartu berkampanye; tanpa atribut ini tidak ada tayangan/klik yang dikirim */
+    return '<article class="biz-wrap' + (wa ? ' has-wa' : '') + '"' + (a.campaign_id ? ' data-ad="' + esc(a.campaign_id) + '"' : '') + '>' +
       '<a class="biz" data-click="1" href="' + esc(href) + '">' +
         '<div class="biz-photo">' + (a.image ? '<img src="' + esc(a.image) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async" width="400" height="300">' : 'Belum ada foto') + '</div>' +
         '<div class="biz-body"><h3>' + esc(a.name) + '</h3><div class="biz-tags"><span class="badge badge-sponsor">Promosi</span>' +
@@ -411,7 +494,7 @@
   }
 
   function track(id, type){
-    if (TRACK_EVENTS) N.trackAd(id, type);
+    if (TRACK_EVENTS && id) N.trackAd(id, type);
   }
 
   function render(){
