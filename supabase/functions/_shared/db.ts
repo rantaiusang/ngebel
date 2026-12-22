@@ -21,7 +21,7 @@ export function serviceDb(url: string, serviceKey: string): Db {
     },
     async setGatewayReference(paymentId, ref) {
       const { data, error } = await sb.from("ad_payments").update({ gateway_reference: ref })
-        .eq("id", paymentId).eq("status", "pending").select("id");
+        .eq("id", paymentId).in("status", ["pending", "awaiting_payment"]).select("id");
       return !error && !!data && data.length > 0;
     },
     async confirm(argSets) {
