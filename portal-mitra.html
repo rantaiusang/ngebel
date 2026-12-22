@@ -1787,40 +1787,16 @@
       var form = $('campaignForm');
       var photo = mountUploader({ mount: $('campaignPhotoMount'), hint: 'Foto iklan wajib. JPG, PNG, atau WebP; dikompres otomatis.' });
 
-      var lastSlot = $('campaignSlot').value;   /* pilihan sebelum VIP, dikembalikan saat ganti paket */
-
-      function updateSummary() {
-        var p = data.pkgMap[$('campaignPackage').value];
-        var loc = locations.filter(function (l) { return l.id === $('campaignSlot').value; })[0];
-        $('sumName').textContent = p ? p.name : '-';
-        $('sumPop').hidden = !isPopular(p);
-        $('sumPrice').textContent = p ? money(p.price) : '-';
-        $('sumDays').textContent = p ? Number(p.duration_days) + ' hari' : '-';
-        $('sumSlot').textContent = loc ? loc.label : 'Belum dipilih';
-        $('sumTitle').textContent = val('campaignTitle') || 'Belum diisi';
-        var img = $('campaignPhotoMount').querySelector('[data-up="img"]');
-        var src = img && !img.closest('[hidden]') ? img.getAttribute('src') : '';
-        if (src) $('sumPhoto').src = src; else $('sumPhoto').removeAttribute('src');
-        $('sumPhoto').hidden = !src;
-        $('sumNoPhoto').hidden = !!src;
-      }
-
       function applyPackage() {
         var select = $('campaignSlot');
         var vip = isVip(data.pkgMap[$('campaignPackage').value]);
-        if (vip) {
-          if (!select.disabled) lastSlot = select.value;
-          var home = locations.filter(function (l) { return l.code === VIP_SLOT; })[0];
-          select.value = home ? home.id : '';
-        } else if (select.disabled) {
-          select.value = lastSlot;
-        }
-        select.disabled = vip;
+        var want = locations.filter(function (l) { return l.code === (vip ? VIP_SLOT : 'directory_top'); })[0];
+        Array.prototype.forEach.call(select.options, function (o) { o.hidden = o.disabled = !want || o.value !== String(want.id); });
+        select.value = want ? want.id : '';
+        select.disabled = true;
         var loc = locations.filter(function (l) { return l.id === select.value; })[0];
-        $('slotInfo').textContent = vip
-          ? (loc ? 'Paket VIP mendapat penempatan unggulan di halaman depan, jadi lokasi dikunci.'
-                 : 'Lokasi halaman depan untuk VIP sedang tidak aktif. Pilih paket lain atau hubungi admin.')
-          : (loc ? loc.help : 'Pilih lokasi tayang.');
+        $('slotInfo').textContent = !loc ? 'Lokasi untuk paket ini sedang tidak aktif. Hubungi admin.'
+          : (vip ? 'Paket VIP otomatis tampil di halaman depan.' : 'Paket ini tampil sebagai sponsor di Direktori Usaha.');
         updateSummary();
       }
 
