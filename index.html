@@ -687,7 +687,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   function biz(el,cats){
     var e='<div class="biz-empty">Belum ada usaha yang ditampilkan. <a href="portal-mitra.html">Daftarkan usaha Anda</a> untuk tampil di sini.</div>';
     try{
-      NGEBEL.sb().from('business_profiles').select('business_name,slug,category,image_url,address,is_verified').eq('status','published').in('category',cats).order('is_verified',{ascending:false}).order('created_at',{ascending:false}).limit(4)
+      NGEBEL.sb().from('business_profiles').select('business_name,slug,category,image_url,is_verified').eq('status','published').in('category',cats).order('is_verified',{ascending:false}).order('created_at',{ascending:false}).limit(4)
       .then(function(r){el.innerHTML=(!r.error&&r.data&&r.data.length)?r.data.map(bizCard).join(''):e},function(){el.innerHTML=e});
     }catch(x){el.innerHTML=e}
   }
