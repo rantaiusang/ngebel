@@ -50,6 +50,13 @@
 @media(max-width:560px){.foot .fg{grid-template-columns:1fr}}
 </style>
   <link rel="stylesheet" href="assets/css/kartu-bisnis.css?v=20261222c">
+  <style id="bisnis-rapi">
+/* Rapikan kartu: nama 2 baris sama tinggi, Terverifikasi sejajar di bawah kartu */
+#list .biz,#dirSponsorList .biz{position:relative}
+#list .biz h3,#dirSponsorList .biz h3{min-height:2.6em}
+#list .biz-body,#dirSponsorList .biz-body{padding-bottom:46px}
+#list .biz-ver,#dirSponsorList .biz-ver{position:absolute;left:8px;bottom:12px;height:24px;box-sizing:border-box;white-space:nowrap}
+  </style>
 </head>
 <body class="ngebel">
   <a href="#main" class="sr-only">Lewati ke konten</a>
@@ -140,7 +147,7 @@
   var tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1d8cf8" d="M12 1.5l2.7 2 3.3-.1 1 3.2 2.7 1.9-1.1 3.1 1.1 3.1-2.7 1.9-1 3.2-3.3-.1-2.7 2-2.7-2-3.3.1-1-3.2-2.7-1.9 1.1-3.1-1.1-3.1 2.7-1.9 1-3.2 3.3.1z"/><path fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.2l2.8 2.8 5.6-5.8"/></svg>';
   function card(b){
     var img=N.safeUrl(b.image_url), label=N.categoryLabel(b.category), ok=b.is_verified===true;
-    return '<a class="biz" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'">'+
+    return '<a class="biz" data-biz="'+N.esc(b.id)+'" href="bisnis-detail.html?slug='+encodeURIComponent(b.slug)+'">'+
       '<div class="biz-photo">'+(img?'<img src="'+N.esc(img)+'" alt="'+N.esc(b.business_name)+'" loading="lazy" width="400" height="300">':'Belum ada foto')+'</div>'+
       '<div class="biz-body"><h3>'+N.esc(b.business_name)+'</h3><div class="biz-tags">'+
       (sponsorIds[b.id]?'<span class="badge badge-sponsor">Promosi</span>':'')+(label?'<span class="badge">'+N.esc(label)+'</span>':'')+
@@ -161,6 +168,7 @@
       if(r.error){ list.innerHTML='<div class="state state-error" style="grid-column:1/-1"><strong>Direktori belum dapat dimuat</strong>Periksa koneksi lalu muat ulang halaman.</div>'; return; }
       if(!r.data.length){ list.innerHTML='<div class="state" style="grid-column:1/-1"><strong>Belum ada usaha yang cocok</strong>Ubah kata kunci atau kategori. Pemilik usaha dapat <a class="text-link" href="portal-mitra.html">mendaftarkan usahanya</a>.</div>'; return; }
       list.innerHTML=r.data.map(card).join('');
+      markVip();
     });
   }
   /* Kartu blok Promosi memakai desain yang sama; pelacakan tayang/klik tetap dari mountAds */
@@ -185,11 +193,26 @@
       });
     });
   }
+  /* Label VIP: hanya usaha dengan VIP aktif menurut RPC get_active_business_vip (sama dengan promosi.html) */
+  var vipIds={};
+  function markVip(){
+    document.querySelectorAll('#list .biz[data-biz],#dirSponsorList .biz[data-biz]').forEach(function(el){
+      var tags=el.querySelector('.biz-tags');
+      if(!tags||!vipIds[el.getAttribute('data-biz')]||tags.querySelector('.badge-vip')) return;
+      var after=tags.querySelector('.badge-sponsor'), html='<span class="badge badge-vip">VIP</span>';
+      if(after) after.insertAdjacentHTML('afterend',html); else tags.insertAdjacentHTML('afterbegin',html);
+    });
+  }
+  N.sb().rpc('get_active_business_vip').then(function(r){
+    if(r.error){ console.warn('[NGEBEL] label VIP tidak dapat dimuat:',r.error.message); return; }
+    (r.data||[]).forEach(function(v){ if(v.business_id) vipIds[v.business_id]=1; });
+    markVip();
+  },function(e){console.warn('[NGEBEL] label VIP tidak dapat dimuat:',e&&e.message);});
   /* Foto gagal dimuat: tampilkan placeholder */
   document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.closest('.biz-photo'))i.replaceWith('Belum ada foto');},true);
   var adsCall=N.fetchAds('directory_top',null,4).then(function(ads){
     ads.forEach(function(a){sponsorIds[a.business_id]=1;});
-    N.mountAds(document.getElementById('dirSponsorList'),'directory_top',{limit:4,hideTarget:document.getElementById('dirSponsor')}).then(markVerified);
+    N.mountAds(document.getElementById('dirSponsorList'),'directory_top',{limit:4,hideTarget:document.getElementById('dirSponsor')}).then(markVerified).then(markVip);
   }).catch(function(e){console.warn('[NGEBEL] sponsor direktori tidak dapat dimuat:',e&&e.message);});
   /* Sponsor hanya pelengkap: daftar usaha menunggu paling lama 2,5 detik, lalu tetap dimuat */
   var adsReady=Promise.race([adsCall,new Promise(function(done){setTimeout(done,2500);})]);
