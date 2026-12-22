@@ -52,10 +52,10 @@
   <link rel="stylesheet" href="assets/css/kartu-bisnis.css?v=20261222c">
   <style id="bisnis-rapi">
 /* Rapikan kartu: nama 2 baris sama tinggi, Terverifikasi sejajar di bawah kartu */
-#list .biz,#dirSponsorList .biz{position:relative}
-#list .biz h3,#dirSponsorList .biz h3{min-height:2.6em}
-#list .biz-body,#dirSponsorList .biz-body{padding-bottom:46px}
-#list .biz-ver,#dirSponsorList .biz-ver{position:absolute;left:8px;bottom:12px;height:24px;box-sizing:border-box;white-space:nowrap}
+#list .biz{position:relative}
+#list .biz h3{min-height:2.6em}
+#list .biz-body{padding-bottom:46px}
+#list .biz-ver{position:absolute;left:8px;bottom:12px;height:24px;box-sizing:border-box;white-space:nowrap}
   </style>
 </head>
 <body class="ngebel">
@@ -98,10 +98,6 @@
       <p class="section-desc">Penginapan, kuliner, oleh-oleh, dan jasa wisata di kawasan Telaga Ngebel.</p>
     </div></section>
     <section class="section" style="padding-top:var(--sp-5)"><div class="container">
-      <div id="dirSponsor" hidden>
-        <div class="section-heading"><h2 style="font-size:var(--fs-lg);margin:0">Promosi</h2></div>
-        <div class="sponsor-grid" id="dirSponsorList" style="margin-bottom:var(--sp-5)"></div>
-      </div>
       <form id="filters" class="card" style="padding:1rem;display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:1.5rem" role="search">
         <div class="field" style="margin:0"><label for="q">Cari usaha</label><input id="q" type="search" placeholder="Nama atau deskripsi"></div>
         <div class="field" style="margin:0"><label for="cat">Kategori</label><select id="cat"><option value="">Semua kategori</option></select><span id="catNote" class="hint" role="status" hidden></span></div>
@@ -171,32 +167,10 @@
       markVip();
     });
   }
-  /* Kartu blok Promosi memakai desain yang sama; pelacakan tayang/klik tetap dari mountAds */
-  N.adCard=function(a){
-    var target=N.safeUrl(a.target_url), img=N.safeUrl(a.image_url), label=N.categoryLabel(a.category);
-    var href=target||(a.business_slug?'bisnis-detail.html?slug='+encodeURIComponent(a.business_slug):'bisnis.html');
-    var name=a.business_name||a.title||'Promosi NGEBEL';
-    return '<a class="biz" data-ad="'+N.esc(a.id||a.campaign_id)+'" data-biz="'+N.esc(a.business_id||'')+'" href="'+N.esc(href)+'"'+(target?' target="_blank" rel="noopener sponsored"':'')+'>'+
-      '<div class="biz-photo">'+(img?'<img src="'+N.esc(img)+'" alt="'+N.esc(name)+'" loading="lazy" width="400" height="300">':'Belum ada foto')+'</div>'+
-      '<div class="biz-body"><h3>'+N.esc(name)+'</h3><div class="biz-tags"><span class="badge badge-sponsor">Promosi</span>'+(label?'<span class="badge">'+N.esc(label)+'</span>':'')+'</div></div></a>';
-  };
-  /* Centang blok Promosi hanya dari business_profiles.is_verified */
-  function markVerified(ads){
-    var ids=(ads||[]).map(function(a){return a.business_id;}).filter(Boolean);
-    if(!ids.length) return;
-    N.sb().from('business_profiles').select('id,is_verified').in('id',ids).eq('status','published').then(function(r){
-      (r.data||[]).forEach(function(x){
-        if(x.is_verified!==true) return;
-        document.querySelectorAll('#dirSponsorList [data-biz="'+x.id+'"] .biz-tags').forEach(function(el){
-          if(!el.querySelector('.biz-ver')) el.insertAdjacentHTML('beforeend','<span class="badge biz-ver">'+tick+'Terverifikasi</span>');
-        });
-      });
-    });
-  }
   /* Label VIP: hanya usaha dengan VIP aktif menurut RPC get_active_business_vip (sama dengan promosi.html) */
   var vipIds={};
   function markVip(){
-    document.querySelectorAll('#list .biz[data-biz],#dirSponsorList .biz[data-biz]').forEach(function(el){
+    document.querySelectorAll('#list .biz[data-biz]').forEach(function(el){
       var tags=el.querySelector('.biz-tags');
       if(!tags||!vipIds[el.getAttribute('data-biz')]||tags.querySelector('.badge-vip')) return;
       var after=tags.querySelector('.badge-sponsor'), html='<span class="badge badge-vip">VIP</span>';
@@ -212,9 +186,8 @@
   document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.closest('.biz-photo'))i.replaceWith('Belum ada foto');},true);
   var adsCall=N.fetchAds('directory_top',null,4).then(function(ads){
     ads.forEach(function(a){sponsorIds[a.business_id]=1;});
-    N.mountAds(document.getElementById('dirSponsorList'),'directory_top',{limit:4,hideTarget:document.getElementById('dirSponsor')}).then(markVerified).then(markVip);
-  }).catch(function(e){console.warn('[NGEBEL] sponsor direktori tidak dapat dimuat:',e&&e.message);});
-  /* Sponsor hanya pelengkap: daftar usaha menunggu paling lama 2,5 detik, lalu tetap dimuat */
+  }).catch(function(e){console.warn('[NGEBEL] label Promosi tidak dapat dimuat:',e&&e.message);});
+  /* Label Promosi hanya pelengkap: daftar usaha menunggu paling lama 2,5 detik, lalu tetap dimuat */
   var adsReady=Promise.race([adsCall,new Promise(function(done){setTimeout(done,2500);})]);
   Promise.all([N.loadCategories().then(fillCategories),adsReady]).then(load,load);
   q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(load,300);});
