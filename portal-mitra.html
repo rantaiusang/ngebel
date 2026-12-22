@@ -503,6 +503,7 @@
     var adMode = null;    /* null = daftar | 'new' | { edit: id kampanye } */
     var statsDays = 30;   /* 7, 30, 90, atau 0 = semua waktu */
     var warnings = [];
+    var submittingAd = false;   /* satu pengajuan iklan berjalan pada satu waktu, walau form digambar ulang */
     var accountProfile = null;
     var presetPackage = null;   /* ?paket= dari pasang-iklan.html */
     var act = {};         /* penangan tombol berbasis data-act */
@@ -1760,11 +1761,50 @@
       var form = $('campaignForm');
       var photo = mountUploader({ mount: $('campaignPhotoMount'), hint: 'Foto iklan wajib. JPG, PNG, atau WebP; dikompres otomatis.' });
 
+      /* Pastikan sesi, kepemilikan usaha, paket, dan slot masih sah sesaat sebelum dikirim.
+         Penegakan akhir tetap di database (RPC submit_ad_campaign). */
+      function verifySubmission(payload, uid) {
+        return sb.auth.getSession().then(function (r) {
+          var session = r && r.data && r.data.session;
+          if (!session || !session.user || session.user.id !== uid) throw new Error('Sesi berakhir. Silakan masuk kembali.');
+          return Promise.all([
+            sb.from('business_profiles').select('id').eq('id', payload.p_business_id).eq('owner_id', uid).eq('status', 'published').maybeSingle(),
+            sb.from('ad_packages').select('id').eq('id', payload.p_package_id).eq('is_active', true).maybeSingle(),
+            sb.from('ad_slots').select('id').eq('id', payload.p_slot_id).eq('is_active', true).maybeSingle()
+          ]);
+        }).then(function (checks) {
+          var labels = ['Usaha tidak ditemukan, belum terbit, atau bukan milik akun ini.',
+                        'Paket iklan sudah tidak aktif. Muat ulang lalu pilih paket lain.',
+                        'Lokasi tayang sudah tidak aktif. Muat ulang lalu pilih lokasi lain.'];
+          checks.forEach(function (c, i) {
+            if (c.error) throw c.error;
+            if (!c.data) throw new Error(labels[i]);
+          });
+        });
+      }
+
+      /* Pesan database lengkap dengan kode, detail, dan petunjuk agar bisa ditindaklanjuti */
+      function submitError(error) {
+        var parts = [(error && error.message) || 'Pengajuan gagal.'];
+        if (error && error.details) parts.push(error.details);
+        if (error && error.hint) parts.push(error.hint);
+        if (error && error.code) parts.push('(kode ' + error.code + ')');
+        var out = new Error(parts.join(' '));
+        if (error && error.code) out.code = error.code;
+        return out;
+      }
+
       form.onsubmit = function (event) {
         event.preventDefault();
 
         var submit = form.querySelector('[type="submit"]');
+        if (submittingAd) { toast('Pengajuan sebelumnya masih diproses. Tunggu sebentar.', false); return; }
         if (submit.disabled) return;
+
+        if (!user) { sessionEnded(); return; }
+        if (!val('campaignBusiness')) { toast('Pilih usaha.', false); return; }
+        if (!val('campaignPackage')) { toast('Pilih paket iklan.', false); return; }
+        if (!val('campaignSlot')) { toast('Pilih lokasi tayang.', false); return; }
 
         var title = val('campaignTitle');
         if (!title || title.length < 3) { toast('Judul iklan minimal 3 karakter.', false); $('campaignTitle').focus(); return; }
@@ -1780,45 +1820,76 @@
         if (!photo.hasNewFile()) { toast('Foto iklan wajib diunggah.', false); return; }
 
         var methodEl = form.querySelector('input[name="campaignPay"]:checked');
-        var method = methodEl ? methodEl.value : 'manual';
+        var method = methodEl ? methodEl.value : '';
+        if (method !== 'manual' && method !== 'gateway') { toast('Pilih metode pembayaran.', false); return; }
+
+        /* Semua isian dibaca SEKARANG: form boleh hilang (pindah tab) selama proses berjalan */
+        var uid = user.id;
+        var payload = {
+          p_business_id: val('campaignBusiness'),
+          p_package_id: val('campaignPackage'),
+          p_slot_id: val('campaignSlot'),
+          p_title: title,
+          p_description: val('campaignDescription'),
+          p_image_url: null,
+          p_target_url: targetUrl,
+          p_payment_method: method
+        };
         var submitted = null;
+        var rpcSent = false;
+        var accepted = false;
         var paysBefore = data.pay.map(function (p) { return p.id; });
 
+        submittingAd = true;
         setBusy(submit, true, 'Mengirim...');
+        /* pindah tab tidak boleh membatalkan unggahan yang sedang dipakai pengajuan */
+        activeUploaders = activeUploaders.filter(function (u) { return u !== photo; });
 
-        photo.upload(sb, 'business-media', 'iklan', user.id)
+        verifySubmission(payload, uid)
+          .then(function () { return photo.upload(sb, 'business-media', 'iklan', uid); })
           .then(function (up) {
             if (!up) throw new Error('Foto iklan wajib diunggah.');
+            payload.p_image_url = up.url;
+            rpcSent = true;
 
             /* Pembuatan kampanye + tagihan HANYA lewat RPC; status dan tanggal ditentukan database. */
-            return sb.rpc('submit_ad_campaign', {
-              p_business_id: $('campaignBusiness').value,
-              p_package_id: $('campaignPackage').value,
-              p_slot_id: $('campaignSlot').value,
-              p_title: title,
-              p_description: val('campaignDescription'),
-              p_image_url: up.url,
-              p_target_url: targetUrl,
-              p_payment_method: method
-            }).then(function (res) { if (res.error) throw res.error; submitted = parseSubmit(res.data); });
+            return sb.rpc('submit_ad_campaign', payload).then(function (res) {
+              if (res.error) throw res.error;
+              accepted = true;
+              submitted = parseSubmit(res.data);
+            });
           })
           .catch(function (error) {
-            return photo.discardUploaded(sb, 'business-media').then(function () { throw error; });
+            /* Tanpa kode dari database setelah RPC terkirim: bisa saja sudah tersimpan, jadi foto tidak dihapus */
+            if (rpcSent && !(error && error.code)) {
+              throw new Error('Jawaban server tidak diterima, status pengajuan belum pasti. Muat ulang dan periksa menu Iklan sebelum mengirim lagi. (' +
+                ((error && error.message) || 'tanpa keterangan') + ')');
+            }
+            return photo.discardUploaded(sb, 'business-media').then(function () { throw submitError(error); });
           })
-          .then(function () { warnings = []; return loadData(); })
           .then(function () {
             adMode = null;
-            var pay = findPayment(submitted, paysBefore);
-            go('bayar');
-            if (method === 'gateway' && pay) {
-              toast('Iklan diajukan. Mengarahkan ke pembayaran Duitku...', true);
-              return startGateway(pay.id, null);
-            }
-            if (method === 'gateway') toast('Iklan diajukan, tetapi tagihan belum ditemukan. Muat ulang lalu tekan Bayar.', false);
-            else toast('Iklan diajukan. Pembayaran manual: hubungi admin NGEBEL, lalu tunggu verifikasi dan aktivasi.', true);
+            warnings = [];
+            /* RPC sudah sukses: kegagalan memuat ulang bukan kegagalan pengajuan */
+            return loadData()
+              .catch(function (e) { warnings.push((e && e.message) || 'gagal dimuat'); })
+              .then(function () {
+                var pay = findPayment(submitted, paysBefore);
+                go('bayar');
+                toast('Iklan terkirim dan menunggu pemeriksaan admin. Pembayaran masih menunggu proses.' +
+                  (method === 'manual' ? ' Hubungi admin NGEBEL untuk pembayaran.' : ''), true);
+                if (warnings.length) toast('Sebagian data belum dapat dimuat: ' + warnings.join(' | '), false);
+                if (!pay) { toast('Tagihan belum terlihat. Jangan ajukan ulang; tekan Muat ulang atau hubungi admin.', false); return; }
+                if (method === 'gateway') return startGateway(pay.id, null);
+              });
           })
           .catch(showError)
-          .then(function () { setBusy(submit, false); });
+          .then(function () {
+            submittingAd = false;
+            setBusy(submit, false);
+            if (accepted || !document.contains(form)) photo.destroy();
+            else activeUploaders.push(photo);
+          });
       };
     }
 
