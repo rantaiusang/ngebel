@@ -106,7 +106,7 @@
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261222a"></script>
+  <script src="assets/js/ngebel.js?v=20261222b"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
 (function(){
@@ -213,6 +213,23 @@
     var s=document.createElement('script'); s.type='application/ld+json'; s.textContent=JSON.stringify(ld); document.head.appendChild(s);
   }
 
+  /* Tayangan dihitung hanya bila minimal separuh kartu terlihat, sekali per kampanye per kunjungan.
+     Tanpa IntersectionObserver tayangan tidak dicatat (tidak menebak). */
+  var seenAds={};
+  function watchImpressions(host){
+    if(!('IntersectionObserver' in window)) return;
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        /* callback pertama bisa datang saat kartu baru terlihat sedikit: rasio tetap diperiksa */
+        if(!en.isIntersecting||en.intersectionRatio<0.5) return;
+        io.unobserve(en.target);
+        var id=en.target.getAttribute('data-ad');
+        if(id&&!seenAds[id]&&N.trackAd){seenAds[id]=1;N.trackAd(id,'impression');}
+      });
+    },{threshold:0.5});
+    host.querySelectorAll('[data-ad]').forEach(function(el){io.observe(el);});
+  }
+
   /* Iklan milik usaha ini: kumpulkan hasil get_active_ads dari setiap slot aktif, lalu saring menurut usaha. */
   function loadCatalog(b){
     return N.sb().from('ad_slots').select('*').eq('is_active',true).then(function(sr){
@@ -232,8 +249,8 @@
       if(!host)return;
       ads=ads.slice(0,12);
       host.innerHTML=catalogHtml(ads);
-      /* Tayangan dan klik dicatat lewat track_ad_event (sekali per iklan per kunjungan) */
-      ads.forEach(function(a){N.trackAd&&N.trackAd(a.campaign_id||a.id,'impression');});
+      /* Tayangan (saat terlihat) dan klik dicatat lewat track_ad_event */
+      watchImpressions(host);
       host.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-ad]');if(el&&N.trackAd)N.trackAd(el.getAttribute('data-ad'),'click');});
     });
   }
