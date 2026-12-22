@@ -165,7 +165,7 @@
 
   function rCamp(){
     if(!D.camp.length){view.innerHTML=empty('Belum ada kampanye','Kampanye dari mitra akan muncul di sini.');return;}
-    var note=(isMaster===false)?'<div class="notice err" role="note">Akun ini bukan Master Admin. Tombol ACC &amp; AKTIFKAN akan ditolak oleh database bila RPC mensyaratkan Master Admin.</div>':'';
+    var note=(isMaster===false)?'<div class="notice err" role="note">Akun ini bukan Master Admin. Tombol ACC &amp; AKTIFKAN akan ditolak oleh database bila RPC mensyaratkan Master Admin. Penggantian slot hanya untuk Master Admin.</div>':'';
     view.innerHTML=note+'<div class="table-wrap"><table class="tbl"><thead><tr><th>Materi iklan</th><th>Usaha / paket</th><th>Pembayaran</th><th>Status / tanggal</th><th>Tindakan</th></tr></thead><tbody>'+D.camp.map(function(c){
       var p=payOf(c), pk=c.ad_packages||{};
       var price=p?p.amount:pk.price;
@@ -175,14 +175,15 @@
         var reason=NgebelAdsAdmin.blockReason(p);
         a='<button class="btn btn-primary btn-sm" data-ok="'+c.id+'"'+(reason?' disabled title="'+N.esc(reason)+'"':'')+'>ACC &amp; AKTIFKAN</button> <button class="btn btn-danger btn-sm" data-no="'+c.id+'">Tolak</button>'+(reason?'<div style="margin-top:.4rem"><small style="color:var(--muted)">'+N.esc(reason)+'</small></div>':'');
       }
-      var slots=D.sl.map(function(s){return '<option value="'+s.id+'"'+(s.id===c.slot_id?' selected':'')+'>'+N.esc(s.name)+'</option>';}).join('');
+      var known=D.sl.some(function(s){return s.id===c.slot_id;});
+      var slots=(known?'':'<option value="" selected disabled>Pilih slot</option>')+D.sl.map(function(s){return '<option value="'+s.id+'"'+(s.id===c.slot_id?' selected':'')+(s.is_active===false?' disabled':'')+'>'+N.esc(s.name)+(s.is_active===false?' (nonaktif)':'')+'</option>';}).join('');
       return '<tr><td style="min-width:220px"><img src="'+N.esc(N.safeUrl(c.image_url))+'" alt="" width="72" height="54" style="object-fit:cover;border-radius:8px;float:left;margin-right:.6rem" loading="lazy"><strong>'+N.esc(c.title)+'</strong>'+
           (c.description?'<br><small style="color:var(--muted)">'+N.esc(c.description)+'</small>':'')+
           (target?'<br><a class="text-link" target="_blank" rel="noopener noreferrer" href="'+N.esc(target)+'">Tautan tujuan</a>':'')+'</td>'+
         '<td>'+N.esc(bizName(c.business_profiles))+'<br><small style="color:var(--muted)">'+N.esc(pk.name||'-')+' &middot; '+N.esc(c.ad_slots&&c.ad_slots.name||'-')+'</small></td>'+
         '<td>'+(p?'<b>'+N.rupiah(price)+'</b><br>'+N.esc(methodLabel(p.payment_method))+'<br><span class="badge '+(p.status==='paid'?'badge-ok':'badge-warn')+'">'+N.esc(p.status)+'</span>':'<b>'+N.rupiah(price)+'</b><br><small style="color:var(--muted)">belum ada tagihan</small>')+'</td>'+
         '<td><span class="badge">'+N.esc(c.status)+'</span><br><small style="color:var(--muted)">Diajukan '+fd(c.created_at)+'<br>Tayang '+fd(c.start_date)+' - '+fd(c.end_date)+'</small></td>'+
-        '<td>'+a+'<div style="margin-top:.4rem"><select data-slot="'+c.id+'" aria-label="Slot" style="min-height:36px;background:var(--bg-soft);color:var(--white);border:1px solid var(--border);border-radius:8px">'+slots+'</select></div></td></tr>';
+        '<td>'+a+'<div style="margin-top:.4rem"><select data-slot="'+c.id+'" aria-label="Slot"'+(isMaster===false?' disabled title="Hanya Master Admin"':'')+' style="min-height:36px;background:var(--bg-soft);color:var(--white);border:1px solid var(--border);border-radius:8px">'+slots+'</select></div></td></tr>';
     }).join('')+'</tbody></table></div>';
 
     /* Aktivasi dan penolakan hanya lewat RPC; status tidak pernah diubah dengan UPDATE dari browser. */
@@ -199,7 +200,24 @@
       if(!confirm('Tolak kampanye ini?'))return cancelled();
       return NgebelAdsAdmin.reject(sb,b.getAttribute('data-no'));
     });
-    view.querySelectorAll('[data-slot]').forEach(function(s){s.onchange=function(){sb.from('ad_campaigns').update({slot_id:s.value}).eq('id',s.getAttribute('data-slot')).then(chk).then(function(){msg('Slot diperbarui.',true);}).catch(bad);};});
+    /* Slot diganti hanya lewat RPC SECURITY DEFINER (supabase/sql/05_admin_ganti_slot_kampanye.sql). */
+    view.querySelectorAll('[data-slot]').forEach(function(s){
+      var prev=s.value;
+      s.onchange=function(){
+        var next=s.value;
+        s.disabled=true;
+        sb.rpc('admin_change_ad_campaign_slot',{p_campaign_id:s.getAttribute('data-slot'),p_slot_id:next}).then(function(r){
+          if(r.error)throw r.error;
+          if(r.data!==true)throw new Error('Slot tidak diubah.');
+          /* Muat ulang dulu: pesan sukses tidak terhapus render dan nama slot di tabel ikut diperbarui. */
+          return reload().then(function(){msg('Slot diperbarui.',true);});
+        }).catch(function(e){
+          s.value=prev;s.disabled=false;
+          if(e&&e.code==='PGRST202')e=new Error('RPC ganti slot belum terpasang. Jalankan supabase/sql/05_admin_ganti_slot_kampanye.sql di Supabase.');
+          bad(e);
+        });
+      };
+    });
   }
 
   /* Pembayaran: hanya tampilan. Pembayaran manual disahkan oleh ACC & AKTIFKAN; gateway oleh callback Duitku. */
