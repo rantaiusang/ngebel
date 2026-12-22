@@ -92,7 +92,7 @@
 .pm-note{margin:0 0 1rem;padding:.7rem 1rem;border:1px solid rgba(251,191,36,.4);border-radius:14px;color:#fbbf24;font-size:.88rem}
 .pm-foot-note{margin:1.6rem 0 0;color:var(--mu);font-size:.8rem;text-align:center}
   </style>
-  <link rel="stylesheet" href="assets/css/kartu-bisnis.css?v=20261222">
+  <link rel="stylesheet" href="assets/css/kartu-bisnis.css?v=20261222c">
 </head>
 <body class="ngebel">
   <a href="#main" class="sr-only">Lewati ke konten</a>
@@ -376,12 +376,11 @@
     return '<article class="biz-wrap' + (wa ? ' has-wa' : '') + '" data-ad="' + esc(a.campaign_id) + '">' +
       '<a class="biz" data-click="1" href="' + esc(href) + '">' +
         '<div class="biz-photo">' + (a.image ? '<img src="' + esc(a.image) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async" width="400" height="300">' : 'Belum ada foto') + '</div>' +
-        '<div class="biz-body"><div class="biz-tags"><span class="badge badge-sponsor">Promosi</span>' +
+        '<div class="biz-body"><h3>' + esc(a.name) + '</h3><div class="biz-tags"><span class="badge badge-sponsor">Promosi</span>' +
           (a.vip ? '<span class="badge badge-vip">VIP</span>' : '') +
-          '<span class="badge">' + esc(catLabel(a.category)) + '</span></div>' +
-          '<h3>' + esc(a.name) + '</h3>' +
-          (a.verified ? '<span class="biz-ver">Terverifikasi ' + tick + '</span>' : '') +
-        '</div></a>' +
+          '<span class="badge">' + esc(catLabel(a.category)) + '</span>' +
+          (a.verified ? '<span class="badge biz-ver">' + tick + 'Terverifikasi</span>' : '') +
+        '</div></div></a>' +
       (wa ? '<a class="biz-wa" data-click="1" href="' + esc(wa) + '" target="_blank" rel="noopener" aria-label="Chat WhatsApp ' + esc(a.name) + '">' + ICON_WA + '</a>' : '') +
     '</article>';
   }
