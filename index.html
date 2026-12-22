@@ -417,9 +417,9 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .btn-o{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.1)}
 .tag,.ev-d{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(7,26,34,.88)}
 .hero>img{will-change:transform;backface-visibility:hidden}
-.nb-panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(16,44,54,.99);will-change:transform,opacity;
-  transition:opacity .14s ease-in,transform .16s ease-in,visibility 0s linear .16s}
-.nb-panel.open{transition:opacity .16s ease-out,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s}
+.nb-panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(16,44,54,.99);will-change:transform,opacity;transform:translateY(-6px) scale(.96);
+  transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.nb-panel.open{transform:none;transition:opacity .2s ease,transform .2s ease,visibility 0s}
 .nb-btn,.wxh,.wxn-main,.wxn-x,.site-menu-toggle,.nb-x,.nb-item,.nb-toast{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 /* ===== Perf 2: animasi yang memicu repaint terus-menerus diganti animasi ringan (opacity) =====
    - Ken Burns pada gambar hero besar dimatikan di HP (decode+skala gambar tiap frame saat scroll)
@@ -442,13 +442,24 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .pf-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .pf-dot{position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-radius:50%;background:#35e08a;border:2px solid #0b242d;box-sizing:content-box}
 .pf-dot[hidden],.pf-nm[hidden],.pf-menu[hidden],.pf-menu [hidden]{display:none}
-.pf-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:1001;width:340px;max-height:calc(100vh - 100px);overflow-y:auto;background:var(--sf);border:1px solid var(--bd);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:.5rem}
+.pf-menu.open{opacity:1;transform:none}
+.pf-menu{opacity:0;transform:translateY(-6px) scale(.97);transform-origin:calc(100% - 22px) 0;transition:opacity .2s ease,transform .2s ease;position:absolute;top:calc(100% + 10px);right:0;z-index:1001;width:340px;max-height:calc(100vh - 100px);overflow-y:auto;background:var(--sf);border:1px solid var(--bd);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:.5rem}
 .pf-hd{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem .35rem .6rem .5rem}
 .pf-ttl{margin:0;font:800 .8rem var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--pr)}
 .pf-x{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--mu);font-size:1rem;cursor:pointer}
 .pf-x:hover{background:rgba(255,255,255,.08);color:var(--tx)}
 .pf-x:focus-visible,.pf-in:focus-visible,.pf-save:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
 #pfForm{display:grid;gap:.35rem;padding:0 .5rem .5rem}
+#pfForm[hidden]{display:none}
+.pf-sum{display:grid;gap:.1rem;padding:.1rem .75rem .6rem;min-width:0}
+.pf-sum strong{font:700 1rem var(--fd);overflow-wrap:anywhere}
+.pf-sum span{color:var(--mu);font-size:.86rem;overflow-wrap:anywhere}
+.pf-set{justify-content:space-between;border-top:1px solid var(--bd);border-radius:0}
+.pf-set::after{content:'\203A';color:var(--mu);font-size:1.1rem}
+.pf-set[aria-expanded=true]::after{transform:rotate(90deg)}
+.pf-note{margin-top:.15rem;padding:.55rem .7rem;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--bd);color:var(--mu);font-size:.84rem;line-height:1.45}
+.pf-note.lock{border-color:rgba(233,199,121,.5);color:#e9c779}
+.pf-note[hidden]{display:none}
 .pf-lb{margin-top:.5rem;font:700 .82rem var(--fd);color:#d3e2e5}
 .pf-lb small{font:500 .78rem var(--fb);color:var(--mu)}
 .pf-in{box-sizing:border-box;width:100%;min-height:46px;padding:.6rem .8rem;border:1px solid var(--bd);border-radius:10px;background:rgba(255,255,255,.05);color:var(--tx);font:500 16px var(--fb)}
@@ -475,6 +486,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 .pf-pri:hover{background:var(--pr);filter:brightness(1.08)}
 .pf-danger{color:#ff9b9b}
 .pf-msg{padding:.8rem .75rem;color:var(--mu);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){.pf-menu,.nb-panel{transition:none!important}}
 @media(max-width:1180px){.pf{order:1}.pf-menu{position:fixed;top:78px;left:.75rem;right:.75rem;width:auto;max-width:340px;margin-left:auto}}
 </style>
 </head>
@@ -530,9 +542,12 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
         </div>
         <div id="pfIn" hidden>
           <div class="pf-hd"><h2 class="pf-ttl" id="pfTtl">Profil Saya</h2><button type="button" class="pf-x" data-pf-x aria-label="Tutup profil">&#10005;</button></div>
-          <form id="pfForm" novalidate autocomplete="off">
+          <div class="pf-sum"><strong id="pfSumNm"></strong><span id="pfSumMail"></span></div>
+          <button type="button" class="pf-it pf-set" id="pfSet" role="menuitem" aria-expanded="false" aria-controls="pfForm">Pengaturan Profil</button>
+          <form id="pfForm" novalidate autocomplete="off" hidden>
             <label class="pf-lb" for="pfFullName">Nama</label>
             <input class="pf-in" id="pfFullName" type="text" maxlength="100" placeholder="Masukkan nama" autocomplete="name" required>
+            <div class="pf-note" id="pfNameNote" hidden></div>
             <label class="pf-lb" for="pfPhoneIn">Nomor HP <small>(opsional)</small></label>
             <input class="pf-in" id="pfPhoneIn" type="tel" inputmode="tel" maxlength="20" placeholder="Masukkan nomor HP" autocomplete="tel">
             <label class="pf-lb" for="pfEmail">Email</label>
@@ -636,7 +651,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-<script src="assets/js/ngebel.js?v=20261221c"></script>
+<script src="assets/js/ngebel.js?v=20261222a"></script>
 <script src="assets/js/ecosystem.js?v=20261219"></script>
 <script>
 (function(){
@@ -930,7 +945,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
     return annBusy;
   }
   function retryAnn(){if(!started&&sb()){start();return}loadAnn()}
-  function openPanel(){closeWx(false);panel.classList.add('open');btn.setAttribute('aria-expanded','true');paintNb();$('nbClose').focus();if(!annBusy&&Date.now()-annAt>ANN_STALE)retryAnn()} // selalu menyegarkan data bila sudah > 5 dtk
+  function openPanel(){closeWx(false);if(window.NGEBEL&&NGEBEL.panelOpened)NGEBEL.panelOpened('notif');panel.classList.add('open');btn.setAttribute('aria-expanded','true');paintNb();$('nbClose').focus();if(!annBusy&&Date.now()-annAt>ANN_STALE)retryAnn()} // selalu menyegarkan data bila sudah > 5 dtk
   function closePanel(ret){panel.classList.remove('open');btn.setAttribute('aria-expanded','false');detailId=null;if(ret)btn.focus()}
   btn.addEventListener('click',function(e){e.stopPropagation();panel.classList.contains('open')?closePanel(true):openPanel()});
   $('nbClose').addEventListener('click',function(){closePanel(true)});
@@ -938,6 +953,7 @@ h2{font:800 clamp(1.8rem,4.2vw,2.7rem)/1.12 var(--fd);letter-spacing:-.02em;marg
   allBtn.addEventListener('click',function(){var r=readSet();anns.forEach(function(a){if(r.indexOf(a.id)<0)r.push(a.id)});saveRead(r);paintNb()});
   document.addEventListener('click',function(e){if(panel.classList.contains('open')&&!panel.contains(e.target)&&!btn.contains(e.target))closePanel(false)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))closePanel(true)});
+  document.addEventListener('ngebel:panel-open',function(e){if(e.detail!=='notif'&&panel.classList.contains('open'))closePanel(false)});
   window.addEventListener('storage',function(e){if(e.key===READ_KEY)paintNb()});
   window.addEventListener('online',function(){if(annState==='error')retryAnn()});
 
