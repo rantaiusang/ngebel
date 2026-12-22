@@ -541,6 +541,7 @@
 
     var PAYMENT_STATUS = {
       pending: ['Menunggu pembayaran', 'badge-warn'],
+      awaiting_payment: ['Menunggu pembayaran', 'badge-warn'],
       paid: ['Lunas', 'badge-ok'],
       failed: ['Gagal', 'badge-bad'],
       refunded: ['Dikembalikan', '']
@@ -1968,7 +1969,8 @@
       if (!window.confirm('Ajukan perpanjangan untuk iklan ini? Pengajuan baru perlu persetujuan admin.')) return;
       setBusy(btn, true, 'Memproses...');
 
-      sb.rpc('renew_campaign', { p_campaign: id })
+      /* Hanya fungsi yang membuat kampanye DAN tagihan sekaligus. renew_campaign lama tidak dipanggil. */
+      sb.rpc('renew_campaign_with_payment', { p_campaign: id, p_payment_method: 'manual' })
         .then(function (result) {
           if (result.error) throw result.error;
           warnings = [];
@@ -1976,9 +1978,12 @@
         })
         .then(function () {
           renderAds();
-          toast('Pengajuan perpanjangan dibuat. Tunggu persetujuan admin.', true);
+          toast('Perpanjangan dan tagihan manual dibuat. Hubungi admin untuk pembayaran.', true);
         })
-        .catch(showError)
+        .catch(function (e) {
+          if (e && e.code === 'PGRST202') { toast('Perpanjangan belum tersedia karena tagihannya belum bisa dibuat otomatis. Tidak ada kampanye baru yang dibuat. Hubungi admin NGEBEL.', false); return; }
+          showError(e);
+        })
         .then(function () { setBusy(btn, false); });
     };
 
@@ -2002,11 +2007,11 @@
         var action = '';
 
         var isGateway = p.payment_method === 'gateway';
-        if (p.status === 'pending' && isGateway) {
+        if ((p.status === 'pending' || p.status === 'awaiting_payment') && isGateway) {
           action =
             '<button type="button" class="btn btn-primary" data-act="pay-gateway" data-id="' + esc(p.id) + '">Bayar sekarang (Duitku)</button>' +
             '<div class="pm-hint">Anda akan diarahkan ke halaman pembayaran Duitku. Status berubah Lunas setelah Duitku mengonfirmasi; tekan Muat ulang bila belum berubah.</div>';
-        } else if (p.status === 'pending') {
+        } else if (p.status === 'pending' || p.status === 'awaiting_payment') {
           action =
             '<div class="pm-note warn">Pembayaran manual: hubungi admin NGEBEL untuk instruksi pembayaran. Admin memverifikasi pembayaran dan materi iklan, lalu mengaktifkan iklan.</div>' +
             (p.proof_url ? '<div class="pm-hint">Bukti terkirim.</div>' + viewButton(p.proof_url) : '') +
@@ -2028,7 +2033,7 @@
             '<dt>No. transaksi</dt><dd>' + esc(shortId(p.id)) + '</dd>' +
             '<dt>Paket</dt><dd>' + esc(pkg ? pkg.name : '-') + '</dd>' +
             '<dt>Jumlah</dt><dd><b>' + esc(money(p.amount)) + '</b></dd>' +
-            '<dt>Metode</dt><dd>' + esc(p.payment_method === 'gateway' ? 'Duitku (online)' : p.payment_method === 'manual' ? 'Manual' : (p.payment_method || '-')) + '</dd>' +
+            '<dt>Metode</dt><dd>' + esc(p.payment_method === 'gateway' ? 'Duitku (online)' : p.payment_method === 'manual' ? 'Manual' : p.payment_method === 'transfer_manual' ? 'Transfer manual' : (p.payment_method || '-')) + '</dd>' +
             (p.gateway_reference ? '<dt>Referensi</dt><dd>' + esc(p.gateway_reference) + '</dd>' : '') +
             '<dt>Tanggal transaksi</dt><dd>' + esc(date(p.created_at)) + '</dd>' +
             '<dt>Dibayar</dt><dd>' + (p.paid_at ? esc(date(p.paid_at)) : '-') + '</dd>' +
