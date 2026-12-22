@@ -76,37 +76,51 @@
 .pm-count[hidden]{display:none}
 
 /* grid: HP wajib 2 kolom berdampingan, tablet 3, desktop 4 */
-.pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 @media(min-width:700px){.pm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}}
 @media(min-width:1024px){.pm-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem}}
 
-/* kartu iklan */
-.pc{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
-.pc:hover{transform:translateY(-4px);border-color:rgba(33,198,183,.45);box-shadow:0 22px 50px rgba(0,0,0,.35)}
+/* kartu iklan (HP: ringkas 2 kolom; tablet/desktop: lebih lega) */
+.pc{position:relative;display:flex;flex-direction:column;min-width:0;background:linear-gradient(180deg,var(--sf),#0e2730);border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.14);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
 .pc-ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(135deg,var(--sf2),var(--bg2))}
-.pc-ph img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
-.pc:hover .pc-ph img{transform:scale(1.06)}
-.pc-ph .pc-ph-fb{position:absolute;inset:0;display:grid;place-items:center;font:800 2.4rem var(--fd);color:rgba(33,198,183,.55)}
-.pc-tag{position:absolute;top:.55rem;left:.55rem;z-index:2;background:rgba(7,26,34,.82);border:1px solid rgba(233,199,121,.5);border-radius:999px;padding:.2rem .6rem;font:700 .62rem var(--fd);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.pc-body{display:flex;flex-direction:column;flex:1;padding:.8rem .8rem .9rem}
-.pc-cat{display:inline-flex;align-self:flex-start;max-width:100%;margin:0 0 .45rem;padding:.15rem .55rem;border-radius:999px;background:rgba(33,198,183,.14);color:var(--pr);font:700 .64rem var(--fd);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-name{margin:0 0 .3rem;font:700 1rem/1.25 var(--fd);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.5em}
-.pc-desc{margin:0 0 .5rem;color:var(--mu);font-size:.85rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.9em}
-.pc-loc{display:flex;align-items:flex-start;gap:.35rem;margin:0 0 .8rem;color:var(--mu);font-size:.8rem;line-height:1.4;min-height:2.8em}
-.pc-loc svg{flex:none;width:14px;height:14px;margin-top:2px;stroke:var(--pr);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pc-loc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.pc-act{display:grid;gap:.45rem;margin-top:auto}
-.pc-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:42px;padding:0 .8rem;border-radius:999px;border:1px solid transparent;font:700 .85rem var(--fd);text-decoration:none;text-align:center;line-height:1.1;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
-.pc-btn:hover{transform:translateY(-2px)}
-.pc-btn svg{width:16px;height:16px;flex:none;fill:currentColor}
-.pc-detail{background:var(--pr);color:var(--ink);box-shadow:0 8px 22px rgba(33,198,183,.25)}
-.pc-detail:hover{box-shadow:0 12px 30px rgba(33,198,183,.4)}
-.pc-wa{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.05);color:var(--tx)}
-.pc-wa:hover{background:rgba(255,255,255,.12);border-color:#34d399;color:#34d399}
-@media(min-width:700px){.pc-body{padding:1rem 1.1rem 1.2rem}.pc-name{font-size:1.08rem}.pc-desc{font-size:.9rem}.pc-loc{font-size:.84rem}}
+.pc-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.pc-ph .pc-ph-fb{position:absolute;inset:0;display:grid;place-items:center;font:800 2.2rem var(--fd);color:rgba(33,198,183,.55)}
+.pc-tag{position:absolute;top:.5rem;left:.5rem;z-index:2;background:rgba(7,26,34,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(233,199,121,.45);border-radius:999px;padding:.16rem .5rem;font:700 .58rem/1.3 var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.pc-body{display:flex;flex-direction:column;flex:1;min-width:0;padding:.7rem .7rem .75rem}
+.pc-cat{display:inline-block;align-self:flex-start;max-width:100%;margin:0 0 .4rem;padding:.14rem .5rem;border-radius:999px;background:rgba(33,198,183,.13);color:var(--pr);font:700 .6rem/1.4 var(--fd);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-name{margin:0 0 .25rem;font:700 .92rem/1.28 var(--fd);letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pc-desc{margin:0 0 .4rem;color:var(--mu);font-size:.78rem;line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pc-desc:empty{display:none}
+.pc-loc{display:flex;align-items:center;gap:.3rem;margin:0 0 .65rem;color:var(--mu);font-size:.74rem;line-height:1.3;min-width:0}
+.pc-loc svg{flex:none;width:13px;height:13px;stroke:var(--pr);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pc-loc span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-act{display:flex;gap:.4rem;margin-top:auto}
+.pc-btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:42px;border-radius:999px;border:1px solid transparent;font:700 .8rem/1.1 var(--fd);text-decoration:none;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease,color .2s ease}
+.pc-btn svg{width:18px;height:18px;flex:none;fill:currentColor}
+.pc-btn:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.pc-btn:active{transform:scale(.97)}
+.pc-detail{flex:1;min-width:0;padding:0 .4rem;background:var(--pr);color:var(--ink);box-shadow:0 4px 14px rgba(33,198,183,.22);white-space:nowrap}
+.pc-wa{flex:none;width:42px;padding:0;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#5eead4}
+@media(hover:hover) and (pointer:fine){
+  .pc:hover{transform:translateY(-3px);border-color:rgba(33,198,183,.4);box-shadow:0 2px 4px rgba(0,0,0,.25),0 16px 34px rgba(0,0,0,.3)}
+  .pc:hover .pc-ph img{transform:scale(1.045)}
+  .pc-detail:hover{box-shadow:0 6px 20px rgba(33,198,183,.38)}
+  .pc-wa:hover{background:rgba(52,211,153,.14);border-color:#34d399;color:#34d399}
+}
+@media(min-width:700px){
+  .pc{border-radius:var(--r)}
+  .pc-body{padding:.95rem 1rem 1.05rem}
+  .pc-tag{top:.65rem;left:.65rem;font-size:.62rem;padding:.2rem .6rem}
+  .pc-cat{font-size:.64rem;margin-bottom:.5rem}
+  .pc-name{font-size:1.04rem}
+  .pc-desc{font-size:.86rem;margin-bottom:.5rem}
+  .pc-loc{font-size:.8rem;margin-bottom:.85rem}
+  .pc-btn{font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){.pc,.pc-ph img,.pc-btn{transition:none}.pc:hover,.pc:hover .pc-ph img{transform:none}}
 
 /* loading, kosong, error */
-.pm-sk{aspect-ratio:3/4.2;border-radius:var(--r);background:linear-gradient(90deg,var(--sf) 25%,var(--sf2) 50%,var(--sf) 75%);background-size:200% 100%;animation:pmsk 1.4s infinite;border:1px solid var(--bd)}
+.pm-sk{aspect-ratio:3/4;border-radius:18px;background:linear-gradient(90deg,var(--sf) 25%,var(--sf2) 50%,var(--sf) 75%);background-size:200% 100%;animation:pmsk 1.4s infinite;border:1px solid var(--bd)}
 @keyframes pmsk{to{background-position:-200% 0}}
 .pm-state{grid-column:1/-1;text-align:center;padding:2.4rem 1.2rem;border:1px dashed rgba(255,255,255,.18);border-radius:var(--r);color:var(--mu)}
 .pm-state b{display:block;color:var(--tx);font:700 1.1rem var(--fd);margin-bottom:.3rem}
@@ -195,7 +209,7 @@
    kunci anon, tanpa service_role):
    1. ad_slots          : slot aktif (id, code, name, max_items)          -> SELECT publik (policy slot_read)
    2. get_active_ads()  : RPC publik yang menerapkan aturan "iklan aktif":
-        ad_campaigns.status='active' DAN current_date BETWEEN starts_on AND ends_on
+        ad_campaigns.status='active' DAN current_date BETWEEN start_date AND end_date
         DAN ad_slots.is_active DAN business_profiles.status='published'
       (ad_campaigns tidak punya policy SELECT untuk pengunjung, jadi RPC ini satu-satunya jalur publik)
    3. ad_packages       : priority per package code, hanya untuk urutan   -> SELECT publik (policy pkg_read)
@@ -326,7 +340,7 @@
   }
 
   /* ---------- render ---------- */
-  function catLabel(k){ return (N.categories && N.categories[k]) || k || 'Usaha'; }
+  function catLabel(k){ return (N.categoryLabel && N.categoryLabel(k)) || (N.categories && N.categories[k]) || k || 'Usaha'; }
 
   function card(a){
     var href = 'bisnis-detail.html?slug=' + encodeURIComponent(a.slug);
@@ -335,7 +349,7 @@
     var initial = esc((a.name || 'N').trim().charAt(0).toUpperCase());
     return '<article class="pc" data-ad="' + esc(a.campaign_id) + '">' +
       '<div class="pc-ph">' +
-        (a.image ? '<img src="' + esc(a.image) + '" alt="' + esc(a.name) + '" loading="lazy" width="400" height="300">' : '<div class="pc-ph-fb" aria-hidden="true">' + initial + '</div>') +
+        (a.image ? '<img src="' + esc(a.image) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async" width="400" height="300">' : '<div class="pc-ph-fb" aria-hidden="true">' + initial + '</div>') +
         '<span class="pc-tag">Promosi</span>' +
       '</div>' +
       '<div class="pc-body">' +
@@ -345,7 +359,7 @@
         '<p class="pc-loc">' + ICON_PIN + '<span>' + esc(a.address || 'Telaga Ngebel, Ponorogo') + '</span></p>' +
         '<div class="pc-act">' +
           '<a class="pc-btn pc-detail" data-click="1" href="' + esc(href) + '" aria-label="Lihat detail ' + esc(a.name) + '">Lihat Detail</a>' +
-          (wa ? '<a class="pc-btn pc-wa" data-click="1" href="' + esc(wa) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(a.name) + '">' + ICON_WA + 'WhatsApp</a>' : '') +
+          (wa ? '<a class="pc-btn pc-wa" data-click="1" href="' + esc(wa) + '" target="_blank" rel="noopener" aria-label="Chat WhatsApp ' + esc(a.name) + '" title="Chat WhatsApp">' + ICON_WA + '</a>' : '') +
         '</div>' +
       '</div>' +
     '</article>';
