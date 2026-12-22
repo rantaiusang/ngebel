@@ -205,15 +205,18 @@
   <script>
 /* =====================================================================
    PROMOSI USAHA NGEBEL
-   Sumber data (semua lewat klien Supabase NGEBEL.sb() yang sama dengan halaman lain,
-   kunci anon, tanpa service_role):
-   1. ad_slots          : slot aktif (id, code, name, max_items)          -> SELECT publik (policy slot_read)
-   2. get_active_ads()  : RPC publik yang menerapkan aturan "iklan aktif":
-        ad_campaigns.status='active' DAN current_date BETWEEN start_date AND end_date
-        DAN ad_slots.is_active DAN business_profiles.status='published'
-      (ad_campaigns tidak punya policy SELECT untuk pengunjung, jadi RPC ini satu-satunya jalur publik)
-   3. ad_packages       : priority per package code, hanya untuk urutan   -> SELECT publik (policy pkg_read)
-   4. business_profiles : description, address, whatsapp, cover_url, ...  -> SELECT publik hanya status='published'
+   Sumber data (klien Supabase NGEBEL.sb() yang sama dengan halaman lain; kunci anon, tanpa service_role).
+   Nama kolom mengikuti SKEMA AKTIF yang sudah dipakai halaman yang berjalan
+   (portal-mitra.html, bisnis.html, bisnis-detail.html), BUKAN migrasi lama di repository:
+   1. ad_slots          : select('*') lalu kode slot = placement (atau code bila ada)   [sama dengan bisnis-detail.html]
+                          Kolom aktif: id,name,placement,description,is_active. TIDAK ada code/max_items.
+   2. get_active_ads()  : RPC publik, satu-satunya jalur publik iklan (ad_campaigns tidak dibuka untuk anon).
+                          Syarat tayang (status active, masa berlaku, pembayaran lunas, ACC admin) dijalankan di RPC.
+   3. ad_packages       : hanya untuk urutan prioritas (opsional; gagal = urutan dilewati)
+   4. business_profiles : id,business_name,slug,category,description,address,whatsapp,image_url,is_verified,status
+                          hanya status='published'
+   Setiap kegagalan dicatat ke console dengan langkah, kode, pesan, detail, dan hint ASLI dari Supabase.
+   Tambahkan ?debug=1 pada URL untuk menampilkan ringkasan error asli di halaman.
    ===================================================================== */
 (function(){
   'use strict';
@@ -236,6 +239,15 @@
   var ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88zM20.46 3.49A11.8 11.8 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.48-8.41z"/></svg>';
 
   function esc(v){ return N.esc(v); }
+
+  var lastErr = null;
+  /* catat error ASLI Supabase/JS lengkap dengan langkahnya; tidak diganti data palsu */
+  function logErr(step, e){
+    var info = { langkah: step, kode: e && e.code, pesan: e && (e.message || String(e)), detail: e && e.details, hint: e && e.hint };
+    console.error('[Promosi] ' + step + ' GAGAL:', info, e);
+    lastErr = info;
+  }
+  function stepErr(step, e){ logErr(step, e); var x = new Error(step + ': ' + ((e && e.message) || 'gagal')); x.logged = true; return x; }
 
   function withTimeout(promise){
     return new Promise(function(resolve, reject){
@@ -262,6 +274,12 @@
     grid.setAttribute('aria-busy', 'false');
     grid.innerHTML = '<div class="pm-state err"><b>Promosi belum dapat dimuat</b>Terjadi kendala saat mengambil data dari server. Periksa koneksi internet Anda lalu coba lagi.<br><button type="button" class="pm-retry" id="pmRetry">Coba lagi</button></div>';
     chips.hidden = true; countEl.hidden = true; qInput.disabled = true;
+    if (lastErr && /(^|[?&])debug=1(&|$)/.test(location.search)) {
+      var d = document.createElement('pre');
+      d.style.cssText = 'text-align:left;white-space:pre-wrap;word-break:break-word;margin:1rem 0 0;padding:.8rem;border-radius:12px;background:rgba(0,0,0,.3);color:#fca5a5;font:.78rem/1.5 monospace';
+      d.textContent = [lastErr.langkah, 'kode: ' + (lastErr.kode || '-'), lastErr.pesan, lastErr.detail || '', lastErr.hint || ''].filter(Boolean).join('\n');
+      grid.querySelector('.pm-state').appendChild(d);
+    }
     var r = document.getElementById('pmRetry');
     if (r) r.addEventListener('click', start);
   }
@@ -271,34 +289,42 @@
     var sb = N.sb();
     var warn = false;
 
-    return withTimeout(sb.from('ad_slots').select('id,code,name,max_items').eq('is_active', true)).then(function(sr){
-      if (sr.error) throw sr.error;
-      var slots = sr.data || [];
-      if (!slots.length) return { ads: [], warn: false };
+    lastErr = null;
+    /* select('*'): tidak bergantung pada nama kolom tertentu (skema aktif: placement; migrasi lama: code) */
+    return withTimeout(sb.from('ad_slots').select('*').eq('is_active', true)).then(function(sr){
+      if (sr.error) throw stepErr('ad_slots', sr.error);
+      var slots = (sr.data || []).filter(function(s){ return s && (s.placement || s.code); });
+      if (!slots.length) {
+        console.warn('[Promosi] ad_slots aktif: 0 baris (' + (sr.data || []).length + ' diterima). Tabel kosong, atau RLS anon pada ad_slots tidak mengizinkan SELECT.');
+        return { ads: [], warn: false };
+      }
 
       var calls = slots.map(function(s){
-        return withTimeout(N.fetchAds(s.code, null, s.max_items));
+        var code = s.placement || s.code;
+        return withTimeout(N.fetchAds(code, null, 50)).catch(function(e){ throw stepErr('get_active_ads(' + code + ')', e); });
       });
-      var pk = withTimeout(sb.from('ad_packages').select('code,priority').eq('is_active', true))
+      var pk = withTimeout(sb.from('ad_packages').select('*').eq('is_active', true))
         .then(function(r){ if (r.error) throw r.error; return r.data || []; })
         .catch(function(e){ console.warn('[Promosi] ad_packages gagal, urutan prioritas dilewati:', e); return []; });
 
       return Promise.all([Promise.allSettled(calls), pk]).then(function(res){
         var settled = res[0], pkgs = res[1], prio = {};
-        pkgs.forEach(function(p){ prio[p.code] = Number(p.priority) || 0; });
+        /* prioritas: kolom priority bila ada, jika tidak harga paket (kolom aktif: price). Kunci: code atau id */
+        pkgs.forEach(function(p){ var w = Number(p.priority) || Number(p.price) || 0; if (p.code) prio[p.code] = w; if (p.id) prio[p.id] = w; });
 
         var ok = 0, ads = [];
         settled.forEach(function(s){
           if (s.status === 'fulfilled') { ok++; ads = ads.concat(s.value || []); }
-          else { console.warn('[Promosi] get_active_ads gagal:', s.reason); warn = true; }
+          else { warn = true; }   /* error aslinya sudah dicatat per slot oleh stepErr */
         });
         if (ok === 0) throw (settled[0] && settled[0].reason) || new Error('Semua slot gagal dimuat');
+        console.info('[Promosi] get_active_ads OK: ' + ads.length + ' iklan dari ' + ok + '/' + settled.length + ' slot.');
 
         /* satu kartu per usaha: pakai kampanye dengan prioritas paket tertinggi */
         var byBiz = {};
         ads.forEach(function(a){
           if (!a || !a.business_id) return;
-          var p = prio[a.package_code] || 0;
+          var p = prio[a.package_code] || prio[a.package_id] || 0;
           var cur = byBiz[a.business_id];
           if (!cur || p > cur._prio) { a._prio = p; byBiz[a.business_id] = a; }
         });
@@ -307,9 +333,9 @@
 
         var ids = list.map(function(a){ return a.business_id; });
         return withTimeout(sb.from('business_profiles')
-          .select('id,name,slug,category,description,address,whatsapp,cover_url,is_verified,status')
+          .select('id,business_name,slug,category,description,address,whatsapp,image_url,is_verified,status')
           .in('id', ids).eq('status', 'published')).then(function(br){
-            if (br.error) throw br.error;
+            if (br.error) throw stepErr('business_profiles', br.error);
             var biz = {};
             (br.data || []).forEach(function(b){ if (b.status === 'published') biz[b.id] = b; });
 
@@ -320,13 +346,13 @@
               merged.push({
                 campaign_id: a.campaign_id,
                 prio: a._prio || 0,
-                name: b.name || a.business_name || '',
+                name: b.business_name || a.business_name || '',
                 slug: b.slug || a.business_slug || '',
                 category: b.category || a.category || '',
-                desc: (a.tagline || b.description || '').trim(),
+                desc: (a.tagline || a.description || b.description || '').trim(),
                 address: (b.address || '').trim(),
                 whatsapp: (function(d){ return d.charAt(0) === '0' ? '62' + d.slice(1) : d; })(String(b.whatsapp || '').replace(/\D/g, '')),
-                image: N.safeUrl(a.image_url) || N.safeUrl(b.cover_url),
+                image: N.safeUrl(a.image_url) || N.safeUrl(b.image_url),
                 verified: !!(b.is_verified || a.is_verified)
               });
             });
@@ -438,9 +464,9 @@
 
   function start(){
     showLoading();
-    if (!window.supabase || !N || !N.sb) { showError(); return; }
+    if (!window.supabase || !N || !N.sb) { logErr('inisialisasi', new Error('Supabase SDK/NGEBEL.sb belum dimuat (cek CDN supabase-js dan assets/js/ngebel.js)')); showError(); return; }
     var p;
-    try { p = fetchData(); } catch (e) { console.warn('[Promosi]', e); showError(); return; }
+    try { p = fetchData(); } catch (e) { logErr('inisialisasi', e); showError(); return; }
     p.then(function(res){
       ALL = res.ads;
       if (!ALL.length) { showEmpty(); return; }
@@ -450,7 +476,7 @@
       noteEl.innerHTML = res.warn ? '<div class="pm-note" role="status">Sebagian promosi belum berhasil dimuat. Muat ulang halaman untuk mencoba lagi.</div>' : '';
       renderChips();
       render();
-    }).catch(function(e){ console.warn('[Promosi]', e); showError(); });
+    }).catch(function(e){ if (!e || !e.logged) logErr('pemuatan', e); showError(); });
   }
 
   start();
