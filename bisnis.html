@@ -149,7 +149,7 @@
     list.innerHTML='<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     var my=++seq;
     /* Kolom aktual: business_name dan image_url (sama dengan portal-mitra dan bisnis-detail) */
-    var s=N.sb().from('business_profiles').select('id,business_name,slug,category,address,image_url,is_verified').eq('status','published');
+    var s=N.sb().from('business_profiles').select('id,business_name,slug,category,image_url,is_verified').eq('status','published');
     if(cat.value) s=s.eq('category',cat.value);
     if(ver.value) s=s.eq('is_verified',true);
     var term=q.value.replace(/[,()%*]/g,' ').trim();
