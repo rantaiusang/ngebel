@@ -116,7 +116,9 @@
   var slug=(new URLSearchParams(location.search).get('slug')||'').trim().toLowerCase();
 
   /* Kolom aktual business_profiles yang dipakai halaman ini */
-  var BIZ_COLS='id,business_name,slug,category,description,address,google_maps_url,phone,whatsapp,image_url,status,is_verified';
+  /* Hanya kolom publik. Kontak dan lokasi TIDAK diminta dari tabel: hanya lewat RPC get_business_contact. */
+  var BIZ_COLS='id,business_name,slug,category,description,image_url,status,is_verified';
+  var LOCKED='Informasi kontak dan lokasi lengkap tersedia setelah promosi usaha disetujui dan aktif.';
   /* Iklan publik hanya dari RPC get_active_ads (menerapkan aturan: kampanye active, pembayaran paid,
      usaha published, slot aktif, periode berlaku). Tidak ada query langsung ke ad_campaigns dari halaman ini. */
 
@@ -130,6 +132,7 @@
   function waNumber(v){
     var d=text(v).replace(/\D/g,'');
     if(d.indexOf('0')===0) d='62'+d.slice(1);
+    else if(d.indexOf('8')===0) d='62'+d;
     return /^[0-9]{8,15}$/.test(d)?d:'';
   }
 
@@ -174,13 +177,26 @@
       '<p class="bd-note">Konten berlabel Promosi adalah iklan berbayar.</p>';
   }
 
+  /* Ringkasan untuk tampilan terbatas: dipotong, angka mirip nomor telepon disamarkan. */
+  function shortDesc(v){
+    var s=text(v).replace(/\+?\d[\d\s().-]{7,}\d/g,'…').replace(/\s+/g,' ');
+    return s.length>160?s.slice(0,157).trim()+'…':s;
+  }
+  /* Gagal, kosong, atau RPC belum dipasang => null (tampilan terbatas). */
+  function loadContact(b){
+    return N.sb().rpc('get_business_contact',{p_business_id:b.id}).then(function(r){
+      if(r.error){console.warn('[NGEBEL] kontak usaha:',r.error.message);return null;}
+      return (Array.isArray(r.data)?r.data[0]:r.data)||null;
+    }).catch(function(e){console.warn('[NGEBEL] kontak usaha:',e&&e.message);return null;});
+  }
+
   function detailHtml(b){
     var name=text(b.business_name);
     var shown=name||'Usaha tanpa nama';
     var cover=N.safeUrl(b.image_url);
-    var desc=text(b.description);
+    var desc=b.full?text(b.description):shortDesc(b.description);
     var address=text(b.address);
-    var wa=waLink(waNumber(b.whatsapp),name);
+    var wa=waLink(waNumber(b.whatsapp)||waNumber(b.phone),name);
     var maps=mapsLink(b);
     var tel=text(b.phone).replace(/[^\d+]/g,'');
     var cat=N.categoryLabel(b.category); /* tabel kategori -> daftar lama -> slug dirapikan; tidak pernah error */
@@ -192,6 +208,8 @@
       '<h1 class="page-title" style="margin:.6rem 0">'+N.esc(shown)+'</h1>'+
       (desc?'<p style="color:var(--muted);white-space:pre-line">'+N.esc(desc)+'</p>':'')+
       (address?'<p><strong>Alamat</strong><br>'+N.esc(address)+'</p>':'')+
+      (tel?'<p><strong>Nomor HP</strong><br>'+N.esc(text(b.phone))+'</p>':'')+
+      (b.full?'':'<p class="bd-note">'+LOCKED+'</p>')+
       '<div style="display:flex;gap:.6rem;flex-wrap:wrap">'+
         (wa?'<a class="btn btn-primary" target="_blank" rel="noopener" href="'+N.esc(wa)+'">Hubungi via WhatsApp</a>':'')+
         (maps?'<a class="btn btn-outline" target="_blank" rel="noopener noreferrer" href="'+N.esc(maps)+'">Lihat Lokasi di Google Maps</a>':'')+
@@ -203,12 +221,12 @@
   function applyMeta(b){
     var name=text(b.business_name);
     document.title=(name||'Detail Usaha')+' | Direktori Usaha NGEBEL';
-    var d=text(b.description).replace(/\s+/g,' ').slice(0,155);
+    var d=(b.full?text(b.description).replace(/\s+/g,' '):shortDesc(b.description)).slice(0,155);
     var m=document.querySelector('meta[name="description"]');
     if(m&&d) m.setAttribute('content',d);
-    var ld={"@context":"https://schema.org","@type":"LocalBusiness","name":name||undefined,"description":text(b.description)||undefined,
+    var ld={"@context":"https://schema.org","@type":"LocalBusiness","name":name||undefined,"description":d||undefined,
       "image":N.safeUrl(b.image_url)||undefined,
-      "telephone":waNumber(b.whatsapp)?'+'+waNumber(b.whatsapp):undefined,
+      "telephone":waNumber(b.whatsapp||b.phone)?'+'+waNumber(b.whatsapp||b.phone):undefined,
       "address":text(b.address)?{"@type":"PostalAddress","streetAddress":text(b.address),"addressCountry":"ID"}:undefined};
     var s=document.createElement('script'); s.type='application/ld+json'; s.textContent=JSON.stringify(ld); document.head.appendChild(s);
   }
@@ -258,16 +276,17 @@
   /* Tanpa slug: perilaku lama dipertahankan */
   if(!slug) return state('Halaman tidak lengkap','Alamat halaman ini tidak memuat usaha yang dituju. Pilih usaha dari direktori.');
 
-  /* Detail usaha wajib login. Belum login: ke login.html?next=bisnis-detail.html?slug=... dan data tidak diminta
-     sama sekali (kolom phone dan whatsapp baru dibaca setelah sesi ada). Ini pembatasan alur antarmuka;
-     perlindungan data di sisi API memerlukan perubahan RLS/RPC tersendiri (lihat laporan). */
+  /* Detail usaha tetap wajib login. Kontak dijaga di server oleh RPC get_business_contact. */
   N.requireLogin().then(function(session){
     if(!session) return;
     return N.sb().from('business_profiles').select(BIZ_COLS).eq('slug',slug).eq('status','published').maybeSingle().then(function(r){
       if(r.error) return state('Data belum dapat dimuat','Coba lagi beberapa saat.',true);
       var b=r.data; if(!b) return state('Usaha tidak ditemukan','Usaha ini belum dipublikasikan atau sudah tidak tersedia.');
       /* Label kategori dimuat dulu; kegagalan tidak menghalangi halaman (label cadangan dipakai) */
-      return N.loadCategories().then(function(){
+      return Promise.all([loadContact(b),N.loadCategories()]).then(function(res){
+        var c=res[0];
+        b.full=!!c;
+        if(c){b.phone=c.phone;b.whatsapp=c.whatsapp;b.address=c.address;b.google_maps_url=c.google_maps_url;}
         box.innerHTML=detailHtml(b);
         applyMeta(b);
         return loadCatalog(b);
