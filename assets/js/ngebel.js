@@ -247,9 +247,18 @@
      ======================================================= */
 
   var seen = {};
+  var lastClick = {};
 
   function track(campaignId, eventType) {
     if (!campaignId) return;
+
+    /* Klik beruntun pada iklan yang sama dalam 30 detik hanya dihitung sekali (mengurangi penghitungan ganda tidak sengaja;
+       bukan pengganti pembatasan di sisi database). */
+    if (eventType === 'click') {
+      var now = Date.now();
+      if (lastClick[campaignId] && now - lastClick[campaignId] < 30000) return;
+      lastClick[campaignId] = now;
+    }
 
     try {
       N.sb()
@@ -267,6 +276,8 @@
       console.warn('[NGEBEL Ads Tracking]', error);
     }
   }
+
+  N.trackAd = track;
 
   /* =======================================================
      FETCH ACTIVE ADS
@@ -528,6 +539,78 @@
     });
   };
 
+  /* =======================================================
+     PROFIL BERSAMA (index.html dan portal-mitra.html)
+     Sumber nama pribadi: public.profiles.full_name (id = auth.uid()).
+     Email: sesi Supabase Auth. Nama usaha: business_profiles.business_name (bukan di sini).
+     Tidak ada salinan nama yang disimpan di browser; selalu dibaca dari Supabase.
+     ======================================================= */
+  var PROFILE_COLS = 'id,full_name,phone,full_name_last_changed_at';
+  N.PROFILE_NAME_PLACEHOLDER = 'Lengkapi nama profil';
+
+  /* Ambil profil milik pengguna yang sedang login. Tidak pernah reject:
+     { ok:true, row:{...}|null } atau { ok:false, error }. */
+  N.fetchProfile = function (uid) {
+    if (!uid) return Promise.resolve({ ok: false, error: new Error('Pengguna belum login.') });
+    try {
+      return N.sb().from('profiles').select(PROFILE_COLS).eq('id', uid).maybeSingle().then(
+        function (r) { return r.error ? { ok: false, error: r.error } : { ok: true, row: r.data || null }; },
+        function (e) { return { ok: false, error: e }; }
+      );
+    } catch (e) { return Promise.resolve({ ok: false, error: e }); }
+  };
+
+  /* Nama yang ditampilkan di seluruh halaman. Tidak memakai nama usaha maupun bagian email. */
+  N.profileDisplayName = function (row) {
+    var n = row && row.full_name ? String(row.full_name).trim() : '';
+    return n || N.PROFILE_NAME_PLACEHOLDER;
+  };
+
+  /* Waktu server: offset dihitung dari header Date respons Supabase bila browser boleh membacanya;
+     bila tidak, jam perangkat dipakai hanya untuk tampilan. Database tetap penentu akhir (trigger). */
+  var clockOffset = null, clockPending = null;
+  N.serverNow = function () {
+    if (clockOffset !== null) return Promise.resolve(Date.now() + clockOffset);
+    if (!clockPending) {
+      clockPending = fetch(CFG.url + '/rest/v1/', { method: 'HEAD', headers: { apikey: CFG.anon }, cache: 'no-store' })
+        .then(function (res) {
+          var h = res.headers && res.headers.get('date');
+          var t = h ? Date.parse(h) : NaN;
+          clockOffset = isNaN(t) ? 0 : t - Date.now();
+        })
+        .catch(function () { clockOffset = 0; });
+    }
+    return clockPending.then(function () { return Date.now() + clockOffset; });
+  };
+
+  /* last_changed_at + interval '1 month' (kalender, tanggal dipotong ke akhir bulan seperti PostgreSQL, UTC). */
+  N.addOneMonth = function (iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    var day = d.getUTCDate();
+    var r = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds()));
+    var last = new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0)).getUTCDate();
+    r.setUTCDate(Math.min(day, last));
+    return r;
+  };
+
+  /* { hasName, locked, unlockAt:Date|null } untuk satu baris profiles. */
+  N.nameLock = function (row, nowMs) {
+    var hasName = !!(row && row.full_name && String(row.full_name).trim());
+    var unlock = row && row.full_name_last_changed_at ? N.addOneMonth(row.full_name_last_changed_at) : null;
+    var locked = !!(hasName && unlock && (nowMs == null ? Date.now() : nowMs) < unlock.getTime());
+    return { hasName: hasName, locked: locked, unlockAt: unlock };
+  };
+
+  N.formatDate = function (d) {
+    return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  };
+
+  /* Hanya satu panel header (profil / notifikasi) terbuka: pembuka memanggil N.panelOpened(nama). */
+  N.panelOpened = function (name) {
+    document.dispatchEvent(new CustomEvent('ngebel:panel-open', { detail: name }));
+  };
+
   /* Menu & panel profil header. Markup ada di halaman (#pf); fungsi ini hanya mengikat perilaku.
      Sumber data: nama/telepon dari public.profiles (id = user.id), email dari sesi Supabase Auth.
      Simpan: hanya baris milik pengguna aktif (id = user.id); RLS yang sudah ada tetap berlaku. */
@@ -542,62 +625,97 @@
     var eNm = $('pfNm'), dot = $('pfDot'), outBtn = $('pfOutBtn');
     var form = $('pfForm'), inName = $('pfFullName'), inPhone = $('pfPhoneIn'), inMail = $('pfEmail');
     var saveBtn = $('pfSave'), saveTxt = $('pfSaveTxt'), status = $('pfStatus');
+    var sumNm = $('pfSumNm'), sumMail = $('pfSumMail'), setBtn = $('pfSet'), nameNote = $('pfNameNote');
     if (!btn || !menu || !form) return;
 
-    var FALLBACK_NAME = 'Pengguna NGEBEL';
-    var profile = { uid: null, name: '', phone: '', loaded: false, loadError: false };
-    var curSession = null, dirty = false, saving = false, statusTimer = null, loadSeq = 0;
+    var LOCK_MSG = 'Nama profil belum dapat diubah. Silakan tunggu hingga masa penguncian berakhir.';
+    var profile = { uid: null, row: null, loaded: false, loadError: false };
+    var curSession = null, dirty = false, saving = false, statusTimer = null, loadSeq = 0, closeTimer = 0, nowMs = Date.now();
+
+    function isOpen() { return menu.classList.contains('open'); }
+
+    function showSettings(on) {
+      form.hidden = !on;
+      if (setBtn) {
+        setBtn.setAttribute('aria-expanded', String(on));
+        setBtn.textContent = on ? 'Tutup pengaturan' : 'Pengaturan Profil';
+      }
+    }
 
     function setOpen(open) {
-      menu.hidden = !open;
-      btn.setAttribute('aria-expanded', String(open));
-      if (open && curSession) { dirty = false; fill(); }
-      if (!open) setStatus('', '');
+      clearTimeout(closeTimer);
+      if (open) {
+        N.panelOpened('profile');
+        menu.hidden = false;
+        void menu.offsetWidth;            /* paksa reflow agar transisi berjalan */
+        menu.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        if (curSession) { dirty = false; fill(); refresh(); }
+      } else {
+        menu.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        setStatus('', '');
+        closeTimer = setTimeout(function () { menu.hidden = true; showSettings(false); }, 230);
+      }
     }
-    function close() { setOpen(false); }
+    function close() { if (isOpen()) setOpen(false); }
 
-    btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(menu.hidden); });
-    document.addEventListener('click', function (e) { if (!root.contains(e.target)) close(); });
-    /* Tautan, tombol tutup, dan Keluar menutup panel; Simpan tidak. */
+    btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!isOpen()); });
+    document.addEventListener('click', function (e) { if (isOpen() && !root.contains(e.target)) close(); });
+    /* Tautan, tombol tutup, dan Keluar menutup panel; Simpan dan Pengaturan tidak. */
     menu.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('a,[data-pf-x],#pfOutBtn') : null;
       if (t) close();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); }
+      if (e.key === 'Escape' && isOpen()) { close(); btn.focus(); }
     });
+    document.addEventListener('ngebel:panel-open', function (e) { if (e.detail !== 'profile') close(); });
+    if (setBtn) setBtn.addEventListener('click', function () { showSettings(form.hidden); });
     form.addEventListener('input', function () { dirty = true; });
 
-    function tempName(email) { return String(email || '').split('@')[0]; }
-
-    /* Aturan nama: full_name bila terisi; bila kosong, bagian email sebelum '@' (hanya tampilan, tidak disimpan). */
-    function displayName() {
-      var email = curSession && curSession.user && curSession.user.email;
-      return profile.name || tempName(email) || FALLBACK_NAME;
-    }
+    function email() { return (curSession && curSession.user && curSession.user.email) || ''; }
+    function lock() { return N.nameLock(profile.row, nowMs); }
 
     function setStatus(text, kind) {
       clearTimeout(statusTimer);
       status.textContent = text;
       status.className = 'pf-status' + (kind ? ' ' + kind : '');
       status.hidden = !text;
-      if (text && kind === 'ok') statusTimer = setTimeout(function () { setStatus('', ''); }, 4000);
+      if (text && kind === 'ok') statusTimer = setTimeout(function () { setStatus('', ''); }, 6000);
     }
 
     function fill() {
-      inName.value = displayName();
-      inPhone.value = profile.phone || '';
-      inMail.value = (curSession && curSession.user && curSession.user.email) || '';
+      var row = profile.row || {};
+      inName.value = String(row.full_name || '').trim();   /* kosong bila belum diisi; tidak pernah diisi nama usaha/email */
+      inPhone.value = String(row.phone || '').trim();
+      inMail.value = email();
+      var lk = lock();
+      if (lk.locked) {
+        nameNote.textContent = 'Nama profil sedang dikunci. Dapat diubah kembali pada ' + N.formatDate(lk.unlockAt) + '.';
+      } else if (lk.hasName) {
+        nameNote.textContent = 'Nama dapat diubah sekarang. Setelah disimpan, nama terkunci selama satu bulan.';
+      } else {
+        nameNote.textContent = 'Nama belum diisi. Setelah disimpan, nama terkunci selama satu bulan.';
+      }
+      nameNote.className = 'pf-note' + (lk.locked ? ' lock' : '');
+      nameNote.hidden = !profile.loaded;
     }
 
     function lockForm() {
       var off = saving || !profile.loaded;
-      inName.disabled = off; inPhone.disabled = off; saveBtn.disabled = off;
+      var locked = lock().locked;
+      inName.disabled = off || locked;
+      inName.classList.toggle('pf-ro', locked);
+      inPhone.disabled = off;
+      saveBtn.disabled = off;
     }
 
     function paint() {
-      var n = displayName();
+      var n = N.profileDisplayName(profile.row);
       eNm.textContent = n;
+      if (sumNm) sumNm.textContent = n;
+      if (sumMail) sumMail.textContent = email();
       btn.setAttribute('aria-label', 'Profil saya: ' + n);
       if (!dirty) fill();
       lockForm();
@@ -612,41 +730,42 @@
       if (which !== 'in') btn.setAttribute('aria-label', 'Masuk atau daftar');
     }
 
+    /* Ambil ulang dari Supabase (profil milik pengguna ini saja) dan perbarui semua tampilan. */
+    function refresh() {
+      var uid = profile.uid, my = ++loadSeq;
+      if (!uid) return Promise.resolve();
+      return Promise.all([N.fetchProfile(uid), N.serverNow()]).then(function (r) {
+        if (my !== loadSeq || profile.uid !== uid) return;
+        nowMs = r[1];
+        if (r[0].ok) { profile.row = r[0].row; profile.loaded = true; profile.loadError = false; }
+        else {
+          console.warn('[NGEBEL Profil]', r[0].error && r[0].error.message);
+          profile.loadError = true;
+          if (!profile.loaded) setStatus('Profil belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.', 'err');
+        }
+        paint();
+        document.dispatchEvent(new CustomEvent('ngebel:profile-updated', { detail: { row: profile.row } }));
+        if (profile.loaded && location.hash === '#profil' && !profile.hashDone) {
+          profile.hashDone = true; setOpen(true); showSettings(true);
+        }
+      });
+    }
+
     function loadProfile(session) {
       var uid = session.user.id;
       curSession = session;
       if (profile.uid === uid) { paint(); return; }
-      profile = { uid: uid, name: '', phone: '', loaded: false, loadError: false };
+      profile = { uid: uid, row: null, loaded: false, loadError: false };
       dirty = false;
       paint();
-
-      var my = ++loadSeq;
-      function done(msg) {
-        if (my !== loadSeq || profile.uid !== uid) return;
-        if (msg) { profile.loadError = true; setStatus(msg, 'err'); }
-        else profile.loaded = true;
-        paint();
-      }
-      try {
-        N.sb().from('profiles').select('id,full_name,phone').eq('id', uid).maybeSingle().then(
-          function (r) {
-            if (r.error) { console.warn('[NGEBEL Profil]', r.error.message); return done('Profil belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.'); }
-            if (my === loadSeq && r.data) {
-              profile.name = String(r.data.full_name || '').trim();
-              profile.phone = String(r.data.phone || '').trim();
-            }
-            done();
-          },
-          function (err) { console.warn('[NGEBEL Profil]', err); done('Profil belum dapat dimuat. Periksa koneksi lalu muat ulang halaman.'); }
-        );
-      } catch (e) { console.warn('[NGEBEL Profil]', e); done('Profil belum dapat dimuat.'); }
+      refresh();
     }
 
     function render(session) {
       if (!session || !session.user) {
         loadSeq++;
         curSession = null;
-        profile = { uid: null, name: '', phone: '', loaded: false, loadError: false };
+        profile = { uid: null, row: null, loaded: false, loadError: false };
         dirty = false;
         show('out');
         return;
@@ -665,35 +784,41 @@
       return 'Profil belum dapat disimpan. Coba lagi beberapa saat.';
     }
 
-    /* Update baris milik sendiri. Bila baris belum ada, buat satu baris dengan id = user.id
-       (primary key, jadi tidak mungkin ganda). Kolom lain (business_name, dst.) tidak disentuh. */
-    function writeOwn(sb, uid, name, phone) {
+    /* Update baris milik sendiri. Bila baris belum ada, buat satu baris dengan id = user.id.
+       full_name hanya dikirim bila memang berubah (agar trigger penguncian nama tidak terpicu oleh perubahan HP). */
+    function writeOwn(sb, uid, fields) {
       function attempt(ph) {
-        var row = { full_name: name, phone: ph, updated_at: new Date().toISOString() };
-        return sb.from('profiles').update(row).eq('id', uid).select('id,full_name,phone').then(function (r) {
+        var row = Object.assign({}, fields, { phone: ph });
+        return sb.from('profiles').update(row).eq('id', uid).select(PROFILE_COLS).then(function (r) {
           if (r.error || (r.data && r.data.length)) return r;
-          return sb.from('profiles').insert(Object.assign({ id: uid }, row)).select('id,full_name,phone');
+          return sb.from('profiles').insert(Object.assign({ id: uid }, row)).select(PROFILE_COLS);
         });
       }
-      return attempt(phone).then(function (r) {
-        /* Bila kolom phone ternyata NOT NULL, simpan string kosong sebagai "tidak ada nomor". */
-        if (r.error && r.error.code === '23502' && phone === null) return attempt('');
+      return attempt(fields.phone === undefined ? null : fields.phone).then(function (r) {
+        if (r.error && r.error.code === '23502' && fields.phone === null) return attempt('');
         return r;
       });
     }
 
     function save() {
       if (saving || !profile.loaded) return;
+      var lk = lock();
       var name = inName.value.trim();
       var phone = inPhone.value.trim();
+      var oldName = String((profile.row && profile.row.full_name) || '').trim();
+      var oldPhone = String((profile.row && profile.row.phone) || '').trim();
+      var nameChanged = !lk.locked && name !== oldName;
 
-      if (!name) { setStatus('Nama wajib diisi.', 'err'); inName.focus(); return; }
-      if (name.length > 100) { setStatus('Nama maksimal 100 karakter.', 'err'); inName.focus(); return; }
+      if (!lk.locked) {
+        if (!name) { setStatus('Nama wajib diisi.', 'err'); inName.focus(); return; }
+        if (name.length > 100) { setStatus('Nama maksimal 100 karakter.', 'err'); inName.focus(); return; }
+      }
       if (phone && !/^[0-9+()\s-]{6,20}$/.test(phone)) {
         setStatus('Nomor HP tidak valid. Gunakan angka, spasi, +, -, atau tanda kurung (6-20 karakter), atau kosongkan.', 'err');
         inPhone.focus();
         return;
       }
+      if (!nameChanged && phone === oldPhone) { setStatus('Tidak ada perubahan untuk disimpan.', 'err'); return; }
 
       saving = true;
       saveBtn.classList.add('loading');
@@ -708,7 +833,6 @@
         lockForm();
       }
 
-      /* 1. Validasi sesi login */
       N.getSession().then(function (session) {
         if (!session || !session.user) {
           finish();
@@ -716,21 +840,34 @@
           setStatus('Sesi login berakhir. Silakan masuk kembali.', 'err');
           return;
         }
-        return writeOwn(N.sb(), session.user.id, name, phone || null).then(function (r) {
-          finish();
+        var fields = { phone: phone || null };
+        if (nameChanged) fields.full_name = name;
+        return writeOwn(N.sb(), session.user.id, fields).then(function (r) {
           if (r.error) {
             console.warn('[NGEBEL Profil] simpan gagal:', r.error);
-            setStatus(friendlyError(r.error), 'err');
-            return;
+            /* Database menolak: ambil ulang untuk melihat status penguncian terbaru, jangan tampilkan sukses. */
+            return refresh().then(function () {
+              finish();
+              var m = String(r.error.message || '');
+              var lockedNow = lock().locked;
+              if (nameChanged && (lockedNow || /nama|name|cooldown|bulan|month|lock|kunci/i.test(m)) && !/failed to fetch|network|jwt/i.test(m) && r.error.code !== '42501') {
+                setStatus(LOCK_MSG, 'err');
+              } else {
+                setStatus(friendlyError(r.error), 'err');
+              }
+            });
           }
-          var row = r.data && r.data[0];
-          if (!row) { setStatus('Profil belum dapat disimpan. Coba lagi beberapa saat.', 'err'); return; }
-          profile.name = String(row.full_name || '').trim();
-          profile.phone = String(row.phone || '').trim();
+          if (!r.data || !r.data[0]) { finish(); setStatus('Profil belum dapat disimpan. Coba lagi beberapa saat.', 'err'); return; }
+          /* Supabase mengonfirmasi: ambil ulang profil lalu perbarui semua komponen. */
           curSession = session;
           dirty = false;
-          paint();
-          setStatus('Profil berhasil diperbarui', 'ok');
+          return refresh().then(function () {
+            finish();
+            var lk2 = lock();
+            var msg = 'Profil berhasil diperbarui.';
+            if (nameChanged) msg += lk2.locked ? ' Nama terkunci hingga ' + N.formatDate(lk2.unlockAt) + '.' : ' Nama terkunci selama satu bulan.';
+            setStatus(msg, 'ok');
+          });
         });
       }).catch(function (err) {
         finish();
