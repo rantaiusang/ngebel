@@ -1107,10 +1107,24 @@ function renderBusinesses(){
     `<div class="notice">Hanya usaha berstatus <b>published</b> yang tampil di direktori publik (index.html dan bisnis.html). Menolak/menangguhkan = status <b>suspended</b>; mitra tidak dapat membuka kembali sendiri.</div>`;
   if(!state.errors.businesses) bindFilter('business-search','business-table',list,businessRow,()=>$('business-filter').value);
 }
+/* Status dan verifikasi usaha HANYA lewat RPC admin_set_business_status (Master Admin). null = tidak diubah. */
+const bizSetting=new Set();
+async function setBusinessAccess(id,status,verified){
+  if(bizSetting.has(id)) return false;
+  bizSetting.add(id);
+  try{
+    const result=await rpc('admin_set_business_status',{p_business:id,p_status:status,p_verified:verified});
+    if(result===false||result?.success===false) throw new Error(result?.message||'admin_set_business_status gagal: usaha tidak diubah.');
+    const {data,error}=await sb.from(TABLES.businesses).select('status,is_verified').eq('id',id).maybeSingle();
+    if(error) throw wrap(error);
+    await loadAll();
+    if(!data||(status!==null&&data.status!==status)||(verified!==null&&data.is_verified!==verified))
+      throw new Error('RPC selesai, tetapi perubahan belum terlihat di database.');
+    return true;
+  }finally{ bizSetting.delete(id); }
+}
 async function verifyBusiness(id,value){
-  const vals={is_verified:value};
-  if(col('businesses','verifiedAt')) vals[col('businesses','verifiedAt')]=value?new Date().toISOString():null;
-  await updateRow('businesses',id,vals); toast(value?'Mitra terverifikasi':'Verifikasi dicabut','success');
+  if(await setBusinessAccess(id,null,value)) toast(value?'Mitra terverifikasi':'Verifikasi dicabut','success');
 }
 /* Persetujuan/penolakan mitra HANYA lewat RPC admin_review_business (UPDATE langsung ke status/is_verified ditimpa trigger server).
    p_business = business_profiles.id (bukan slug, bukan ID tabel lain). Sukses hanya bila hasil dibaca ulang dari database sesuai. */
@@ -1154,8 +1168,7 @@ async function setBusinessStatus(id,status){
   const b=state.data.businesses.find(x=>x.id===id); if(!b) return;
   if(status==='published' && b.status==='pending'){ await businessReview(id,true); return; }
   if(status==='suspended' && !confirm(`Tangguhkan "${nameOf(b)}"? Usaha dan iklannya akan hilang dari situs publik.`)) return;
-  await updateRow('businesses',id,{status});
-  toast('Status mitra diubah menjadi '+status,'success');
+  if(await setBusinessAccess(id,status,null)) toast('Status mitra diubah menjadi '+status,'success');
 }
 function businessDetail(id){
   const b=state.data.businesses.find(x=>x.id===id); if(!b) return;
@@ -1178,8 +1191,11 @@ function businessDetail(id){
     <p class="muted small" style="margin-top:12px">Pemilik UUID: ${esc(b.owner_id)} · ${camps.length} kampanye · Dibuat ${date(b.created_at)}</p>
     ${M?'':'<p class="muted small">Admin biasa hanya dapat mengubah status dan verifikasi.</p>'}`,
     async()=>{
-      const values={status:formValue('status'),is_verified:formValue('is_verified')==='true'};
-      if(col('businesses','verifiedAt')&&values.is_verified!==!!b.is_verified) values[col('businesses','verifiedAt')]=values.is_verified?new Date().toISOString():null;
+      const values={};   // data profil saja; status dan verifikasi lewat RPC
+      const status=formValue('status'), verified=formValue('is_verified')==='true';
+      const newStatus=status!==b.status?status:null, newVerified=verified!==!!b.is_verified?verified:null;
+      const approving=b.status==='pending'&&newStatus==='published';   // persetujuan tetap lewat admin_review_business
+      if(newStatus!==null&&!['published','suspended'].includes(newStatus)) throw new Error(`Status "${newStatus}" tidak dapat diatur dari sini.`);
       if(M){
         const name=formValue('name').trim(), slug=formValue('slug').trim();
         if(name.length<3) throw new Error('Nama usaha minimal 3 karakter.');
@@ -1192,13 +1208,17 @@ function businessDetail(id){
           values[col('businesses','whatsapp')]=w||null;
         }
       }
-      if(values.status==='suspended'&&b.status!=='suspended'&&!confirm('Tangguhkan usaha ini? Usaha dan iklannya hilang dari situs publik.')) return;
-      if(b.status==='pending'&&values.status==='published'){      // persetujuan tidak boleh lewat UPDATE langsung
-        delete values.status; delete values.is_verified; delete values[col('businesses','verifiedAt')];
-        if(Object.keys(values).length) await updateRow('businesses',id,values);
-        await businessReview(id,true); closeModal(); return;
+      if(newStatus==='suspended'&&!confirm('Tangguhkan usaha ini? Usaha dan iklannya hilang dari situs publik.')) return;
+      const profile=Object.keys(values).length>0;
+      if(profile) await updateRow('businesses',id,values);
+      try{
+        if(approving) await businessReview(id,true);
+        else if(newStatus!==null||newVerified!==null){ if(!await setBusinessAccess(id,newStatus,newVerified)) return; }
+      }catch(e){
+        if(profile) e.message='Data profil tersimpan, tetapi status/verifikasi gagal: '+e.message;
+        throw e;
       }
-      await updateRow('businesses',id,values); closeModal(); toast('Data mitra disimpan','success');
+      closeModal(); if(!approving) toast(profile||newStatus!==null||newVerified!==null?'Data mitra disimpan':'Tidak ada perubahan','success');
     });
 }
 
@@ -1466,7 +1486,9 @@ async function campaignRpc(id,fn,expected,message){
   campBusy.add(id);
   try{
     const result=await rpc(fn,{p_campaign_id:id});
+    /* pause/revoke mengembalikan JSONB {success,message}; resume mengembalikan boolean */
     if(result===false) throw new Error(fn+' mengembalikan false: kampanye tidak diubah.');
+    if(result?.success===false) throw new Error(result.message||fn+' gagal: kampanye tidak diubah.');
     /* Sukses hanya bila status yang dibaca ulang dari database sudah sesuai */
     const {data,error}=await sb.from(TABLES.campaigns).select('status').eq('id',id).maybeSingle();
     if(error) throw wrap(error);
