@@ -74,6 +74,28 @@ body.ngebel{margin:0;background:#071a22;color:var(--tx);font-family:var(--fb);li
 .toast{position:fixed;z-index:1200;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));width:min(420px,calc(100% - 2rem));box-sizing:border-box;transform:translateX(-50%);padding:.85rem 1.1rem;border-radius:14px;background:#143742;border:1px solid var(--pr);font-size:.9rem;box-shadow:0 18px 44px rgba(0,0,0,.45)}
 .copy{border-top:1px solid var(--bd);padding:1.4rem 0 calc(1.4rem + env(safe-area-inset-bottom));color:var(--mu);font-size:.85rem;background:#051218}
 .copy .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+[hidden]{display:none!important}
+.tools,.cats,.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.in{box-sizing:border-box;width:100%;min-height:46px;padding:.6rem .8rem;border:1px solid var(--bd);border-radius:12px;background:#0b242d;color:var(--tx);font:500 16px var(--fb)}
+textarea.in{resize:vertical}
+.pill{min-height:40px;padding:0 1rem;border:1px solid var(--bd);border-radius:999px;background:none;color:var(--tx);font:600 .85rem var(--fd);cursor:pointer}
+.pill[aria-pressed=true],.pill.pri{background:var(--pr);border-color:var(--pr);color:#04201f}
+.pill:disabled{opacity:.5}.pill.del{color:#ff9b9b}
+a.pill{display:inline-flex;align-items:center;text-decoration:none}
+.tools{margin-bottom:1rem}
+.compose{margin-bottom:1rem;display:grid;gap:.5rem}
+.list{display:grid;gap:.7rem;margin:1rem 0;padding:0;list-style:none}
+.item{display:block;padding:.9rem 1rem;border:1px solid var(--bd);border-radius:16px;background:#0b242d;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.item:hover{border-color:var(--pr)}
+.item b{display:block;font:700 1.05rem/1.35 var(--fd)}
+.item p{margin:.25rem 0;color:var(--mu);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{color:var(--mu);font-size:.8rem}
+.tagk{color:#e9c779;font-weight:700;text-transform:capitalize}
+.full{white-space:pre-wrap;overflow-wrap:anywhere}
+#dTitle{font:800 clamp(1.4rem,4vw,2rem)/1.25 var(--fd);margin:.8rem 0 .3rem;overflow-wrap:anywhere}
+.thread{border-top:1px solid var(--bd);margin-top:1.2rem;padding-top:1rem}
+body.detail .hero{padding-bottom:3.5rem}
+body.detail .hero h1,body.detail .hero p,body.detail .cta,body.detail .topics{display:none}
 @media(max-width:980px){.layout{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ripples i,.wave,.dot{animation:none}.ripples i{opacity:.25;transform:scale(.8)}.ripples i:nth-child(2){transform:scale(1.15)}.chip{transition:none}}
 </style>
@@ -127,7 +149,7 @@ body.ngebel{margin:0;background:#071a22;color:var(--tx);font-family:var(--fb);li
     <div class="w">
       <div class="topics">
         <h2>Bingung mau mulai dari mana?</h2>
-        <p>Pilih satu pembuka untuk disalin, lalu tempel di kolom komentar.</p>
+        <p>Pilih satu pembuka untuk dijadikan judul topik baru.</p>
         <div class="chips">
           <button type="button" class="chip" style="--c:#21c6b7" data-text="Momen paling berkesan saya di Telaga Ngebel adalah "><b>Cerita kunjungan</b>Momen paling berkesan saya di Telaga Ngebel adalah…</button>
           <button type="button" class="chip" style="--c:#e9c779" data-text="Di Ngebel saya paling suka makan di "><b>Kuliner</b>Di Ngebel saya paling suka makan di…</button>
@@ -138,14 +160,43 @@ body.ngebel{margin:0;background:#071a22;color:var(--tx);font-family:var(--fb);li
 
       <div class="layout" id="forum">
         <div class="card">
-          <p class="status"><span class="dot" aria-hidden="true"></span>Forum komunitas, terbuka untuk semua</p>
-          <div id="disqus_thread"></div>
-          <p class="state" id="dscLoading" role="status">Memuat komentar…</p>
-          <div class="state" id="dscFail" hidden>
-            Komentar belum bisa dimuat. Periksa koneksi internet atau nonaktifkan pemblokir iklan, lalu coba lagi.
-            <div><button type="button" class="btn btn-outline btn-sm" id="dscRetry">Muat ulang komentar</button></div>
+          <div id="listView">
+            <div id="guest" class="row compose" hidden><span>Masuk untuk membuat topik baru.</span><a class="pill pri" id="loginLink" href="login.html?next=disqus.html">Masuk</a></div>
+            <form id="form" class="compose" novalidate hidden>
+              <label for="fJudul">Judul topik</label>
+              <input class="in" id="fJudul" maxlength="120" placeholder="Minimal 8 karakter">
+              <label for="fKat">Kategori</label>
+              <select class="in" id="fKat"><option value="umum">Umum</option><option value="wisata">Wisata</option><option value="kuliner">Kuliner</option><option value="rute">Rute</option><option value="penginapan">Penginapan</option></select>
+              <label for="fIsi">Isi</label>
+              <textarea class="in" id="fIsi" rows="4" maxlength="2000"></textarea>
+              <p class="state" id="fMsg" role="alert" hidden></p>
+              <div class="row"><button class="pill pri" id="fSend">Buat topik</button></div>
+            </form>
+            <div class="tools">
+              <input class="in" id="q" type="search" maxlength="120" placeholder="Cari judul topik" aria-label="Cari judul topik">
+              <div class="cats" id="cats" role="group" aria-label="Filter kategori"></div>
+            </div>
+            <p class="state" id="listMsg" role="status">Memuat topik…</p>
+            <ul class="list" id="list"></ul>
+            <div class="row"><button type="button" class="pill" id="more" hidden>Muat lebih banyak</button><button type="button" class="pill" id="reload" hidden>Coba lagi</button></div>
           </div>
-          <noscript><p class="state">Aktifkan JavaScript untuk melihat dan menulis komentar.</p></noscript>
+          <article id="detailView" hidden>
+            <a class="pill" href="disqus.html">&larr; Kembali ke daftar topik</a>
+            <p class="state" id="dMsg" role="status">Memuat topik…</p>
+            <div id="dBody" hidden>
+              <h2 id="dTitle"></h2>
+              <p class="meta" id="dMeta"></p>
+              <p class="full" id="dIsi"></p>
+              <div class="row"><button type="button" class="pill" id="share">Salin tautan</button><button type="button" class="pill del" id="del" hidden>Hapus topik</button></div>
+              <div class="thread">
+                <p class="meta">Komentar memakai akun Disqus, terpisah dari akun NGEBEL.</p>
+                <div id="disqus_thread"></div>
+                <p class="state" id="dscLoading" role="status">Memuat komentar…</p>
+                <div class="state" id="dscFail" hidden>Komentar belum bisa dimuat. Periksa koneksi atau matikan pemblokir iklan.<div><button type="button" class="pill" id="dscRetry">Muat ulang komentar</button></div></div>
+              </div>
+            </div>
+          </article>
+          <noscript><p class="state">Aktifkan JavaScript untuk memakai forum.</p></noscript>
         </div>
         <aside class="side" aria-label="Informasi forum">
           <div class="box">
@@ -158,6 +209,7 @@ body.ngebel{margin:0;background:#071a22;color:var(--tx);font-family:var(--fb);li
           </div>
           <div class="box">
             <h2>Cari info dulu?</h2>
+            <a href="disqus.html?id=umum">Obrolan umum (komentar lama)</a>
             <a href="explore.html">Lihat destinasi</a>
             <a href="map.html">Buka peta wisata</a>
             <a href="panduan.html">Baca panduan</a>
@@ -171,84 +223,234 @@ body.ngebel{margin:0;background:#071a22;color:var(--tx);font-family:var(--fb);li
 
 <footer class="copy"><div class="w"><span>&copy; <span id="year"></span> NGEBEL. Seluruh hak dilindungi.</span><span>Telaga Ngebel, Ponorogo, Jawa Timur</span></div></footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="assets/js/ngebel.js?v=20261221c"></script>
 <script src="assets/js/ecosystem.js?v=20261219"></script>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var loading = $("dscLoading"), fail = $("dscFail"), thread = $("disqus_thread"), toastEl = $("dscToast");
-  var started = false, timer, toastT;
-  var canonical = document.querySelector('link[rel="canonical"]');
+  var N = window.NGEBEL || {};
+  var BASE = "https://ngebel.vercel.app/disqus.html", SIZE = 10;
+  /* Hanya kolom yang boleh di-SELECT anon/authenticated. Visibilitas topik diatur RLS. */
+  var COLS = "id,nama_penulis,judul,kategori,isi,created_at";
+  var pending = null; /* kiriman yang hasilnya belum pasti (jaringan putus) */
+  var id = new URLSearchParams(location.search).get("id");
+  var uid = null, ready = false, topic = null, kat = "", rows = [], seq = 0, toastT, qT, dscT, dscOn = false;
 
-  if (!$("year").textContent) $("year").textContent = new Date().getFullYear();
-
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.hidden = false;
-    clearTimeout(toastT);
-    toastT = setTimeout(function () { toastEl.hidden = true; }, 5000);
+  $("year").textContent = new Date().getFullYear();
+  function toast(m) {
+    $("dscToast").textContent = m; $("dscToast").hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { $("dscToast").hidden = true; }, 5000);
+  }
+  function msg(el, m) { el.textContent = m || ""; el.hidden = !m; }
+  function date(v) { return new Date(v).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }); }
+  function table() { return N.sb().from("ngebel_topics"); }
+  /* ---------- Daftar ---------- */
+  function paint() {
+    $("list").innerHTML = rows.map(function (t) {
+      return '<li><a class="item" href="disqus.html?id=' + encodeURIComponent(t.id) + '"><span class="meta"><span class="tagk">' + N.esc(t.kategori) + "</span></span><b>" + N.esc(t.judul) + "</b><p>" + N.esc(t.isi) + '</p><span class="meta">' + N.esc(t.nama_penulis) + " · " + date(t.created_at) + "</span></a></li>";
+    }).join("");
+  }
+  function load(append) {
+    var my = ++seq, from = append ? rows.length : 0;
+    if (!append) { rows = []; paint(); }
+    msg($("listMsg"), "Memuat topik…"); $("more").hidden = $("reload").hidden = true;
+    function fail(e) {
+      if (my !== seq) return;
+      console.warn("[NGEBEL Forum]", e && e.message);
+      msg($("listMsg"), "Topik belum bisa dimuat. Periksa koneksi lalu coba lagi."); $("reload").hidden = false;
+    }
+    try {
+      var q = table().select(COLS);
+      if (kat) q = q.eq("kategori", kat);
+      var s = $("q").value.trim().replace(/\*/g, " ").replace(/[\\%_]/g, "\\$&");
+      if (s) q = q.ilike("judul", "%" + s + "%");
+      q.order("created_at", { ascending: false }).order("id").range(from, from + SIZE).then(function (r) {
+        if (my !== seq) return;
+        if (r.error) return fail(r.error);
+        var seen = rows.map(function (t) { return t.id; });
+        rows = rows.concat(r.data.slice(0, SIZE).filter(function (t) { return seen.indexOf(t.id) < 0; }));
+        paint();
+        $("more").hidden = r.data.length <= SIZE;
+        msg($("listMsg"), rows.length ? "" : (s || kat ? "Tidak ada topik yang cocok." : "Belum ada topik. Jadilah yang pertama."));
+      }, fail);
+    } catch (e) { fail(e); }
   }
 
-  // URL dan identifier tetap agar komentar lama tetap terhubung.
-  window.disqus_config = function () {
-    this.page.url = canonical ? canonical.href : location.origin + location.pathname;
-    this.page.identifier = "ngebel:disqus";
-    this.page.title = "Diskusi & Komentar | NGEBEL";
-    this.callbacks.onNewComment = [function () { toast("Komentarmu terkirim. Terima kasih sudah ikut ngobrol!"); }];
-  };
-
-  function showFail() { loading.hidden = true; fail.hidden = false; }
-  function watch() {
-    clearTimeout(timer);
-    timer = setTimeout(function () { if (!thread.querySelector("iframe")) showFail(); }, 12000);
-  }
-  function inject() {
-    var old = $("dsq-embed-script");
-    if (old) old.remove();
-    var s = document.createElement("script");
-    s.id = "dsq-embed-script";
-    s.src = "https://ngebel-com.disqus.com/embed.js";
-    s.async = true;
-    s.setAttribute("data-timestamp", String(Date.now()));
-    s.onerror = showFail;
-    document.body.appendChild(s);
-    watch();
-  }
-  function start() { if (!started) { started = true; inject(); } }
-
-  if ("MutationObserver" in window) {
-    new MutationObserver(function (_, obs) {
-      if (thread.querySelector("iframe")) {
-        loading.hidden = true; fail.hidden = true; clearTimeout(timer); obs.disconnect();
-      }
-    }).observe(thread, { childList: true, subtree: true });
-  }
-
-  $("dscRetry").addEventListener("click", function () {
-    fail.hidden = true; loading.hidden = false;
-    if (window.DISQUS && window.DISQUS.reset) { window.DISQUS.reset({ reload: true, config: window.disqus_config }); watch(); }
-    else inject();
+  /* ---------- Buat topik ---------- */
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var judul = $("fJudul").value.trim(), isi = $("fIsi").value.trim(), n = Array.from(judul).length;
+    if (!uid) return msg($("fMsg"), "Silakan masuk terlebih dahulu.");
+    if (n < 8 || n > 120) return msg($("fMsg"), "Judul harus 8 sampai 120 karakter.");
+    if (Array.from(isi).length > 2000) return msg($("fMsg"), "Isi maksimal 2.000 karakter.");
+    var data = { judul: judul, kategori: $("fKat").value, isi: isi };
+    function busy(v) { $("fSend").disabled = v; $("fSend").textContent = v ? "Menyimpan…" : "Buat topik"; }
+    function refresh() { kat = ""; $("q").value = ""; chipsCat(); load(false); }
+    function done(m) { pending = null; busy(false); $("form").reset(); msg($("fMsg"), ""); refresh(); toast(m); }
+    function unsure() {
+      pending = data; busy(false);
+      msg($("fMsg"), "Koneksi terputus, jadi belum pasti topik tersimpan. Cek daftar di bawah. Menekan Buat topik lagi akan memeriksa dulu agar tidak ganda.");
+      refresh();
+    }
+    function fail(err) {
+      console.warn("[NGEBEL Forum]", err.code, err.message);
+      if (!err.code) return unsure(); /* tanpa kode = tidak ada jawaban pasti dari database */
+      busy(false);
+      /* P0001 = RAISE EXCEPTION dari trigger: tampilkan pesan aslinya */
+      msg($("fMsg"), err.code === "P0001" ? err.message
+        : err.code === "42501" || err.code === "PGRST301" ? "Ditolak. Keluar lalu masuk kembali, kemudian coba lagi."
+        : err.code === "23514" ? "Judul, kategori, atau isi tidak memenuhi ketentuan."
+        : "Topik gagal dibuat (kode " + err.code + ").");
+    }
+    function send() {
+      /* Tanpa .select(): hasil simpan tidak bergantung pada hak baca. Penulis dan status diisi database. */
+      table().insert(data).then(function (r) { if (r.error) return fail(r.error); done("Topik berhasil dibuat."); }, unsure);
+    }
+    msg($("fMsg"), ""); busy(true);
+    if (!pending || pending.judul !== data.judul || pending.isi !== data.isi) return send();
+    table().select("id").eq("judul", data.judul).eq("isi", data.isi).limit(1).then(function (r) {
+      if (r.error) return unsure();
+      if (r.data.length) return done("Topik sudah tersimpan sebelumnya.");
+      send();
+    }, unsure);
   });
 
-  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) {
+  /* ---------- Filter, pencarian, pembuka ---------- */
+  function chipsCat() {
+    $("cats").innerHTML = ["", "umum", "wisata", "kuliner", "rute", "penginapan"].map(function (k) {
+      var label = k ? k.charAt(0).toUpperCase() + k.slice(1) : "Semua";
+      return '<button type="button" class="pill" data-k="' + k + '" aria-pressed="' + (k === kat) + '">' + label + "</button>";
+    }).join("");
+  }
+  $("cats").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-k]");
+    if (b) { kat = b.getAttribute("data-k"); chipsCat(); load(false); }
+  });
+  $("q").addEventListener("input", function () { clearTimeout(qT); qT = setTimeout(function () { load(false); }, 350); });
+  $("more").addEventListener("click", function () { load(true); });
+  $("reload").addEventListener("click", function () { load(false); });
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b, i) {
     b.addEventListener("click", function () {
-      var text = b.getAttribute("data-text");
-      var manual = function () { toast("Tidak bisa menyalin otomatis. Ketik: " + text); $("forum").scrollIntoView(); };
-      if (!navigator.clipboard) return manual();
-      navigator.clipboard.writeText(text).then(function () {
-        toast("Kalimat tersalin. Tempel di kolom komentar.");
-        $("forum").scrollIntoView();
-      }, manual);
+      if (!uid) { toast("Masuk dulu untuk membuat topik."); return $("forum").scrollIntoView(); }
+      $("fJudul").value = b.getAttribute("data-text");
+      $("fKat").value = ["wisata", "kuliner", "rute", "penginapan"][i];
+      $("form").scrollIntoView(); $("fJudul").focus({ preventScroll: true });
     });
   });
 
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
-    }, { rootMargin: "400px 0px" });
-    io.observe(thread);
-  } else start();
+  /* ---------- Detail + Disqus (satu embed per halaman) ---------- */
+  function dscFail() { $("dscLoading").hidden = true; $("dscFail").hidden = false; }
+  function watch() {
+    clearTimeout(dscT);
+    dscT = setTimeout(function () { if (!$("disqus_thread").querySelector("iframe")) dscFail(); }, 12000);
+  }
+  function inject() {
+    var old = $("dsq-embed-script"); if (old) old.remove();
+    var s = document.createElement("script");
+    s.id = "dsq-embed-script"; s.async = true;
+    s.onerror = function () { clearTimeout(dscT); dscFail(); };
+    s.src = "https://ngebel-com.disqus.com/embed.js";
+    s.setAttribute("data-timestamp", String(Date.now()));
+    document.body.appendChild(s);
+    watch();
+  }
+  /* Tombol hapus hanya petunjuk tampilan; keamanan tetap di RLS.
+     Butuh hak SELECT(author_id). Tanpa hak itu query ditolak dan tombol tetap tersembunyi. */
+  var ownSeq = 0;
+  function hideDel() {
+    ownSeq++; /* batalkan hasil pemeriksaan yang masih berjalan */
+    $("del").hidden = true; $("del").disabled = false; $("del").textContent = "Hapus topik";
+  }
+  function checkOwner(t) {
+    hideDel();
+    var my = ownSeq, who = uid;
+    if (!who || t.id === "umum") return;
+    table().select("author_id").eq("id", t.id).maybeSingle().then(function (r) {
+      if (my !== ownSeq || who !== uid) return;
+      if (r.error) return console.warn("[NGEBEL Forum] cek pemilik:", r.error.code, r.error.message);
+      $("del").hidden = !(r.data && r.data.author_id === who);
+    }, function (e) { console.warn("[NGEBEL Forum] cek pemilik:", e && e.message); });
+  }
+  function show(t) {
+    topic = t;
+    $("dMsg").hidden = true; $("dBody").hidden = false;
+    $("dTitle").textContent = t.judul;
+    $("dMeta").textContent = t.meta;
+    $("dIsi").textContent = t.isi;
+    checkOwner(t);
+    document.title = t.judul + " | Diskusi NGEBEL";
+    var url = t.id === "umum" ? BASE : BASE + "?id=" + t.id;
+    document.querySelector('link[rel="canonical"]').href = url;
+    if (dscOn) return;
+    dscOn = true;
+    window.disqus_config = function () {
+      this.page.url = url;
+      this.page.identifier = t.id === "umum" ? "ngebel:disqus" : "ngebel:topik:" + t.id;
+      this.page.title = t.judul;
+    };
+    if ("MutationObserver" in window) new MutationObserver(function (_, o) {
+      if ($("disqus_thread").querySelector("iframe")) { $("dscLoading").hidden = $("dscFail").hidden = true; clearTimeout(dscT); o.disconnect(); }
+    }).observe($("disqus_thread"), { childList: true, subtree: true });
+    inject();
+  }
+  function gone(m) { $("dBody").hidden = true; msg($("dMsg"), m); }
+  function detail() {
+    if (id === "umum") return show({ id: "umum", judul: "Obrolan umum", isi: "Utas lama komunitas NGEBEL.", meta: "Terbuka untuk semua" });
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return gone("Topik tidak ditemukan.");
+    var my = ++seq;
+    function fail() { if (my === seq) gone("Topik belum bisa dimuat. Periksa koneksi lalu muat ulang halaman."); }
+    try {
+      table().select(COLS).eq("id", id.toLowerCase()).maybeSingle().then(function (r) {
+        if (my !== seq) return;
+        if (r.error) return fail();
+        if (!r.data) return gone("Topik tidak ditemukan atau sudah dihapus.");
+        var t = r.data;
+        t.meta = t.nama_penulis + " · " + t.kategori + " · " + date(t.created_at);
+        show(t);
+      }, fail);
+    } catch (e) { fail(); }
+  }
+  $("dscRetry").addEventListener("click", function () {
+    $("dscFail").hidden = true; $("dscLoading").hidden = false;
+    if (window.DISQUS) { window.DISQUS.reset({ reload: true, config: window.disqus_config }); watch(); } else inject();
+  });
+  $("share").addEventListener("click", function () {
+    var url = id === "umum"
+  ? BASE + "?id=umum"
+  : BASE + "?id=" + encodeURIComponent(id);
+    var manual = function () { toast("Salin tautan ini: " + url); };
+    if (!navigator.clipboard) return manual();
+    navigator.clipboard.writeText(url).then(function () { toast("Tautan tersalin."); }, manual);
+  });
+  $("del").addEventListener("click", function () {
+    if (!confirm("Hapus topik ini? Komentar yang tersimpan di Disqus tidak ikut terhapus.")) return;
+    function busy(v) { $("del").disabled = v; $("del").textContent = v ? "Menghapus…" : "Hapus topik"; }
+    function fail(m) { busy(false); toast(m); }
+    function net() { fail("Koneksi terputus. Muat ulang halaman untuk memastikan topik sudah terhapus atau belum."); }
+    busy(true);
+    table().delete().eq("id", topic.id).select("id").then(function (r) {
+      if (r.error) return r.error.code ? fail("Penghapusan ditolak (kode " + r.error.code + ").") : net();
+      if (!r.data.length) return fail("Tidak ada yang terhapus: bukan topik Anda, atau sudah dihapus.");
+      location.replace("disqus.html");
+    }, net);
+  });
+
+  /* ---------- Mulai setelah status login diketahui ---------- */
+  function onAuth(session) {
+    var next = session && session.user ? session.user.id : null;
+    if (ready && next === uid) return;
+    ready = true; uid = next;
+    hideDel(); /* logout atau ganti akun: sembunyikan dulu, periksa ulang lewat detail() */
+    $("guest").hidden = !!uid; $("form").hidden = !uid;
+    if (id) detail(); else load(false);
+  }
+  if (id) { document.body.classList.add("detail"); $("listView").hidden = true; $("detailView").hidden = false; }
+  chipsCat();
+  if (N.loginUrl) $("loginLink").href = N.loginUrl("disqus.html" + location.search);
+  if (window.supabase && N.watchAuth) N.watchAuth(onAuth);
+  else { msg(id ? $("dMsg") : $("listMsg"), "Layanan data belum termuat. Muat ulang halaman."); }
 })();
 </script>
 </body>
