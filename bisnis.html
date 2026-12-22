@@ -109,7 +109,7 @@
     <div class="copy"><span>&copy; <span id="year">2026</span> NGEBEL. Seluruh hak cipta dilindungi.</span><span>Telaga Ngebel, Ponorogo, Jawa Timur</span></div>
   </div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261221"></script>
+  <script src="assets/js/ngebel.js?v=20261222b"></script>
   <script src="assets/js/ecosystem.js?v=20261219"></script>
   <script>
 
@@ -161,10 +161,12 @@
       list.innerHTML=r.data.map(card).join('');
     });
   }
-  var adsReady=N.fetchAds('directory_top',null,4).then(function(ads){
+  var adsCall=N.fetchAds('directory_top',null,4).then(function(ads){
     ads.forEach(function(a){sponsorIds[a.business_id]=1;});
     N.mountAds(document.getElementById('dirSponsorList'),'directory_top',{limit:4,hideTarget:document.getElementById('dirSponsor')});
-  }).catch(function(){});
+  }).catch(function(e){console.warn('[NGEBEL] sponsor direktori tidak dapat dimuat:',e&&e.message);});
+  /* Sponsor hanya pelengkap: daftar usaha menunggu paling lama 2,5 detik, lalu tetap dimuat */
+  var adsReady=Promise.race([adsCall,new Promise(function(done){setTimeout(done,2500);})]);
   Promise.all([N.loadCategories().then(fillCategories),adsReady]).then(load,load);
   q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(load,300);});
   cat.addEventListener('change',load); ver.addEventListener('change',load);
