@@ -433,10 +433,12 @@
             <div style="min-width:0">
               <strong id="accountName">Memuat akun...</strong>
               <div id="accountEmail" class="muted portal-account-email"></div>
+              <div id="accountBiz" class="muted" style="font-size:.85rem;overflow-wrap:anywhere"></div>
               <small id="accountRole" class="muted">Mitra</small>
             </div>
           </div>
           <div class="portal-actions">
+            <a class="btn btn-outline btn-sm" href="index.html#profil">Pengaturan profil</a>
             <button class="btn btn-outline btn-sm" id="refreshPortal" data-reload type="button">Muat ulang</button>
             <button class="btn btn-outline btn-sm" id="logoutPortal" type="button">Keluar</button>
           </div>
@@ -471,7 +473,7 @@
 
   <!-- LIBRARY -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
-  <script src="assets/js/ngebel.js?v=20261221c"></script>
+  <script src="assets/js/ngebel.js?v=20261222a"></script>
   <script src="assets/js/ecosystem.js?v=20261219c"></script>
   <script src="assets/js/ngebel-upload.js?v=20261220a"></script>
 
@@ -502,6 +504,7 @@
     var statsDays = 30;   /* 7, 30, 90, atau 0 = semua waktu */
     var warnings = [];
     var accountProfile = null;
+    var presetPackage = null;   /* ?paket= dari pasang-iklan.html */
     var act = {};         /* penangan tombol berbasis data-act */
 
     var data = {
@@ -515,10 +518,11 @@
     var CAMP_COLS = 'id,business_id,package_id,slot_id,title,description,image_url,target_url,status,start_date,end_date,created_at,updated_at';
     var PKG_COLS = 'id,name,description,duration_days,price,is_active';
     var SLOT_COLS = 'id,name,placement,description,is_active';
-    var PAY_COLS = 'id,campaign_id,amount,payment_method,proof_url,status,paid_at,created_at';
+    var PAY_COLS = 'id,campaign_id,amount,payment_method,proof_url,status,paid_at,created_at,gateway_reference';
     var STAT_COLS = 'id,campaign_id,stat_date,impressions,clicks';
 
     var STATUS = {
+      pending: ['Menunggu persetujuan', 'badge-warn'],
       pending_review: ['Menunggu persetujuan', 'badge-warn'],
       approved: ['Disetujui, belum dibayar', 'badge-ok'],
       awaiting_payment: ['Disetujui, menunggu pembayaran', 'badge-warn'],
@@ -643,12 +647,20 @@
       app.hidden = true;
     }
 
+    /* Nama akun = profiles.full_name (sama dengan index.html). Nama usaha ditampilkan terpisah (accountBiz). */
     function setAccountName(name, email, role) {
-      var safeName = name || 'Pengguna';
-      $('accountName').textContent = safeName;
+      var real = String(name || '').trim();
+      var nameEl = $('accountName');
+      if (real) nameEl.textContent = real;
+      else nameEl.innerHTML = '<a class="text-link" href="index.html#profil">' + esc(N.PROFILE_NAME_PLACEHOLDER) + '</a>';
       $('accountEmail').textContent = email || '';
       $('accountRole').textContent = role || 'Mitra';
-      $('accountAvatar').textContent = safeName.trim().charAt(0).toUpperCase() || 'N';
+      $('accountAvatar').textContent = real ? real.charAt(0).toUpperCase() : 'N';
+    }
+
+    function setBusinessLine() {
+      var names = data.biz.map(function (b) { return b.business_name; }).filter(Boolean);
+      $('accountBiz').textContent = names.length ? 'Usaha terdaftar: ' + names.join(', ') : 'Belum ada usaha terdaftar';
     }
 
     function val(id) {
@@ -922,24 +934,16 @@
             else { data.pay = extra[0].data || []; }
           });
         })
-        .then(function () { data.loadedAt = new Date(); });
+        .then(function () { data.loadedAt = new Date(); setBusinessLine(); });
     }
 
     function loadAccount() {
-      var metadata = user.user_metadata || {};
-      var fallbackName = metadata.full_name || metadata.name || (user.email ? user.email.split('@')[0] : 'Pengguna');
-      setAccountName(fallbackName, user.email, 'Akun NGEBEL');
-
-      return sb.from('ngebelusers').select('id,full_name,email,role,created_at').eq('id', user.id).maybeSingle()
-        .then(function (result) {
-          if (result.error) { warnings.push('Profil akun: ' + result.error.message); return; }
-          accountProfile = result.data;
-          if (accountProfile) {
-            setAccountName(accountProfile.full_name || fallbackName, accountProfile.email || user.email, accountProfile.role || 'Pengguna');
-          } else {
-            setAccountName(fallbackName, user.email, 'Pengguna');
-          }
-        });
+      setAccountName(null, user.email, 'Mitra');
+      return N.fetchProfile(user.id).then(function (r) {
+        if (!r.ok) { warnings.push('Profil akun: ' + ((r.error && r.error.message) || 'gagal dimuat')); return; }
+        accountProfile = r.row;
+        setAccountName(r.row && r.row.full_name, user.email, 'Mitra');
+      });
     }
 
     /* Muat ulang sungguhan dari Supabase */
@@ -970,6 +974,10 @@
     ========================================= */
 
     /* Status tampilan: 'active' di database belum tentu sedang tayang bila tanggalnya belum mulai / sudah lewat. */
+    function payOf(c) {
+      return data.pay.filter(function (p) { return p.campaign_id === c.id; })[0] || null;
+    }
+
     function adState(c) {
       var t = todayStr();
       if (c.status === 'active') {
@@ -977,6 +985,15 @@
         if (c.end_date && dayOnly(c.end_date) < t) return { key: 'ended', label: 'Periode tayang berakhir', cls: '' };
         if (c.start_date && c.end_date) return { key: 'active', label: 'Aktif', cls: 'badge-ok' };
         return { key: 'active_nodate', label: 'Aktif (tanggal tayang belum diisi)', cls: 'badge-warn' };
+      }
+      if (['pending', 'pending_review', 'approved', 'awaiting_payment'].indexOf(c.status) >= 0) {
+        var py = payOf(c);
+        /* Pembayaran lunas TIDAK membuat iklan tayang: admin tetap perlu ACC materi. */
+        if (py && py.status === 'paid') return { key: 'paid_wait', label: 'Pembayaran lunas, menunggu ACC admin', cls: 'badge-ok' };
+        if (py && py.status === 'pending') {
+          return { key: 'pay_wait', cls: 'badge-warn',
+            label: py.payment_method === 'gateway' ? 'Menunggu pembayaran Duitku' : 'Menunggu verifikasi admin (pembayaran manual)' };
+        }
       }
       var s = STATUS[c.status] || [c.status || 'Tidak diketahui', ''];
       return { key: c.status, label: s[0], cls: s[1] };
@@ -1087,7 +1104,7 @@
 
     function renderSummary() {
       var live = data.camp.filter(isLive);
-      var waiting = data.camp.filter(function (c) { return c.status === 'pending_review'; }).length;
+      var waiting = data.camp.filter(function (c) { return c.status === 'pending_review' || c.status === 'pending'; }).length;
       var total = sumStats(null, false);
 
       var ends = live.map(function (c) { return dayOnly(c.end_date); }).filter(Boolean).sort();
@@ -1534,9 +1551,7 @@
       var pkg = pkgOf(c), slot = slotOf(c);
 
       var main = '';
-      if (c.status === 'approved' || c.status === 'awaiting_payment') {
-        main = '<button class="btn btn-primary" type="button" data-act="pay-create" data-id="' + esc(c.id) + '">Buat tagihan</button>';
-      } else if (c.status === 'active' || c.status === 'expired') {
+      if (c.status === 'active' || c.status === 'expired') {
         main = '<button class="btn btn-outline" type="button" data-act="ad-renew" data-id="' + esc(c.id) + '">Perpanjang</button>';
       }
 
@@ -1636,6 +1651,51 @@
       return money(p.price) + ' untuk ' + Number(p.duration_days) + ' hari.' + (p.description ? ' ' + p.description : '');
     }
 
+    /* Bentuk kembalian RPC submit_ad_campaign belum dipastikan (uuid / baris / json): dibaca selonggar mungkin,
+       lalu tagihan dicari dari data hasil muat ulang. */
+    function parseSubmit(d) {
+      if (Array.isArray(d)) d = d[0];
+      if (d && typeof d === 'object') return { raw: null, campaignId: d.campaign_id || d.id || null, paymentId: d.payment_id || null };
+      return { raw: typeof d === 'string' ? d : null, campaignId: null, paymentId: null };
+    }
+
+    function findPayment(sub, before) {
+      var pays = data.pay;
+      var hit = null;
+      if (sub) {
+        hit = pays.filter(function (p) {
+          return (sub.paymentId && p.id === sub.paymentId) || (sub.campaignId && p.campaign_id === sub.campaignId) ||
+                 (sub.raw && (p.id === sub.raw || p.campaign_id === sub.raw));
+        })[0];
+      }
+      return hit || pays.filter(function (p) { return before.indexOf(p.id) < 0 && p.status === 'pending'; })[0] || null;
+    }
+
+    /* Minta Edge Function membuat transaksi Duitku (nominal diambil server dari database), lalu arahkan ke Duitku. */
+    function fnErrorMessage(error) {
+      var ctx = error && error.context;
+      if (ctx && typeof ctx.json === 'function') {
+        return ctx.json().then(function (j) { return (j && (j.error || j.message)) || (error.message || 'Pembayaran gagal dibuat.'); },
+                               function () { return error.message || 'Pembayaran gagal dibuat.'; });
+      }
+      return Promise.resolve((error && error.message) || 'Pembayaran gagal dibuat.');
+    }
+
+    function startGateway(paymentId, btn) {
+      setBusy(btn, true, 'Menyiapkan pembayaran...');
+      return sb.functions.invoke('duitku-create-payment', { body: { payment_id: paymentId } })
+        .then(function (res) {
+          if (res.error) return fnErrorMessage(res.error).then(function (m) { throw new Error(m); });
+          var url = res.data && res.data.paymentUrl;
+          if (!/^https:\/\//i.test(url || '')) throw new Error('URL pembayaran belum tersedia. Coba lagi beberapa saat.');
+          window.location.assign(url);
+        })
+        .catch(showError)
+        .then(function () { setBusy(btn, false); });
+    }
+
+    act['pay-gateway'] = function (id, btn) { startGateway(id, btn); };
+
     function renderCampaignForm() {
       var published = data.biz.filter(function (b) { return b.status === 'published'; });
 
@@ -1651,8 +1711,18 @@
         return;
       }
 
+      /* ?paket= dari pasang-iklan.html: dipakai hanya bila paket itu aktif; selebihnya diabaikan dengan pemberitahuan. */
+      var chosenPkg = data.packages[0];
+      if (presetPackage) {
+        var presetHit = data.packages.filter(function (p) { return p.id === presetPackage; })[0];
+        if (presetHit) chosenPkg = presetHit;
+        else toast('Paket yang dipilih tidak ditemukan atau sudah tidak aktif. Silakan pilih paket di bawah.', false);
+        presetPackage = null;
+        try { history.replaceState(null, '', location.pathname); } catch (e) { /* abaikan */ }
+      }
+
       var packageOptions = data.packages.map(function (p) {
-        return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' — ' + esc(money(p.price)) + ' / ' + Number(p.duration_days) + ' hari</option>';
+        return '<option value="' + esc(p.id) + '"' + (p === chosenPkg ? ' selected' : '') + '>' + esc(p.name) + ' — ' + esc(money(p.price)) + ' / ' + Number(p.duration_days) + ' hari</option>';
       }).join('');
 
       var slotOptions = data.slots.map(function (s) {
@@ -1665,7 +1735,7 @@
             published.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.business_name) + '</option>'; }).join('') +
           '</select></div>' +
           '<div class="field"><label for="campaignPackage">Paket iklan</label><select id="campaignPackage" required>' + packageOptions + '</select>' +
-            '<span class="hint" id="pkgInfo">' + esc(pkgInfoText(data.packages[0])) + '</span></div>' +
+            '<span class="hint" id="pkgInfo">' + esc(pkgInfoText(chosenPkg)) + '</span></div>' +
           '<div class="field"><label for="campaignSlot">Lokasi tayang</label><select id="campaignSlot" required>' + slotOptions + '</select>' +
             '<span class="hint" id="slotInfo">' + esc(data.slots[0].description || '') + '</span></div>' +
           '<div class="field"><label for="campaignTitle">Judul iklan</label><input id="campaignTitle" required minlength="3" maxlength="80" autocomplete="off"></div>' +
@@ -1673,9 +1743,15 @@
             '<textarea id="campaignDescription" maxlength="2000" placeholder="Jelaskan promosi atau keunggulan usaha"></textarea></div>' +
           '<div class="field"><label for="campaignUrl">Tautan tujuan (opsional)</label><input id="campaignUrl" type="url" inputmode="url" placeholder="https://"></div>' +
           '<div class="field"><label>Foto iklan</label><div id="campaignPhotoMount"></div></div>' +
+          '<fieldset class="pm-loc"><legend>Metode pembayaran</legend>' +
+            '<label style="display:flex;gap:.6rem;align-items:flex-start;min-height:44px;margin-bottom:.6rem"><input type="radio" name="campaignPay" value="manual" checked style="margin-top:.3rem">' +
+              '<span><b>Manual (hubungi admin)</b><br><small class="muted">Admin memverifikasi pembayaran dan materi iklan, lalu mengaktifkannya. Bukti transfer tidak wajib.</small></span></label>' +
+            '<label style="display:flex;gap:.6rem;align-items:flex-start;min-height:44px"><input type="radio" name="campaignPay" value="gateway" style="margin-top:.3rem">' +
+              '<span><b>Bayar online (Duitku)</b><br><small class="muted">Anda diarahkan ke halaman pembayaran Duitku. Setelah lunas, iklan tetap menunggu persetujuan materi oleh admin.</small></span></label>' +
+          '</fieldset>' +
           '<div class="pm-actions"><button class="btn btn-primary" type="submit">Kirim untuk ditinjau</button>' +
             '<button class="btn btn-outline" type="button" data-act="ad-back">Batal</button></div>' +
-          '<p class="pm-hint">Iklan baru berstatus menunggu persetujuan dan tidak tayang sebelum disetujui admin dan dibayar.</p>' +
+          '<p class="pm-hint">Iklan tidak tayang sebelum pembayaran terverifikasi dan materi disetujui admin (ACC &amp; Aktifkan).</p>' +
         '</form>';
 
       $('campaignPackage').onchange = function () { $('pkgInfo').textContent = pkgInfoText(data.pkgMap[this.value]); };
@@ -1703,22 +1779,28 @@
         if (photo.isBusy()) { toast('Tunggu proses foto selesai.', false); return; }
         if (!photo.hasNewFile()) { toast('Foto iklan wajib diunggah.', false); return; }
 
+        var methodEl = form.querySelector('input[name="campaignPay"]:checked');
+        var method = methodEl ? methodEl.value : 'manual';
+        var submitted = null;
+        var paysBefore = data.pay.map(function (p) { return p.id; });
+
         setBusy(submit, true, 'Mengirim...');
 
         photo.upload(sb, 'business-media', 'iklan', user.id)
           .then(function (up) {
             if (!up) throw new Error('Foto iklan wajib diunggah.');
 
-            /* Status awal ditentukan database; frontend tidak mengirim status maupun tanggal tayang. */
-            return sb.from('ad_campaigns').insert({
-              business_id: $('campaignBusiness').value,
-              package_id: $('campaignPackage').value,
-              slot_id: $('campaignSlot').value,
-              title: title,
-              description: val('campaignDescription'),
-              target_url: targetUrl,
-              image_url: up.url
-            }).then(function (res) { if (res.error) throw res.error; });
+            /* Pembuatan kampanye + tagihan HANYA lewat RPC; status dan tanggal ditentukan database. */
+            return sb.rpc('submit_ad_campaign', {
+              p_business_id: $('campaignBusiness').value,
+              p_package_id: $('campaignPackage').value,
+              p_slot_id: $('campaignSlot').value,
+              p_title: title,
+              p_description: val('campaignDescription'),
+              p_image_url: up.url,
+              p_target_url: targetUrl,
+              p_payment_method: method
+            }).then(function (res) { if (res.error) throw res.error; submitted = parseSubmit(res.data); });
           })
           .catch(function (error) {
             return photo.discardUploaded(sb, 'business-media').then(function () { throw error; });
@@ -1726,9 +1808,14 @@
           .then(function () { warnings = []; return loadData(); })
           .then(function () {
             adMode = null;
-            renderAds();
-            scrollToTop();
-            toast('Iklan berhasil diajukan dan menunggu review admin.', true);
+            var pay = findPayment(submitted, paysBefore);
+            go('bayar');
+            if (method === 'gateway' && pay) {
+              toast('Iklan diajukan. Mengarahkan ke pembayaran Duitku...', true);
+              return startGateway(pay.id, null);
+            }
+            if (method === 'gateway') toast('Iklan diajukan, tetapi tagihan belum ditemukan. Muat ulang lalu tekan Bayar.', false);
+            else toast('Iklan diajukan. Pembayaran manual: hubungi admin NGEBEL, lalu tunggu verifikasi dan aktivasi.', true);
           })
           .catch(showError)
           .then(function () { setBusy(submit, false); });
@@ -1805,24 +1892,7 @@
       };
     }
 
-    /* ---- Tagihan dan perpanjangan (RPC yang sudah ada; argumen tidak diubah) ---- */
-    act['pay-create'] = function (id, btn) {
-      setBusy(btn, true, 'Membuat tagihan...');
-
-      sb.rpc('create_payment_for_campaign', { p_campaign: id })
-        .then(function (result) {
-          if (result.error) throw result.error;
-          warnings = [];
-          return loadData();
-        })
-        .then(function () {
-          go('bayar');
-          toast('Tagihan berhasil dibuat. Silakan unggah bukti pembayaran.', true);
-        })
-        .catch(showError)
-        .then(function () { setBusy(btn, false); });
-    };
-
+    /* ---- Perpanjangan (RPC yang sudah ada; argumen tidak diubah). Tagihan dibuat otomatis oleh submit_ad_campaign. ---- */
     act['ad-renew'] = function (id, btn) {
       if (!window.confirm('Ajukan perpanjangan untuk iklan ini? Pengajuan baru perlu persetujuan admin.')) return;
       setBusy(btn, true, 'Memproses...');
@@ -1860,14 +1930,22 @@
         var pkg = c ? pkgOf(c) : null;
         var action = '';
 
-        if (p.status === 'pending') {
+        var isGateway = p.payment_method === 'gateway';
+        if (p.status === 'pending' && isGateway) {
           action =
-            (p.proof_url ? '<div class="pm-hint">Bukti terkirim, menunggu verifikasi admin.</div>' + viewButton(p.proof_url) : '') +
-            '<div style="margin-top:.4rem">' +
+            '<button type="button" class="btn btn-primary" data-act="pay-gateway" data-id="' + esc(p.id) + '">Bayar sekarang (Duitku)</button>' +
+            '<div class="pm-hint">Anda akan diarahkan ke halaman pembayaran Duitku. Status berubah Lunas setelah Duitku mengonfirmasi; tekan Muat ulang bila belum berubah.</div>';
+        } else if (p.status === 'pending') {
+          action =
+            '<div class="pm-note warn">Pembayaran manual: hubungi admin NGEBEL untuk instruksi pembayaran. Admin memverifikasi pembayaran dan materi iklan, lalu mengaktifkan iklan.</div>' +
+            (p.proof_url ? '<div class="pm-hint">Bukti terkirim.</div>' + viewButton(p.proof_url) : '') +
+            '<details style="margin-top:.4rem"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Unggah bukti transfer (opsional)</summary>' +
               '<input type="file" class="portal-file" accept="image/jpeg,image/png,image/webp" data-payment-proof="' + esc(p.id) + '" aria-label="Unggah bukti transfer">' +
-              '<div class="pm-hint">Foto dikompres otomatis. JPG, PNG, atau WebP.' + (p.proof_url ? ' Mengunggah lagi akan menggantikan bukti sebelumnya.' : '') + '</div>' +
+              '<div class="pm-hint">Tidak wajib bila admin memverifikasi langsung. JPG, PNG, atau WebP.</div>' +
               '<div class="pm-hint" role="status" data-proof-status="' + esc(p.id) + '"></div>' +
-            '</div>';
+            '</details>';
+        } else if (p.status === 'paid' && c && c.status !== 'active') {
+          action = '<div class="pm-note">Pembayaran diterima. Iklan menunggu persetujuan materi oleh admin sebelum tayang.</div>';
         } else if (p.proof_url) {
           action = viewButton(p.proof_url);
         }
@@ -1879,7 +1957,8 @@
             '<dt>No. transaksi</dt><dd>' + esc(shortId(p.id)) + '</dd>' +
             '<dt>Paket</dt><dd>' + esc(pkg ? pkg.name : '-') + '</dd>' +
             '<dt>Jumlah</dt><dd><b>' + esc(money(p.amount)) + '</b></dd>' +
-            '<dt>Metode</dt><dd>' + esc(p.payment_method || '-') + '</dd>' +
+            '<dt>Metode</dt><dd>' + esc(p.payment_method === 'gateway' ? 'Duitku (online)' : p.payment_method === 'manual' ? 'Manual' : (p.payment_method || '-')) + '</dd>' +
+            (p.gateway_reference ? '<dt>Referensi</dt><dd>' + esc(p.gateway_reference) + '</dd>' : '') +
             '<dt>Tanggal transaksi</dt><dd>' + esc(date(p.created_at)) + '</dd>' +
             '<dt>Dibayar</dt><dd>' + (p.paid_at ? esc(date(p.paid_at)) : '-') + '</dd>' +
           '</dl>' +
@@ -1891,10 +1970,10 @@
         '<div class="pm-head"><h3>Pembayaran</h3><button class="btn btn-outline" type="button" data-reload>Muat ulang</button></div>' +
         '<div class="pm-note" style="margin-bottom:1rem">' +
           (instructions ? esc(instructions)
-            : 'Instruksi pembayaran belum dikonfigurasi. Hubungi admin melalui halaman Kontak untuk mendapatkan rekening tujuan. Iklan aktif setelah pembayaran dikonfirmasi admin.') +
+            : 'Pembayaran lunas belum otomatis menayangkan iklan: admin tetap menyetujui materi (ACC) sebelum iklan aktif. Pembayaran manual dilakukan dengan menghubungi admin melalui halaman Kontak.') +
         '</div>' +
         (data.pay.length ? '<div class="pm-grid">' + cards + '</div>'
-          : emptyState('Belum ada tagihan', 'Tagihan akan muncul setelah kampanye disetujui dan Anda membuat tagihan dari menu Iklan.'));
+          : emptyState('Belum ada tagihan', 'Tagihan dibuat otomatis saat Anda mengajukan iklan dari menu Iklan.'));
 
       /* Upload bukti ke bucket privat, lalu catat path lewat RPC submit_payment_proof */
       Array.prototype.forEach.call(view.querySelectorAll('[data-payment-proof]'), function (input) {
@@ -2079,14 +2158,20 @@
           gate.hidden = true;
           app.hidden = false;
 
-          setAccountName(
-            (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) ||
-            (user.email ? user.email.split('@')[0] : 'Pengguna'),
-            user.email,
-            'Akun NGEBEL'
-          );
+          setAccountName(null, user.email, 'Mitra');
+
+          var qs = new URLSearchParams(location.search);
+          var tabParam = qs.get('tab');
+          if (['ringkasan', 'bisnis', 'iklan', 'bayar', 'statistik'].indexOf(tabParam) >= 0) currentTab = tabParam;
+          presetPackage = (qs.get('paket') || '').trim() || null;
+          if (presetPackage) { currentTab = 'iklan'; adMode = 'new'; }
 
           $('logoutPortal').addEventListener('click', logout);
+
+          /* Nama diubah di beranda (tab lain): ambil ulang saat halaman ini kembali terlihat. */
+          document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && user) loadAccount().then(function () {}, function () {});
+          });
 
           view.innerHTML = '<div class="skeleton" aria-label="Memuat data"></div>';
           warnings = [];
