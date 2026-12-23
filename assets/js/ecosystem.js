@@ -11,7 +11,15 @@
      logo   : URL gambar logo (opsional). Jika kosong, dipakai inisial nama.
    ========================================================================== */
 window.ECOSYSTEM_APPS = [
-  {
+ {
+    name: 'NOL PAY',
+    url: 'https://nolpay.vercel.app',
+    desc: 'Your Game, Your Power, Your NOL PAY.',
+    status: 'live',
+    logo: ''
+  },
+   
+   {
     name: 'NOLD Apps',
     url: 'https://noldapps.vercel.app',
     desc: 'Platform aplikasi digital dalam ekosistem NGEBEL.',
