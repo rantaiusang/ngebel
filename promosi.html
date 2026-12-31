@@ -158,7 +158,7 @@
         <p class="pm-count" id="pmCount" aria-live="polite" hidden></p>
         <div id="pmNote"></div>
         <div class="pm-grid" id="pmGrid" aria-live="polite" aria-busy="true"></div>
-        <p class="pm-foot-note">Konten berlabel Promosi adalah iklan berbayar atau usaha mitra VIP.</p>
+        <p class="pm-foot-note">Konten berlabel Promosi adalah iklan berbayar atau usaha mitra VIP. Usaha lain yang tampil adalah mitra terverifikasi.</p>
       </div>
     </section>
   </main>
@@ -447,18 +447,35 @@
     return top.concat(ads.filter(function(a){ return used.indexOf(a) < 0; }));
   }
 
+  /* Sumber 3: mitra terverifikasi tanpa VIP/iklan. Tanpa label Promosi dan tanpa tombol WhatsApp. */
+  function fetchVerified(){
+    return withTimeout(N.sb().from('business_profiles').select('id,business_name,slug,category,image_url')
+      .eq('status', 'published').eq('is_verified', true).order('business_name').limit(60)).then(function(r){
+      if (r.error) throw stepErr('business_profiles (terverifikasi)', r.error);
+      return (r.data || []).map(function(b){
+        return { campaign_id: null, business_id: b.id, organic: true, title: '', vip: false, name: b.business_name || '',
+          slug: b.slug || '', category: b.category || '', whatsapp: '', image: N.safeUrl(b.image_url), verified: true };
+      });
+    });
+  }
+
   function fetchData(){
     lastErr = null;
     var regular = new Promise(function(resolve){ resolve(fetchRegular()); });
     var vip = new Promise(function(resolve){ resolve(fetchVip()); });
-    return Promise.allSettled([regular, vip]).then(function(res){
-      var r = res[0], v = res[1];
+    var verified = new Promise(function(resolve){ resolve(fetchVerified()); });
+    return Promise.allSettled([regular, vip, verified]).then(function(res){
+      var r = res[0], v = res[1], m = res[2];
+      if (m.status === 'rejected' && !(m.reason && m.reason.logged)) logErr('mitra terverifikasi', m.reason);
       if (r.status === 'rejected' && !(r.reason && r.reason.logged)) logErr('iklan reguler', r.reason);
       if (v.status === 'rejected' && !(v.reason && v.reason.logged)) logErr('usaha VIP', v.reason);
-      var failed = r.status === 'rejected' || v.status === 'rejected' || r.value.warn;
+      var failed = r.status === 'rejected' || v.status === 'rejected' || m.status === 'rejected' || r.value.warn;
       var list = mergeSources(r.status === 'fulfilled' ? r.value.ads : [], v.status === 'fulfilled' ? v.value : []);
+      (m.status === 'fulfilled' ? m.value : []).forEach(function(b){
+        if (!list.some(function(a){ return a.business_id === b.business_id || a.slug === b.slug; })) list.push(b);
+      });
       /* tidak ada yang bisa ditampilkan DAN ada sumber gagal: tampilkan galat, bukan "belum ada promosi" */
-      if (!list.length && (r.status === 'rejected' || v.status === 'rejected')) {
+      if (!list.length && failed) {
         var x = new Error('Promosi gagal dimuat'); x.logged = true; throw x;
       }
       return { ads: list, warn: failed };
@@ -478,7 +495,7 @@
     return '<article class="biz-wrap' + (wa ? ' has-wa' : '') + '"' + (a.campaign_id ? ' data-ad="' + esc(a.campaign_id) + '"' : '') + '>' +
       '<a class="biz" data-click="1" href="' + esc(href) + '">' +
         '<div class="biz-photo">' + (a.image ? '<img src="' + esc(a.image) + '" alt="' + esc(a.name) + '" loading="lazy" decoding="async" width="400" height="300">' : 'Belum ada foto') + '</div>' +
-        '<div class="biz-body"><h3>' + esc(a.name) + '</h3><div class="biz-tags"><span class="badge badge-sponsor">Promosi</span>' +
+        '<div class="biz-body"><h3>' + esc(a.name) + '</h3><div class="biz-tags">' + (a.organic ? '' : '<span class="badge badge-sponsor">Promosi</span>') +
           (a.vip ? '<span class="badge badge-vip">VIP</span>' : '') +
           '<span class="badge">' + esc(catLabel(a.category)) + '</span>' +
           (a.verified ? '<span class="badge biz-ver">' + tick + 'Terverifikasi</span>' : '') +
@@ -529,7 +546,7 @@
       return;
     }
     grid.innerHTML = list.map(card).join('');
-    countEl.textContent = list.length + ' promosi ditampilkan';
+    countEl.textContent = list.length + ' usaha ditampilkan';
     countEl.hidden = false;
     watch();
   }
