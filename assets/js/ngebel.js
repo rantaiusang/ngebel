@@ -110,6 +110,7 @@
     'kuliner': 'Kuliner',
     'kafe-warung': 'Kafe dan warung',
     'oleh-oleh': 'Oleh-oleh',
+    'kolang-kaling-aren': 'Kolang-Kaling & Olahan Aren',
     'produk-umkm': 'Produk UMKM',
     'jasa-wisata': 'Jasa wisata',
     'aktivitas-wisata': 'Aktivitas wisata'
