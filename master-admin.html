@@ -913,6 +913,7 @@ const dashVal=k=>DASH.loading?'…':(DASH.err[k]||DASH.v[k]==null?'—':Number(D
 const dashFoot=(k,ok)=>DASH.loading?'Memuat…':(DASH.err[k]?'Gagal memuat data':ok);
 /* Buka halaman lain dari kartu, lengkap dengan filter status (diterapkan lewat <select> filter yang sudah ada). */
 function openFiltered(page,filter){
+  if(page==='campaigns') CAMPF.q='';
   showPage(page);
   const sel=$({businesses:'business-filter',campaigns:'campaign-filter'}[page]);
   if(sel){ sel.value=filter||''; sel.dispatchEvent(new Event('change',{bubbles:true})); }
@@ -1411,7 +1412,7 @@ async function explainEmpty(){
   let r; try{ r=await sb.rpc('is_master_admin'); }catch(e){ r={error:e}; }
   const el=$('campaign-empty'); if(!el) return;
   el.textContent=r.error?'Query berhasil (0 baris), tetapi is_master_admin() gagal diperiksa: '+(r.error.message||r.error)
-    :r.data===true?'Query berhasil tetapi 0 baris. Jika kampanye ada di database, policy RLS SELECT belum mengizinkan Master Admin (jalankan supabase/sql/04_baca_iklan_master_admin.sql).'
+    :r.data===true?'Query berhasil tetapi 0 baris. Jika kampanye ada di database, policy RLS SELECT belum mengizinkan Master Admin (periksa policy SELECT pada tabel ad_campaigns).'
     :'Akun ini tidak dikenali is_master_admin(), sehingga kampanye milik mitra tidak dapat dibaca.';
 }
 function campaignRow(c){
@@ -1431,6 +1432,22 @@ function campaignRow(c){
   <td><button class="btn btn-light btn-sm" data-action="campaign-detail" data-id="${esc(c.id)}">Detail</button> ${act}</td></tr>`;
 }
 const CAMP_STATUS=['draft','pending_review','approved','awaiting_payment','active','rejected','paused','expired'];
+/* Pilihan filter & kata cari disimpan agar tidak kembali ke "Semua status" saat halaman digambar ulang */
+const CAMPF={q:'',status:''};
+const CAMP_LABEL={draft:'Draf',pending_review:'Menunggu tinjauan',approved:'Disetujui',awaiting_payment:'Menunggu pembayaran',active:'Aktif',rejected:'Ditolak',paused:'Dijeda',expired:'Berakhir',__live:'Sedang tayang'};
+const campMatch=(c,status)=>!status||(status==='__live'?campaignActive(c):c.status===status);
+function campOptions(list){
+  const keys=[...new Set([...CAMP_STATUS,...list.map(c=>c.status).filter(Boolean),'__live'])];
+  return `<option value="">Semua status (${list.length})</option>`+keys.map(k=>`<option value="${esc(k)}">${esc(CAMP_LABEL[k]||k)} (${list.filter(c=>campMatch(c,k)).length})</option>`).join('');
+}
+function campPaint(){
+  const tb=$('campaign-table')?.querySelector('tbody'); if(!tb) return;
+  const list=state.data.campaigns, q=CAMPF.q.toLowerCase().trim();
+  const shown=list.filter(c=>campMatch(c,CAMPF.status)&&(!q||[c.title,c.id,nameOf(state.data.businesses.find(x=>x.id===c.business_id))].join(' ').toLowerCase().includes(q)));
+  const label=CAMPF.status?` berstatus "${CAMP_LABEL[CAMPF.status]||CAMPF.status}"`:'';
+  tb.innerHTML=shown.map(campaignRow).join('')||emptyRow(7,esc(q?`Tidak ada kampanye${label} yang cocok dengan pencarian.`:list.length?`Tidak ada kampanye${label}.`:`Belum ada kampanye yang terbaca${label}.`));
+  $('campaign-count').textContent=`Menampilkan ${shown.length} dari ${list.length} kampanye`;
+}
 function renderCampaigns(){
   const list=state.data.campaigns;
   const rel=failedAny('businesses','packages','slots')?`<div class="notice">Relasi mitra/paket/slot tidak lengkap karena salah satu tabel gagal dibaca (${['businesses','packages','slots'].filter(k=>state.errors[k]).map(k=>TABLES[k]).join(', ')}).</div>`:'';
@@ -1440,10 +1457,17 @@ function renderCampaigns(){
     (state.errors.campaigns?errBlock('campaigns'):
     panel('Semua Kampanye',`${list.length} kampanye terbaca`,
       `<div class="toolbar"><input class="search" id="campaign-search" type="search" autocomplete="off" placeholder="Cari judul kampanye atau nama mitra...">
-      <select class="select" id="campaign-filter">${statusOptions(list,CAMP_STATUS)}<option value="__live">Sedang tayang (active &amp; periode berlaku)</option></select></div>
+      <select class="select" id="campaign-filter">${campOptions(list)}</select></div>
+      <div class="muted small" id="campaign-count" aria-live="polite"></div>
       ${list.length?'':'<div class="notice" id="campaign-empty">Memeriksa hak akses…</div>'}<div id="campaign-table">${table(['Kampanye','Mitra','Paket / Slot','Status','Pembayaran','Periode','Aksi'],list.map(campaignRow).join(''))}</div>`))+
     `<div class="notice">Alur: mitra mengajukan (tagihan otomatis) → pending_review → pembayaran terpenuhi → admin Setujui &amp; Aktifkan → active. Aktivasi dan periode tayang ditetapkan oleh fungsi database saat pembayaran dikonfirmasi, bukan diubah manual di sini.</div>`;
-  if(!state.errors.campaigns) bindFilter('campaign-search','campaign-table',list.map(c=>({...c,_mitra:nameOf(state.data.businesses.find(x=>x.id===c.business_id))})),campaignRow,()=>$('campaign-filter').value,x=>($('campaign-filter').value==='__live'&&campaignActive(x))?'__live':x.status);
+  if(!state.errors.campaigns){
+    const input=$('campaign-search'), sel=$('campaign-filter');
+    input.value=CAMPF.q; sel.value=CAMPF.status;
+    input.addEventListener('input',()=>{ CAMPF.q=input.value; campPaint(); });
+    sel.addEventListener('change',()=>{ CAMPF.status=sel.value; campPaint(); });
+    campPaint();
+  }
   if(!state.errors.campaigns&&!list.length) explainEmpty();
 }
 function campaignDetail(id){
