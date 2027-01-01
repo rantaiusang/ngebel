@@ -594,5 +594,67 @@
   start();
 })();
   </script>
+
+  <!-- Live Chat (percakapan diteruskan ke WhatsApp) -->
+  <style>
+    .lc-btn{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:900;display:flex;align-items:center;gap:.5rem;height:54px;padding:0 20px;border:0;border-radius:999px;background:#128c4a;color:#fff;font:700 .95rem var(--fb,system-ui,sans-serif);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+    .lc-btn svg{width:24px;height:24px;flex:none}
+    .lc-panel{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:901;width:min(330px,calc(100vw - 32px));max-height:calc(100vh - 170px);overflow:auto;border:1px solid var(--bd,rgba(255,255,255,.1));border-radius:18px;background:var(--sf,#102c36);color:var(--tx,#f3f8f8);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+    .lc-panel[hidden]{display:none}
+    .lc-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#0f6b3b;color:#fff}
+    .lc-head strong{display:block}.lc-head small{opacity:.85}
+    .lc-close{border:0;background:none;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;padding:4px 8px}
+    .lc-body{padding:14px;display:grid;gap:10px}
+    .lc-msg{margin:0;padding:10px 12px;border-radius:4px 14px 14px 14px;background:var(--sf2,#143742);font-size:.9rem}
+    .lc-topics{display:flex;flex-wrap:wrap;gap:6px}
+    .lc-topics button{border:1px solid var(--bd,rgba(255,255,255,.2));border-radius:999px;background:none;color:inherit;font:inherit;font-size:.82rem;padding:6px 11px;cursor:pointer}
+    .lc-body textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:70px;padding:10px;border:1px solid var(--bd,rgba(255,255,255,.2));border-radius:12px;background:var(--bg2,#0b242d);color:inherit;font:inherit;font-size:16px}
+    .lc-send{display:block;text-align:center;padding:12px;border-radius:12px;background:#128c4a;color:#fff;font-weight:700;text-decoration:none}
+    .foot{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+    @media (max-width:640px){.lc-btn{width:54px;padding:0;justify-content:center}.lc-btn span{display:none}}
+  </style>
+  <div class="lc-panel" id="lcPanel" role="dialog" aria-labelledby="lcTitle" hidden>
+    <div class="lc-head">
+      <div><strong id="lcTitle">Live Chat NGEBEL</strong><small>Dilanjutkan lewat WhatsApp</small></div>
+      <button type="button" class="lc-close" id="lcClose" aria-label="Tutup chat">&times;</button>
+    </div>
+    <div class="lc-body">
+      <p class="lc-msg">Halo! Ada yang bisa kami bantu? Pilih topik atau tulis pesan Anda.</p>
+      <div class="lc-topics">
+        <button type="button">Pasang promosi</button>
+        <button type="button">Info harga paket</button>
+        <button type="button">Bantuan akun</button>
+      </div>
+      <textarea id="lcText" rows="3" maxlength="500" placeholder="Tulis pesan..." aria-label="Pesan Anda"></textarea>
+      <a class="lc-send" id="lcSend" target="_blank" rel="noopener" href="https://wa.me/62816253606">Kirim via WhatsApp</a>
+    </div>
+  </div>
+  <button type="button" class="lc-btn" id="lcBtn" aria-label="Buka live chat" aria-expanded="false" aria-controls="lcPanel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.9L3 20.5l1.6-4.9A8.4 8.4 0 1 1 21 11.5z"/></svg>
+    <span>Live Chat</span>
+  </button>
+  <script>
+  (function () {
+    var panel = document.getElementById('lcPanel'), btn = document.getElementById('lcBtn'),
+        text = document.getElementById('lcText'), send = document.getElementById('lcSend');
+    function toggle(open) {
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    }
+    function link() {
+      var msg = text.value.trim() || 'Halo NGEBEL, saya ingin bertanya.';
+      send.href = 'https://wa.me/62816253606?text=' + encodeURIComponent(msg);
+    }
+    btn.addEventListener('click', function () { toggle(panel.hidden); });
+    document.getElementById('lcClose').addEventListener('click', function () { toggle(false); btn.focus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { toggle(false); btn.focus(); } });
+    panel.querySelector('.lc-topics').addEventListener('click', function (e) {
+      var topic = e.target.closest('button');
+      if (topic) { text.value = 'Halo NGEBEL, saya ingin bertanya soal ' + topic.textContent.toLowerCase() + '.'; link(); }
+    });
+    text.addEventListener('input', link);
+    link();
+  })();
+  </script>
 </body>
 </html>
